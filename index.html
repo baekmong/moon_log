@@ -68,6 +68,10 @@ main{position:relative;z-index:1;flex:1;min-height:0}
 .view-input{padding:0 14px calc(10px + var(--safe-b))}
 .input-card{position:relative;flex:1;border-radius:20px;overflow:hidden;display:flex}
 #src{flex:1;width:100%;border:0;outline:0;resize:none;background:transparent;padding:18px 18px 24px;font-size:14px;line-height:1.75;color:var(--ink);caret-color:var(--gold)}
+.help-btn{position:absolute;top:10px;right:10px;z-index:2;width:28px;height:28px;border-radius:50%;background:var(--sunk);color:var(--sub);font-weight:700;font-size:13px}
+.md-table{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;font-size:12.5px}
+.md-table code{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;background:var(--sunk);border-radius:6px;padding:3px 6px;white-space:nowrap;color:var(--ink)}
+.md-table .ex{color:var(--sub)}
 .guide{position:absolute;left:18px;right:18px;top:18px;pointer-events:none;color:var(--mute);font-size:12.5px;line-height:1.7}
 .guide b{display:block;color:var(--sub);font-weight:600;margin-bottom:4px;font-size:13px}
 .guide p{margin:0 0 3px}
@@ -148,6 +152,24 @@ body.multi .note-box,body.multi .credit-block{opacity:.35}
 .hr-thumb .pp.hr{margin:0;color:inherit;width:100%;min-width:0}
 .thumb.on .hr-thumb{outline:2px solid var(--gold);outline-offset:2px}
 .hr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+/* [메시지] */
+.pp.sms{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.pp.sms.side-R{align-items:flex-end}
+.pp.sms.side-C{align-items:center}
+.sms-box{max-width:var(--sms-w);min-width:0;text-align:left;color:var(--sms-fg);font-size:.93em;line-height:1.55}
+.sms .tr{color:inherit;opacity:.72}
+.st-bubble .sms-box{background:var(--sms-bg);border-radius:1.1em;padding:.62em 1em}
+.st-bubble.side-R .sms-box{border-bottom-right-radius:.35em}
+.st-bubble.side-L .sms-box{border-bottom-left-radius:.35em}
+.st-card .sms-box{background:var(--sms-bg);border-radius:.9em;padding:.7em .95em .8em;box-shadow:0 2px 10px rgba(0,0,0,.08);width:var(--sms-w)}
+.st-box .sms-box{border:1px solid currentColor;border-radius:.35em;padding:.55em .9em;background:transparent}
+.st-bracket .sms-box{background:transparent;padding:0}
+.sms-head{display:flex;align-items:center;gap:.45em;font-size:.72em;margin-bottom:.35em;opacity:.85}
+.sms-head b{font-weight:700;flex:1}
+.sms-app{width:1.25em;height:1.25em;border-radius:.32em;background:var(--sms-ac);flex:0 0 auto}
+.sms-meta{display:flex;gap:.5em;font-size:.66em;color:var(--c-trans);padding:0 .3em}
+.sms-meta b{font-weight:600}
+.sms-br{opacity:.55}
 /* 말풍선 공통 */
 .pp.bubp{text-align:left}
 .bub-face{position:relative;flex:0 0 auto;width:var(--av);height:var(--av)}
@@ -178,6 +200,16 @@ body.multi .note-box,body.multi .credit-block{opacity:.35}
 .th-msg.cont .bub-face{visibility:hidden;height:0}
 .th-msg.cont .bub-name{display:none}
 .th-msg.noface .bub-face{display:none}
+.th-log.noface .bub-face{display:none}
+.th-tl.noface .tl-left{display:none}
+.tx.sz-h1{font-size:1.45em;font-weight:700;line-height:1.4}
+.tx.sz-h2{font-size:1.2em;font-weight:700;line-height:1.45}
+.tx.sz-sub{font-size:.78em;opacity:.8}
+.pp.mdq{padding-left:.95em;border-left:2px solid var(--c-qbar);border-radius:0}
+.pp.mdc{text-align:center}
+.spoil{background:currentColor;border-radius:.18em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.flow s{text-decoration:line-through;text-decoration-thickness:1px}
+.flow u{text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:1px}
 
 /* 인용구 */
 .th-quote .q-wrap{display:flex;gap:.9em;align-items:stretch}
@@ -235,9 +267,11 @@ body.v-preview .dock{display:flex}
 .toolbar[hidden]{display:none}
 .toolbar button{height:38px;padding:0 12px;border-radius:10px;font-size:12px;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;color:var(--ink)}
 .toolbar button:active{background:var(--sunk)}
+.toolbar button.on-sm{background:var(--sunk);font-weight:600}
 .toolbar button.pri{background:var(--chip-on);color:var(--chip-on-ink);font-weight:600}
 .toolbar .sep{width:1px;background:var(--line);margin:6px 2px}
 .hl-ic{background:linear-gradient(transparent 55%,rgba(255,214,90,.8) 55%)}
+.spoil-ic{background:var(--ink);color:var(--bg);border-radius:3px;padding:0 3px}
 .col-ic{width:12px;height:12px;border-radius:50%;display:inline-block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
 .multi-panel{position:fixed;z-index:31;left:12px;right:12px;bottom:calc(12px + var(--safe-b));border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px}
 .multi-panel[hidden]{display:none}
@@ -455,6 +489,7 @@ textarea.txt{height:auto;min-height:64px;padding:9px 12px;resize:vertical;line-h
 <main>
   <section class="view view-input on" id="viewInput">
     <div class="glass input-card">
+      <button class="help-btn" id="helpBtn" aria-label="입력 문법 도움말">?</button>
       <textarea id="src" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
       <div class="guide" id="guide">
         <b>이렇게 쓰면 돼요</b>
@@ -463,7 +498,10 @@ textarea.txt{height:auto;min-height:64px;padding:9px 12px;resize:vertical;line-h
         <p><code>*지문*</code> 별표로 감싸면 지문</p>
         <p>표시 없는 문장은 설정에서 정한 대로 (지금: <span id="guideKind">지문</span>)</p>
         <p><code>= 번역</code> 다음 줄 맨 앞에 =를 쓰면 바로 윗문단의 번역</p>
-        <p><code>***</code> <code>---</code> 한 줄만 쓰면 구분선 (모양은 미리보기에서 눌러 바꿔요)</p>
+        <p><code>***</code> <code>---</code> 한 줄만 쓰면 구분선 · <code>===</code> 다음 장</p>
+        <p><code>원문&lt;br&gt;(번역)</code> 형식도 번역으로 읽어요</p>
+        <p><code>**굵게**</code> <code>==형광펜==</code> <code>~~취소선~~</code> <code>__밑줄__</code> <code>*기울임*</code></p>
+        <p>줄 맨 앞 <code># 크게</code> <code>## 조금 크게</code> <code>-# 작게</code></p>
         <p class="dim">미리보기에서 대사를 누르면 말풍선으로 바꿀 수 있어요.</p>
       </div>
     </div>
@@ -634,12 +672,12 @@ const STORE = 'moon-excerpt-v2', STORE_IMG = 'moon-excerpt-v2-img';
 const DEFAULT = {
   v: 4,
   src: '',
-  opts: { defaultKind: 'narr', emdash: true },
+  opts: { defaultKind: 'narr', emdash: true, brTrans: true, md: true },
   style: { font: 'noto-sans', size: 9, lh: 1.75, ls: 0, gap: 10, pad: 36, align: 'left', valign: 'center', brk: 'keep-all' },
   colors: { dia: null, narr: null, trans: null, hl: '#FFD65A', hlA: 0.55, qbar: '#B08A33', fmt: '#B3202A' },
   fx: { shadow: { on: false, a: 0.35, blur: 4, angle: 135, dist: 1.5, color: '#000000' }, outline: { on: false, w: 1, color: '#FFFFFF' } },
   title: { on: false, text: '', sub: '', html: null, subHtml: null, font: 'same', size: 20, subSize: 12, pos: 'top', align: 'center', color: null, subColor: null },
-  board: { ratio: 'auto', width: 360, scale: 3, color: null, safe: true },
+  board: { ratio: 'auto', flip: false, width: 360, scale: 3, color: null, safe: true },
   bg: { type: 'none', solid: '#F5EFE3', grad: { stops: [{ p: 0, c: '#F6D6C8' }, { p: 1, c: '#C9D3EE' }], angle: 180, dir: 'linear' },
     image: { id: null, zoom: 1, x: 0.5, y: 0.5 }, design: { id: 'dots', colors: {}, params: {} }, opacity: 1, dark: 0, noise: { on: false, amt: 0.35 } },
   deco: { band: { on: false, pattern: 'solid', pos: 'both', thick: 14, color: '#151515', color2: '#FFFFFF' },
@@ -648,8 +686,9 @@ const DEFAULT = {
   notes: [],
   pages: { mode: 'manual', num: { on: true, style: 'frac', pos: 'bc' } },
   noteStyle: { font: 'same', size: 9, color: null, bgOn: false, bg: '#FFFFFF', arrow: true },
+  sms: { on: true, style: 'bubble', side: 'R', bg: '#E9E9EB', fg: '#151515', accent: '#5B8DEF', brackets: false, head: true, maxw: 78 },
   hr: { map: { star: 'stars', dash: 'short' }, color: null, weight: 1, gap: 14, sym: 'diamond', symText: '♥', text: '시간이 흐르고' },
-  bubble: { theme: 'msg', contHide: true, today: false, maxw: 74, radius: 16, tail: true, avSize: 24 },
+  bubble: { showAv: true, theme: 'msg', contHide: true, today: false, maxw: 74, radius: 16, tail: true, avSize: 24 },
   chars: [],
   meta: {},
   ui: { theme: 'system', anim: true, favFonts: [], recent: [], lastChar: null, presets: [], noFmtWarn: false, docId: null, lastBackup: null },
@@ -754,12 +793,28 @@ function textColors() {
 
 /* ═══════════ 입력 해석 ═══════════ */
 const QUOTE_START = /^["“”'‘’「『«〈《]/;
+/* 입력 마크다운 → html (글자 그대로는 escape 뒤에 바꾼다) */
+function mdInline(t) {
+  let x = esc(t);
+  x = x.replace(/\*\*(\S(?:.*?\S)?)\*\*/g, '<b>$1</b>')
+       .replace(/==(\S(?:.*?\S)?)==/g, '<span class="hl">$1</span>')
+       .replace(/~~(\S(?:.*?\S)?)~~/g, '<s>$1</s>')
+       .replace(/__(\S(?:.*?\S)?)__/g, '<u>$1</u>')
+       .replace(/\|\|(\S(?:.*?\S)?)\|\|/g, '<span class="spoil">$1</span>')
+       .replace(/(^|[^*\w])\*([^\s*](?:[^*]*?[^\s*])?)\*(?![*\w])/g, '$1<i>$2</i>');
+  return x;
+}
+function mdApply(p) {
+  if (!S.opts.md) return;
+  if (/[*=~_|]/.test(p.text)) { const html = mdInline(p.text); if (html !== esc(p.text)) { p.html = html; p.text = htmlText(html); } }
+  if (p.trans && /[*=~_|]/.test(p.trans)) { const th = p.trans.split('\n').map(mdInline).join('<br>'); if (th !== textToHtml(p.trans)) { p.transHtml = th; p.trans = htmlText(th.replace(/<br>/g, '\n')); } }
+}
 function parse(src) {
   const out = [], seen = {};
   const lines = String(src || '').replace(/\r/g, '').split('\n');
   for (let raw of lines) {
     let t = raw.trim(); if (!t) continue;
-    if (/^(=\s*){3,}$/.test(t)) { out.push({ kind: 'break' }); continue; }          // === 장 나누기 (2차)
+    if (/^(=\s*){3,}$/.test(t)) { out.push({ kind: 'break' }); continue; }          // === 장 나누기
     if (/^(\*\s*){3,}$/.test(t)) { out.push({ kind: 'hr', mark: 'star', text: '***' }); continue; }   // *** 구분선
     if (/^(-\s*){3,}$/.test(t)) { out.push({ kind: 'hr', mark: 'dash', text: '---' }); continue; }    // --- 구분선
     if (t[0] === '@') t = t.slice(1).trim();
@@ -768,14 +823,40 @@ function parse(src) {
       if (last && last.kind !== 'break' && last.kind !== 'hr' && tr) last.trans = last.trans ? last.trans + '\n' + tr : tr;
       continue;
     }
+    /* 다른 플랫폼 형식: 원문<br>(번역) */
+    let trans = null;
+    if (/<br\s*\/?>/i.test(t)) {
+      const parts = t.split(/<br\s*\/?>/i).map(s => s.trim()).filter(Boolean);
+      if (S.opts.brTrans && parts.length > 1) {
+        const tr = []; let main = [], tail = '';
+        /* "원문<br>(번역)" 처럼 닫는 따옴표가 번역 뒤에 오면 원문 끝으로 옮긴다 */
+        parts.forEach((s, i) => { const m = s.match(/^[(（](.*)[)）]\s*(["”'’」』]*)$/); if (i > 0 && m) { tr.push(m[1].trim()); tail += m[2]; } else main.push(s); });
+        t = main.join(' ') + tail; if (tr.length) trans = tr.join('\n');
+      } else t = parts.join(' ');
+    }
+    /* 글씨 크기: # 크게 · ## 조금 크게 · -# 작게 (줄 맨 앞, 뒤에 띄어쓰기) */
+    let quote = false, center = false;
+    if (S.opts.md) {
+      if (/^>\s+/.test(t)) { quote = true; t = t.replace(/^>\s+/, ''); }
+      const cm = t.match(/^->\s*(.+?)\s*<-$/); if (cm) { center = true; t = cm[1]; }
+    }
+    let size = null; const sz = t.match(/^(#{1,2}|-#)\s+/);
+    if (sz && S.opts.md) { size = sz[1] === '#' ? 'h1' : sz[1] === '##' ? 'h2' : 'sub'; t = t.slice(sz[0].length); }
     let kind, text = t;
-    const star = t.match(/^\*(.+)\*$/);
-    if (star) { kind = 'narr'; text = star[1].trim(); }
-    else if (QUOTE_START.test(t)) kind = 'dia';
-    else kind = S.opts.defaultKind;
-    out.push({ kind, text });
+    /* 줄 전체를 * 하나로 감싸면 지문 (** 굵게로 시작하는 줄은 아님) */
+    const br = S.sms.on && t.match(/^\[(?!\[)(.+)\]$/);
+    if (br) { kind = 'sms'; text = br[1].trim(); }                     // [메시지]
+    else if (/^\*(?!\*)/.test(t) && t.length > 2 && t.endsWith('*')) { kind = 'narr'; text = t.slice(1, -1).trim(); }
+    else { text = t; kind = null; }
+    const plain = S.opts.md ? htmlText(mdInline(text)) : text;
+    if (!kind) kind = QUOTE_START.test(plain) ? 'dia' : S.opts.defaultKind;
+    const p = { kind, text, raw: text }; if (trans) p.trans = trans; if (size) p.size = size; if (quote) p.quote = true; if (center) p.center = true;
+    out.push(p);
   }
-  for (const p of out) if (p.kind !== 'break') { const base = p.kind + '|' + p.text; seen[base] = (seen[base] || 0) + 1; p.key = base + '#' + seen[base]; }
+  for (const p of out) if (p.kind !== 'break') {
+    if (p.kind !== 'hr') mdApply(p);
+    const base = p.kind + '|' + (p.raw || p.text) + (p.size ? '|' + p.size : ''); seen[base] = (seen[base] || 0) + 1; p.key = base + '#' + seen[base];
+  }
   return out;
 }
 function pruneMeta(paras) { const keys = new Set(paras.map(p => p.key)); for (const k in S.meta) if (!keys.has(k)) delete S.meta[k]; }
@@ -1138,10 +1219,13 @@ function accSvg(size, X, side) {
   if (!X) return '';
   const s = size / 40; let g = '';
   if (X.antler) g += '<path d="M12 9 L6.6 -3.2 M10.2 5.2 L0.8 2.8 M8.2 1.2 L10.8 -6 M28 9 L33.4 -3.2 M29.8 5.2 L39.2 2.8 M31.8 1.2 L29.2 -6" stroke="#8A5A36" stroke-width="2.4" stroke-linecap="round" fill="none"/>';
-  if (X.hat) { const hc = X.hatColor || '#D2353A';
-    g += (side === 'R' ? '<g transform="translate(40 0) scale(-1 1)">' : '<g>') + `<g transform="translate(11 4.2) rotate(-38) scale(0.82) translate(-20 -8)"><g transform="translate(40 0) scale(-1 1)"><g transform="rotate(-18 20 8) translate(-1 -2.5)"><path d="M7 8 C6.5 -5 16 -11.5 25 -9.5 C33 -8.5 40.5 -4 42.4 8.6 C40 5.4 35.6 3.6 32 4.6 L33 8 Z" fill="${hc}"/><rect x="5" y="5.6" width="30" height="5.6" rx="2.8" fill="#FFFFFF"/>` +
-      [6, 10, 14, 18, 22, 26, 30, 34].map((x, i) => `<circle cx="${x}" cy="${i % 2 ? 8.9 : 8}" r="3.3" fill="#FFFFFF"/>`).join('') +
-      '<circle cx="42.6" cy="11.2" r="3.6" fill="#FFFFFF"/><circle cx="41.0" cy="10.0" r="2.2" fill="#FFFFFF"/><circle cx="44.3" cy="10.2" r="2" fill="#FFFFFF"/><circle cx="43.0" cy="13.0" r="2.2" fill="#FFFFFF"/></g></g></g></g>'; }
+  if (X.hat) { const hc = X.hatColor || '#D2353A', OC = '#A99F93';
+    const shapes = (body, white) => `<path d="M7 8 C6.5 -5 16 -11.5 25 -9.5 C33 -8.5 40.5 -4 42.4 8.6 C40 5.4 35.6 3.6 32 4.6 L33 8 Z" fill="${body}"/><rect x="5" y="5.6" width="30" height="5.6" rx="2.8" fill="${white}"/>` +
+      [6, 10, 14, 18, 22, 26, 30, 34].map((x, i) => `<circle cx="${x}" cy="${i % 2 ? 8.9 : 8}" r="3.3" fill="${white}"/>`).join('') +
+      `<circle cx="42.6" cy="11.2" r="3.6" fill="${white}"/><circle cx="41.0" cy="10.0" r="2.2" fill="${white}"/><circle cx="44.3" cy="10.2" r="2" fill="${white}"/><circle cx="43.0" cy="13.0" r="2.2" fill="${white}"/>`;
+    /* 밝은 배경에서도 보이게: 같은 모양을 회색으로 살짝 크게 깔아 바깥 테두리만 아주 얇게 */
+    g += (side === 'R' ? '<g transform="translate(40 0) scale(-1 1)">' : '<g>') + `<g transform="translate(11 4.2) rotate(-38) scale(0.82) translate(-20 -8)"><g transform="translate(40 0) scale(-1 1)"><g transform="rotate(-18 20 8) translate(-1 -2.5)">` +
+      (X.hatLine !== false ? `<g stroke="${OC}" stroke-width="1.6" stroke-linejoin="round">${shapes(OC, OC)}</g>` : '') + shapes(hc, '#FFFFFF') + '</g></g></g></g>'; }
   if (X.scarf) { const sc = X.scarfColor || '#2E6B4A';
     g += `<path d="M3.5 28.5 Q 20 37.5 36.5 28.5 L 37.6 39 Q 20 48 2.4 39 Z" fill="${sc}"/><path d="M8.6 32 l1.7 8 M14.8 34.4 l1 8.2 M21 35 l0 8.4 M27.2 34 l-1 8.2 M33 31.4 l-1.7 8" stroke="#F4E6CE" stroke-width="1.6"/><path d="M24.6 38 l5 13.2 l-8.4 1.8 l-3 -13.4z" fill="${sc}"/><path d="M22.6 48 l8 -1.7 M21.6 44.6 l7.6 -1.6" stroke="#F4E6CE" stroke-width="1.3"/>`; }
   if (X.nose) { const nx = X.nx ?? 0.5, ny = X.ny ?? 0.62, ns = X.ns ?? 1;
@@ -1179,11 +1263,14 @@ function ensureChars() { if (!S.chars.length) { S.chars.push(newChar('달')); S.
 /* ═══════════ 판 그리기 ═══════════ */
 let PARAS = [];
 function renderAll() { applyTheme(); renderBoard(); scheduleBg(); }
+/* 문단 단위 서식: 입력 마크다운 값 위에 미리보기에서 고른 값(meta.ps)을 덮는다 */
+function paraStyle(p, m) { const o = (m && m.ps) || {}; return { size: o.size !== undefined ? o.size : (p.size || null), quote: o.quote !== undefined ? o.quote : !!p.quote, center: o.center !== undefined ? o.center : !!p.center }; }
 function paraBodyHtml(p, m) {
-  let tx = (m && m.html != null && htmlText(m.html) === p.text) ? m.html : esc(p.text);
-  let out = `<span class="tx">${tx}</span>`;
+  let tx = (m && m.html != null && htmlText(m.html) === p.text) ? m.html : (p.html || esc(p.text));
+  const ps = paraStyle(p, m);
+  let out = `<span class="tx${ps.size ? ' sz-' + ps.size : ''}">${tx}</span>`;
   if (p.trans) {
-    const th = (m && m.thtml != null && htmlText(m.thtml).replace(/\s/g, '') === p.trans.replace(/\s/g, '')) ? m.thtml : textToHtml(p.trans);
+    const th = (m && m.thtml != null && htmlText(m.thtml).replace(/\s/g, '') === p.trans.replace(/\s/g, '')) ? m.thtml : (p.transHtml || textToHtml(p.trans));
     out += `<span class="tr">${S.opts.emdash ? '<span class="dash" contenteditable="false">— </span>' : ''}<span class="trx">${th}</span></span>`;
   }
   return out;
@@ -1203,13 +1290,15 @@ function pageHtml(list, pi, pc, measure) {
   const tlIdx = [], tlPosts = [];
   list.forEach((p, i) => {
     const m = S.meta[p.key], bub = p.kind === 'dia' && m && m.bub && charById(m.bub.char) ? m.bub : null;
+    if (p.kind === 'sms') { prevChar = null; prevTh = null; html += smsBlock(p, m); return; }
     if (p.kind === 'hr') { prevChar = null; prevTL = null; html += hrBlock(p, m); return; }
-    if (!bub) { prevChar = null; prevTh = null; html += `<div class="pp ${p.kind}" data-k="${esc(p.key)}"><span class="pick" contenteditable="false"></span>${paraBodyHtml(p, m)}</div>`; return; }
+    if (!bub) { prevChar = null; prevTh = null; const ps = paraStyle(p, m); html += `<div class="pp ${p.kind}${ps.quote ? ' mdq' : ''}${ps.center ? ' mdc' : ''}" data-k="${esc(p.key)}"><span class="pick" contenteditable="false"></span>${paraBodyHtml(p, m)}</div>`; return; }
     const th = bub.theme || B.theme;   // 말풍선마다 모양을 따로 고를 수 있다
     const c = charById(bub.char), cont = B.contHide && prevChar === c.id && prevTh === th; prevChar = c.id; prevTh = th;
     const side = c.side === 'R' ? 'R' : 'L';
     const vars = `--c-bub:${c.bub};--c-bubfg:${c.fg};--c-name:${th === 'log' ? c.logColor : c.nameColor}${c.qbar ? ';--c-qbar:' + c.qbar : ''}`;
-    const cls = `pp dia bubp th-${th} side-${side}${cont ? ' cont' : ''}${B.tail ? ' tail' : ''}`;
+    const noAv = B.showAv === false || c.hideAv;
+    const cls = `pp dia bubp th-${th} side-${side}${cont ? ' cont' : ''}${B.tail ? ' tail' : ''}${noAv ? ' noface' : ''}`;
     const body = paraBodyHtml(p, m), name = esc(c.name), time = timeText(bub.time);
     const pick = '<span class="pick" contenteditable="false"></span>';
     if (th === 'msg') {
@@ -1242,7 +1331,9 @@ function pageHtml(list, pi, pc, measure) {
   if (pc > 1 && S.pages.num.on) html += `<div class="page-num pos-${S.pages.num.pos}" contenteditable="false">${pageNumText(pi, pc)}</div>`;
   return { html, tlIdx };
 }
-const RATIO = { '1:1': 1, '4:5': 1.25, '3:4': 4 / 3, '9:16': 16 / 9 };
+const RATIO_BASE = { '1:1': 1, '4:5': 1.25, '3:4': 4 / 3, '3:2': 2 / 3, '9:16': 16 / 9 };
+const RATIO = new Proxy({}, { get: (_, k) => { const r = RATIO_BASE[k]; return r && S.board.flip ? 1 / r : r; } });
+function ratioLabel(k) { if (k === 'auto' || k === '1:1' || !S.board.flip) return k; const [a, b] = k.split(':'); return `${b}:${a}`; }
 const PAGE = { cur: 0, count: 1, list: [[]] };
 function pageNumText(i, n) { const p2 = x => String(x).padStart(2, '0'); const st = S.pages.num.style;
   return st === 'pad' ? p2(i + 1) : st === 'dots' ? Array.from({ length: n }, (_, k) => k === i ? '●' : '○').join(' ') : st === 'dash' ? `${p2(i + 1)} — ${p2(n)}` : `${i + 1} / ${n}`; }
@@ -1323,7 +1414,7 @@ function applyVars() {
   flow.classList.toggle('fx-shadow', !!sh.on); flow.classList.toggle('fx-outline', !!ol.on);
   if (sh.on) { const a = sh.angle * Math.PI / 180; b.style.setProperty('--tshadow', `${(Math.cos(a) * sh.dist).toFixed(2)}px ${(Math.sin(a) * sh.dist).toFixed(2)}px ${sh.blur}px ${rgbaOf(sh.color, sh.a)}`); }
   if (ol.on) { b.style.setProperty('--tstroke-w', ol.w + 'px'); b.style.setProperty('--tstroke-c', ol.color); }
-  b.classList.toggle('show-safe', S.board.ratio === '9:16' && S.board.safe);
+  b.classList.toggle('show-safe', S.board.ratio === '9:16' && !S.board.flip && S.board.safe);
   const sg = $('#safeGuide'); if (ratio) { const H = W * ratio; sg.style.top = Math.round(H * 0.13) + 'px'; sg.style.height = Math.round(H * 0.74) + 'px'; }
 }
 
@@ -1413,6 +1504,21 @@ function updatePager() {
 }
 function goPage(d) { const n = Math.max(0, Math.min(PAGE.count - 1, PAGE.cur + d)); if (n === PAGE.cur) return; PAGE.cur = n; if (typeof hideTalk === 'function') hideTalk(); renderBoard(); scheduleBg(); }
 
+/* ═══════════ [메시지] ═══════════
+   대사 말풍선과 따로: 인물 없이 휴대폰 메시지 · 알림처럼 보여 준다 */
+const SMS_STYLES = [['bubble', '메시지 말풍선'], ['card', '알림 카드'], ['box', '테두리 상자'], ['bracket', '괄호 그대로']];
+function smsBlock(p, m) {
+  const G = S.sms, o = (m && m.sms) || {}, side = o.side || G.side, st = o.style || G.style;
+  const from = (o.from || '').trim(), time = (o.time || '').trim();
+  let body = paraBodyHtml(p, m);
+  if (st === 'bracket' || G.brackets) { const cut = body.indexOf('<span class="tr">'), main = cut < 0 ? body : body.slice(0, cut), rest = cut < 0 ? '' : body.slice(cut);
+    body = `<span class="sms-br" contenteditable="false">[</span>${main}<span class="sms-br" contenteditable="false">]</span>${rest}`; }
+  const head = (st === 'card' && G.head) ? `<div class="sms-head" contenteditable="false"><span class="sms-app"></span><b>${esc(from || '메시지')}</b><span>${esc(time || '지금')}</span></div>`
+    : (from || time) ? `<div class="sms-meta" contenteditable="false">${from ? `<b>${esc(from)}</b>` : ''}${time ? `<span>${esc(time)}</span>` : ''}</div>` : '';
+  const vars = `--sms-bg:${o.bg || G.bg};--sms-fg:${o.fg || G.fg};--sms-ac:${G.accent};--sms-w:${G.maxw}%`;
+  return `<div class="pp sms st-${st} side-${side}" data-k="${esc(p.key)}" style="${vars}"><span class="pick" contenteditable="false"></span><div class="sms-box">${st === 'card' ? head : ''}<div class="sms-body">${body}</div></div>${st !== 'card' ? head : ''}</div>`;
+}
+
 /* ═══════════ 미리보기 손대기: 서식 · 대사 누르기 · 여러 개 고르기 ═══════════ */
 let TAP = null;            // 눌러 둔 대사 key
 let MULTI = null;          // Set(key) — 여러 개 고르기 중
@@ -1459,7 +1565,7 @@ function bindFlow() {
     if (sel && !sel.isCollapsed) return;
     const pp = e.target.closest('.pp');
     if (pp && pp.classList.contains('hr')) { hideTalk(); SHEET.hrKey = pp.dataset.k; SHEET.tab.hrScope = 'all'; openSheet('hr'); return; }
-    if (pp && pp.classList.contains('dia')) showTalk(pp.dataset.k); else hideTalk();
+    if (pp && !pp.classList.contains('hr')) showTalk(pp.dataset.k); else hideTalk();
   });
   /* 길게 눌러 여러 개 고르기 */
   let lpT = 0, lpXY = null;
@@ -1481,7 +1587,7 @@ function bindFlow() {
     applyFmt(b.dataset.fmt); });
 }
 
-const FMT_MAIN = '<button data-fmt="talk" class="pri" hidden>talk 말풍선</button><button data-fmt="bold"><b>B</b></button><button data-fmt="hl"><span class="hl-ic">형광펜</span></button><button data-fmt="color"><span class="col-ic"></span>글자색</button><button data-fmt="clear">지우기</button>';
+const FMT_MAIN = '<button data-fmt="talk" class="pri" hidden>talk 말풍선</button><button data-fmt="bold" aria-label="굵게"><b>B</b></button><button data-fmt="italic" aria-label="기울임"><i style="font-family:serif">I</i></button><button data-fmt="underline" aria-label="밑줄"><u>U</u></button><button data-fmt="strike" aria-label="취소선"><s>S</s></button><button data-fmt="hl"><span class="hl-ic">형광펜</span></button><button data-fmt="spoil"><span class="spoil-ic">가리기</span></button><button data-fmt="color"><span class="col-ic"></span>글자색</button><button data-fmt="clear">지우기</button>';
 function fmtMainRow() { const b = $('#fmtBar'); b.innerHTML = FMT_MAIN; $('.col-ic', b).style.background = S.colors.fmt; $('.hl-ic', b).style.background = `linear-gradient(transparent 55%, ${rgbaOf(S.colors.hl, Math.max(.4, S.colors.hlA))} 55%)`; }
 function fmtColorRow() {
   const b = $('#fmtBar'), cs = [...new Set([S.colors.fmt, '#B3202A', '#2F4F9A', '#B08A33', '#2E6B4A', '#151515', ...(S.ui.recent || [])].map(c => c.toUpperCase()))].slice(0, 7);
@@ -1495,6 +1601,13 @@ function applyFmt(kind) {
   checkpoint();
   document.execCommand('styleWithCSS', false, true);
   if (kind === 'bold') document.execCommand('bold');
+  else if (kind === 'italic') document.execCommand('italic');
+  else if (kind === 'underline') document.execCommand('underline');
+  else if (kind === 'strike') document.execCommand('strikeThrough');
+  else if (kind === 'spoil') {
+    document.execCommand('hiliteColor', false, 'rgb(4, 5, 6)');
+    $$('[style*="background-color"]', flowEl()).forEach(el => { if (/rgb\(4,\s*5,\s*6\)/.test(el.style.backgroundColor)) { el.style.backgroundColor = ''; el.classList.add('spoil'); if (!el.getAttribute('style')) el.removeAttribute('style'); } });
+  }
   else if (kind === 'hl') {
     document.execCommand('hiliteColor', false, 'rgb(1, 2, 3)');
     $$('[style*="background-color"]', flowEl()).forEach(el => { if (/rgb\(1,\s*2,\s*3\)/.test(el.style.backgroundColor)) { el.style.backgroundColor = ''; el.classList.add('hl'); if (!el.getAttribute('style')) el.removeAttribute('style'); } });
@@ -1503,7 +1616,7 @@ function applyFmt(kind) {
   } else if (kind === 'clear') {
     const r2 = selRange();
     document.execCommand('removeFormat');
-    if (r2) $$('.hl, b, strong, [style]', flowEl()).forEach(el => { if (el.closest('.bub-face, .pick, .dash')) return; if (r2.intersectsNode(el) && el.closest('.tx, .trx, .ttl, .sub')) unwrap(el); });
+    if (r2) $$('.hl, .spoil, b, strong, i, em, u, s, strike, [style]', flowEl()).forEach(el => { if (el.closest('.bub-face, .pick, .dash')) return; if (r2.intersectsNode(el) && el.closest('.tx, .trx, .ttl, .sub')) unwrap(el); });
   }
   syncSelectionParas(r);
 }
@@ -1530,14 +1643,33 @@ function syncPara(el) {
 }
 
 /* 대사 눌렀을 때 도구줄 */
-function showTalk(k) {
+function showTalk(k, sub) {
   TAP = k; $$('.pp.tapsel', flowEl()).forEach(e => e.classList.remove('tapsel'));
   const el = ppByKey(k); if (el) el.classList.add('tapsel');
-  const m = S.meta[k], has = m && m.bub && charById(m.bub.char);
+  const p = PARAS.find(x => x.key === k), m = S.meta[k], has = m && m.bub && charById(m.bub.char);
   const bar = $('#talkBar'); bar.innerHTML = '';
-  if (!has) bar.append(h('button', { class: 'pri', onclick: () => makeBubble(k) }, 'talk 말풍선'));
-  else bar.append(h('button', { class: 'pri', onclick: () => openSheet('bubble') }, '말풍선 편집'), h('button', { onclick: () => { checkpoint(); delete S.meta[k].bub; persist(); renderBoard(); showTalk(k); } }, '풀기'));
-  bar.append(h('span', { class: 'sep' }), h('button', { onclick: () => startMulti(k) }, '여러 개 고르기'));
+  const ps = p ? paraStyle(p, m) : {};
+  const setPs = (key, v) => { checkpoint(); const mm = S.meta[k] || (S.meta[k] = {}); mm.ps = Object.assign({}, mm.ps || {}, { [key]: v }); persist(); renderBoard(); showTalk(k, sub); };
+  if (p && p.kind === 'sms' && !sub) {
+    const o = (m && m.sms) || {}, side = o.side || S.sms.side;
+    const setSide = v => { checkpoint(); const mm = S.meta[k] || (S.meta[k] = {}); mm.sms = Object.assign({}, mm.sms || {}, { side: v }); persist(); renderBoard(); showTalk(k); };
+    bar.append(h('button', { class: 'pri', onclick: () => openSheet('sms') }, '메시지 편집'),
+      ...[['L', '왼쪽'], ['C', '가운데'], ['R', '오른쪽']].map(([v, l]) => h('button', { class: side === v ? 'on-sm' : '', onclick: () => setSide(v) }, (side === v ? '✓ ' : '') + l)),
+      h('span', { class: 'sep' }), h('button', { onclick: () => showTalk(k, 'size') }, '크기'));
+    bar.hidden = false; $('#fmtBar').hidden = true; return;
+  }
+  if (sub === 'size') {
+    bar.append(h('button', { onclick: () => showTalk(k) }, '‹'),
+      ...[['h1', '크게'], ['h2', '조금 크게'], [null, '보통'], ['sub', '작게']].map(([v, l]) => h('button', { class: (ps.size || null) === v ? 'pri' : '', onclick: () => setPs('size', v) }, l)));
+  } else {
+    if (p && p.kind === 'dia') {
+      if (!has) bar.append(h('button', { class: 'pri', onclick: () => makeBubble(k) }, 'talk 말풍선'));
+      else bar.append(h('button', { class: 'pri', onclick: () => openSheet('bubble') }, '말풍선 편집'), h('button', { onclick: () => { checkpoint(); delete S.meta[k].bub; persist(); renderBoard(); showTalk(k); } }, '풀기'));
+      bar.append(h('button', { onclick: () => startMulti(k) }, '여러 개'), h('span', { class: 'sep' }));
+    }
+    bar.append(h('button', { onclick: () => showTalk(k, 'size') }, '크기' + (ps.size ? ' ·' : '')));
+    if (!has) bar.append(h('button', { class: ps.quote ? 'pri' : '', onclick: () => setPs('quote', !ps.quote) }, '인용'), h('button', { class: ps.center ? 'pri' : '', onclick: () => setPs('center', !ps.center) }, '가운데'));
+  }
   bar.hidden = false; $('#fmtBar').hidden = true;
 }
 function hideTalk() { TAP = null; $('#talkBar').hidden = true; $$('.pp.tapsel', flowEl()).forEach(e => e.classList.remove('tapsel')); }
@@ -1595,12 +1727,12 @@ function clearNoteSel() { SEL_NOTE = null; $$('.note-box.sel', flowEl()).forEach
 
 /* ═══════════ 시트 틀 ═══════════ */
 const SHEET = { cur: null, tab: {} };
-const SHEET_TITLE = { library: '보관함', saveAsk: '저장', hr: '구분선', font: '글꼴', title: '제목', align: '정렬', color: '색', bg: '배경', board: '판', bubble: '말풍선', note: '주석 · 출처', settings: '설정', save: '저장' };
+const SHEET_TITLE = { sms: '메시지', mdhelp: '입력 문법', library: '보관함', saveAsk: '저장', hr: '구분선', font: '글꼴', title: '제목', align: '정렬', color: '색', bg: '배경', board: '판', bubble: '말풍선', note: '주석 · 출처', settings: '설정', save: '저장' };
 function openSheet(name, keep) {
   const body = $('#sheetBody'), sc = keep ? body.scrollTop : 0;
   SHEET.cur = name; $('#sheetTitle').textContent = SHEET_TITLE[name] || '';
   body.innerHTML = ''; $('#sheetHeadR').innerHTML = '';
-  $('#sheet').classList.toggle('tall', ['bubble', 'save', 'settings', 'library'].includes(name));
+  $('#sheet').classList.toggle('tall', ['bubble', 'save', 'settings', 'library', 'mdhelp', 'sms'].includes(name));
   SHEETS[name](body, $('#sheetHeadR'));
   $('#sheet').hidden = false; document.body.classList.add('sheet-open');
   $$('#dock button').forEach(b => b.classList.toggle('on', b.dataset.sheet === name));
@@ -1838,7 +1970,10 @@ function pageControls(B) {
   B.append(h('p', { class: 'hint' }, '제목은 첫 장에만 나와요. 꾸미기는 모든 장에 똑같이 적용돼요.'));
 }
 SHEETS.board = (B) => {
-  B.append(h('div', { class: 'sec-t' }, '비율'), chipsEl([['1:1', '1:1'], ['4:5', '4:5 피드'], ['3:4', '3:4'], ['9:16', '9:16 스토리'], ['auto', '자동 (글 길이)']], S.board.ratio, v => { set('board.ratio', v); reopen(); }));
+  B.append(h('div', { class: 'sec-t' }, '비율', h('small', null, '고른 비율을 한 번 더 누르면 가로·세로가 바뀌어요')), chipsEl([['1:1', '1:1'], ['4:5', `${ratioLabel('4:5')} 피드`], ['3:4', ratioLabel('3:4')], ['3:2', ratioLabel('3:2')], ['9:16', `${ratioLabel('9:16')} ${S.board.flip ? '가로' : '스토리'}`], ['auto', '자동 (글 길이)']], S.board.ratio, v => {
+    if (v === S.board.ratio) { if (v === 'auto' || v === '1:1') return; checkpoint(); S.board.flip = !S.board.flip; set('board.flip', S.board.flip, { noHist: true }); toast(S.board.flip ? `${ratioLabel(v)} 가로로 바꿨어요` : `${ratioLabel(v)} 세로로 바꿨어요`); }
+    else { checkpoint(); S.board.flip = false; set('board.ratio', v, { noHist: true }); }
+    reopen(); }));
   if (S.board.ratio === '9:16') B.append(row('안전 영역', tog('board.safe')), h('p', { class: 'hint' }, '분홍 점선 안쪽이 스토리에서 가려지지 않는 곳이에요. 저장 이미지엔 안 나와요.'));
   B.append(row('너비', slider('board.width', 300, 440, 2, px)), row('화질', seg('board.scale', [[2, '2x'], [3, '3x'], [4, '4x']])),
     h('p', { class: 'hint' }, `저장 크기: ${S.board.width * S.board.scale}px 너비 · 기본 3x. 아주 긴 글은 기기 한도에 맞춰 자동으로 낮춰요.`),
@@ -1901,6 +2036,9 @@ SHEETS.settings = (B) => {
     row('문단 처리', seg('opts.defaultKind', [['narr', '지문'], ['dia', '대사']], { after: () => { syncGuide(); reopen(); } })),
     h('p', { class: 'hint' }, '따옴표나 별표 없는 문장을 무엇으로 볼지 정해요.'),
     row('번역 앞 —', tog('opts.emdash')),
+    row('<br>(번역)', tog('opts.brTrans')), h('p', { class: 'hint' }, '원문<br>(번역) 형식으로 붙여 넣으면 괄호 안을 번역으로 읽어요.'),
+    row('[메시지] 읽기', tog('sms.on')), h('p', { class: 'hint' }, '[ ] 로 감싼 줄을 메시지로 꾸며요.'),
+    row('마크다운 서식', tog('opts.md')), h('p', { class: 'hint' }, '입력에서 **굵게** ==형광펜== ~~취소선~~ __밑줄__ *기울임*, 줄 맨 앞 # 크게 · ## 조금 크게 · -# 작게.'),
     row('배경 움직임', tog('ui.anim', { after: () => { APPBG.dirty = true; reopen(); } })),
     h('p', { class: 'hint' }, '앱 뒤 배경이 천천히 흘러가요. 기기에서 동작 줄이기를 켜 두면 멈춰 있어요.'),
     h('div', { class: 'divider' }),
@@ -1968,6 +2106,7 @@ SHEETS.bubble = (B) => {
   charEditor(B, charById(SHEET.tab.char));
   /* 테마 공통 */
   B.append(h('div', { class: 'divider' }), h('div', { class: 'sec-t' }, '모양'),
+    row('프사 보이기', tog('bubble.showAv')),
     row('이어 말하면', h('span', { class: 'hint', style: { margin: 0, flex: 1 } }, '프사·이름 생략'), tog('bubble.contHide')),
     row('“오늘” 붙이기', tog('bubble.today')),
     row('프사 크기', slider('bubble.avSize', 14, 52, 1, px)));
@@ -2002,6 +2141,7 @@ function charEditor(B, c) {
     cp('av.type', v); reopen(); } }, l)))));
   if (c.av.type === 'img') avatarCropper(B, c);
   if (c.av.type === 'text') { const t = h('input', { class: 'txt', value: c.av.text || '', maxlength: 2, placeholder: '두 글자까지' }); t.oninput = () => cp('av.text', t.value, { merge: true }); B.append(row('프사 글자', t)); }
+  B.append(row('이 인물 프사', h('div', { class: 'mseg' }, [[false, '보이기'], [true, '숨기기']].map(([v, l]) => h('button', { class: !!c.hideAv === v ? 'on' : '', onclick: () => { cp('hideAv', v); reopen(); } }, l)))));
   B.append(row('프사 모양', h('div', { class: 'mseg' }, [['circle', '원'], ['round', '둥근 네모'], ['square', '정사각']].map(([v, l]) => h('button', { class: c.av.shape === v ? 'on' : '', onclick: () => { cp('av.shape', v); reopen(); } }, l)))));
   const csw = (label, key, pal) => { const cur = getPath(c, key); const w = h('div', { style: { display: 'flex', gap: '8px', alignItems: 'center' } });
     pal.forEach(col => w.append(h('button', { class: 'sw' + (cur && cur.toUpperCase() === col ? ' on' : ''), style: { background: col }, onclick: () => { cp(key, col); reopen(); } })));
@@ -2139,6 +2279,53 @@ function bgImageBox(B, src) {
   draw();
 }
 
+SHEETS.mdhelp = (B) => {
+  const T = (rows) => h('div', { class: 'md-table' }, rows.flatMap(([c, ex]) => [h('code', null, c), h('span', { class: 'ex', html: ex })]));
+  const hl = `background:linear-gradient(transparent 50%, ${rgbaOf(S.colors.hl, Math.max(.5, S.colors.hlA))} 50%)`;
+  B.append(h('div', { class: 'sec-t' }, '문단'), T([
+    ['"대사"', '따옴표로 시작하면 대사'], ['*지문*', '줄 전체를 별표로 감싸면 지문'], ['= 번역', '다음 줄 맨 앞 = 는 바로 윗문단의 번역'],
+    ['원문<br>(번역)', '괄호 안을 번역으로 (설정에서 끄기)'], ['[메시지]', '휴대폰 메시지처럼 꾸며요 (누르면 위치·모양·보낸 사람)'], ['*** 또는 ---', '구분선 (미리보기에서 눌러 모양 바꾸기)'], ['===', '다음 장으로 넘기기']]),
+    h('div', { class: 'sec-t' }, '글자 서식', h('small', null, '설정 › 마크다운 서식')), T([
+    ['**굵게**', '<b style="color:var(--ink)">굵게</b>'], ['*기울임*', '<i>기울임</i> (줄 안쪽에서만)'], ['__밑줄__', '<u>밑줄</u>'], ['~~취소선~~', '<s>취소선</s>'],
+    ['==형광펜==', `<span style="${hl}">형광펜</span>`], ['||가리기||', '<span style="background:var(--ink);border-radius:3px;color:var(--ink)">가리기</span> 글자를 막대로 가려요']]),
+    h('div', { class: 'sec-t' }, '줄 맨 앞', h('small', null, '기호 뒤에 띄어쓰기')), T([
+    ['# 크게', '<b style="font-size:1.35em;color:var(--ink)">크게</b>'], ['## 조금 크게', '<b style="font-size:1.15em;color:var(--ink)">조금 크게</b>'], ['-# 작게', '<span style="font-size:.8em">작게</span>'],
+    ['> 인용', '<span style="border-left:2px solid var(--gold);padding-left:8px">왼쪽에 막대가 붙은 문단</span>'], ['->가운데<-', '그 줄만 가운데 정렬']]),
+    h('p', { class: 'hint' }, '같이 쓸 수 있어요: > ## 인용 제목 · *그는 **정말** 웃었다*'),
+    h('div', { class: 'divider' }),
+    h('p', { class: 'hint' }, '미리보기에서도 똑같이 바꿀 수 있어요. 글자를 끌어 고르면 굵게 · 기울임 · 밑줄 · 취소선 · 형광펜 · 가리기 · 글자색, 문단을 누르면 크기 · 인용 · 가운데가 나와요. 미리보기에서 바꾼 것이 입력 기호보다 우선해요.'));
+};
+
+SHEETS.sms = (B) => {
+  const k = TAP, p = k && PARAS.find(x => x.key === k && x.kind === 'sms');
+  if (p) {
+    const mm = S.meta[k] || (S.meta[k] = {}), o = mm.sms || (mm.sms = {});
+    const up = (key, v, merge) => { checkpoint(merge); if (v === '' || v == null) delete o[key]; else o[key] = v; persist(); scheduleRender(); };
+    B.append(h('div', { class: 'sec-t' }, '이 메시지', h('small', null, p.text.length > 18 ? p.text.slice(0, 18) + '…' : p.text)),
+      row('위치', h('div', { class: 'mseg' }, [[null, '전체 따라'], ['L', '왼쪽'], ['C', '가운데'], ['R', '오른쪽']].map(([v, l]) => h('button', { class: (o.side || null) === v ? 'on' : '', onclick: () => { up('side', v); reopen(); } }, l)))),
+      row('모양', h('div', { class: 'mseg' }, [[null, '전체 따라'], ...SMS_STYLES].map(([v, l]) => h('button', { class: (o.style || null) === v ? 'on' : '', onclick: () => { up('style', v); reopen(); } }, l)))));
+    const fromIn = h('input', { class: 'txt', placeholder: '보낸 사람 (비우면 숨김)', value: o.from || '', maxlength: 20 }); fromIn.oninput = () => up('from', fromIn.value, true);
+    const timeIn = h('input', { class: 'txt', placeholder: '예: 오후 11:58 (비우면 숨김)', value: o.time || '', maxlength: 20 }); timeIn.oninput = () => up('time', timeIn.value, true);
+    B.append(row('보낸 사람', fromIn), row('시간', timeIn));
+    const csw2 = (label, key, def, pal) => { const cur = o[key] || def; const w = h('div', { style: { display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' } });
+      w.append(h('button', { class: 'chip' + (!o[key] ? ' on' : ''), onclick: () => { up(key, null); reopen(); } }, '전체 따라'));
+      pal.forEach(c => w.append(h('button', { class: 'sw' + (o[key] && o[key].toUpperCase() === c ? ' on' : ''), style: { background: c }, onclick: () => { up(key, c); reopen(); } })));
+      const m2 = customSw(cur, o[key] && !pal.includes(o[key].toUpperCase())); m2.onclick = () => openPicker(cur, v => { up(key, v, true); m2.setCur(v); }, () => reopen()); w.append(m2); return row(label, w); };
+    B.append(csw2('바탕색', 'bg', S.sms.bg, ['#E9E9EB', '#5B8DEF', '#FEE500', '#FFFFFF']), csw2('글자색', 'fg', S.sms.fg, ['#151515', '#FFFFFF']),
+      h('div', { class: 'divider' }));
+  }
+  B.append(h('div', { class: 'sec-t' }, '모든 메시지', h('small', null, '입력에서 [이렇게] 감싼 줄')),
+    h('div', { class: 'theme-cards' }, SMS_STYLES.map(([v, l]) => h('button', { class: S.sms.style === v ? 'on' : '', onclick: () => { set('sms.style', v); reopen(); } }, h('span', null, l)))),
+    row('기본 위치', seg('sms.side', [['L', '왼쪽'], ['C', '가운데'], ['R', '오른쪽']])),
+    row('바탕색', colorSw('sms.bg', { pal: ['#E9E9EB', '#5B8DEF', '#FEE500', '#FFFFFF'] })),
+    row('글자색', colorSw('sms.fg', { pal: ['#151515', '#FFFFFF'] })),
+    S.sms.style === 'card' ? row('앱 아이콘 색', colorSw('sms.accent', { pal: ['#5B8DEF', '#34C759', '#FEE500', '#B3202A'] })) : '',
+    S.sms.style === 'card' ? row('카드 머리줄', tog('sms.head')) : '',
+    row('괄호 보이기', tog('sms.brackets')),
+    row('최대 너비', slider('sms.maxw', 40, 100, 1, v => v + '%')),
+    h('p', { class: 'hint' }, '[ ] 로 감싼 줄이 메시지가 돼요. 대사 말풍선과 따로 꾸며요. 장면 표시처럼 [ ] 를 다른 뜻으로 쓴다면 설정에서 메시지 읽기를 끌 수 있어요.'));
+};
+
 /* ═══════════ 색 고르기 창 (기본 색상창 대신) ═══════════ */
 const PK = { h: 0, s: 0, v: 0, init: null, live: null, done: null };
 function rgb2hsv(r, g, b) { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; let h = 0;
@@ -2207,12 +2394,12 @@ function loadH2C() {
 }
 function flattenNestedHighlights() {
   let changed = true, guard = 0;
-  while (changed && guard++ < 20) { changed = false; F().querySelectorAll('.hl .hl').forEach(inner => { const p = inner.parentNode; while (inner.firstChild) p.insertBefore(inner.firstChild, inner); p.removeChild(inner); changed = true; }); }
+  while (changed && guard++ < 20) { changed = false; F().querySelectorAll('.hl .hl, .spoil .spoil').forEach(inner => { const p = inner.parentNode; while (inner.firstChild) p.insertBefore(inner.firstChild, inner); p.removeChild(inner); changed = true; }); }
 }
 /* 형광펜을 줄 단위로 나눈다 (html2canvas는 여러 줄 인라인 배경을 한 상자로 그림) */
 function splitHighlightsByLine() {
   flattenNestedHighlights();
-  F().querySelectorAll('.hl').forEach(mark => {
+  F().querySelectorAll('.hl, .spoil').forEach(mark => {
     if (mark.querySelector('br')) {
       const frag2 = document.createDocumentFragment(); let cur = mark.cloneNode(false);
       [...mark.childNodes].forEach(n => { if (n.nodeName === 'BR') { if (cur.childNodes.length) frag2.appendChild(cur); frag2.appendChild(document.createElement('br')); cur = mark.cloneNode(false); } else cur.appendChild(n.cloneNode(true)); });
@@ -2658,6 +2845,7 @@ async function init() {
   $$('#dock button').forEach(b => b.onclick = () => SHEET.cur === b.dataset.sheet ? closeSheet() : (hideTalk(), openSheet(b.dataset.sheet)));
   $('#pgPrev').onclick = () => goPage(-1); $('#pgNext').onclick = () => goPage(1);
   $('#libBtn').onclick = () => openSheet('library');
+  $('#helpBtn').onclick = () => openSheet('mdhelp');
   $('#newDocBtn').onclick = () => newDoc(true);
   $('#undoBtn').onclick = undo; $('#redoBtn').onclick = redo;
   $('#saveBtn').onclick = () => { if (!parse(S.src).some(p => p.kind !== 'break') && !S.title.on) return toast('입력에 글을 먼저 넣어 주세요'); PAGE.count > 1 ? openSheet('saveAsk') : exportImage('one'); };
