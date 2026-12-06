@@ -1,6 +1,6 @@
 {
-  "name": "Moon log",
-  "short_name": "Moon log",
+  "name": "DARLOG",
+  "short_name": "DARLOG",
   "description": "AI 채팅 글을 예쁜 이미지로 발췌해요",
   "lang": "ko",
   "start_url": "./",
