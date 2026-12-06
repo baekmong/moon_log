@@ -114,12 +114,31 @@ body.exporting .safe-guide{display:none!important}
 .flow.fx-outline{-webkit-text-stroke:var(--tstroke-w) var(--tstroke-c);paint-order:stroke fill}
 .empty-tip{color:var(--mute);text-align:center;font-size:13px}
 
+/* 구분선 */
+.pp.hr{color:var(--c-hr);margin:var(--hr-gap) 0;cursor:pointer}
+.hr-in{display:flex;align-items:center;justify-content:center;gap:.8em;width:100%;min-height:1.1em}
+.hr-ln{display:block;height:0;border-top:1px solid currentColor}
+.hr-dbl{display:block;flex:0 0 70%;border-top:1px solid currentColor;border-bottom:1px solid currentColor}
+.hr-svg{display:block;min-width:0}
+.hr-sym{width:.85em;height:.85em;display:block;flex:0 0 auto}
+.hr-t{line-height:1;white-space:nowrap}
+.hr-stars{letter-spacing:.9em;padding-left:.9em;font-size:1.05em}
+.hr-dots{letter-spacing:.6em;padding-left:.6em;font-size:1.5em;line-height:.6}
+.hr-words{font-size:.85em}
+.hr-snow{display:inline-flex;align-items:center;gap:.7em}
+.hr-snow .sm{font-size:.75em}
+.hr-grid .thumb{min-width:0}
+.hr-thumb{width:100%;height:46px;display:flex;align-items:center;background:var(--surf);border-radius:10px;padding:0 10px;color:var(--sub);font-size:12px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.hr-thumb .pp.hr{margin:0;color:inherit;width:100%;min-width:0}
+.thumb.on .hr-thumb{outline:2px solid var(--gold);outline-offset:2px}
+.hr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 /* 말풍선 공통 */
 .pp.bubp{text-align:left}
 .bub-face{position:relative;flex:0 0 auto;width:var(--av);height:var(--av)}
 .av{position:absolute;inset:0;overflow:hidden;display:flex;align-items:center;justify-content:center;background-size:cover;background-position:center}
 .av.s-circle{border-radius:50%}.av.s-round{border-radius:28%}.av.s-square{border-radius:4px}
 .av .av-t{font-size:calc(var(--av) * .4);font-weight:600;line-height:1;letter-spacing:0}
+.av .av-img{width:100%;height:100%;display:block;object-fit:cover;-webkit-user-drag:none;pointer-events:none}
 .av svg{width:100%;height:100%;display:block}
 .acc{position:absolute;overflow:visible;pointer-events:none}
 .bub-name{font-size:.72em;line-height:1.3;color:var(--c-name,var(--c-narr));white-space:nowrap}
@@ -134,7 +153,7 @@ body.exporting .safe-guide{display:none!important}
 .th-msg.side-R .bub-col{align-items:flex-end}
 .th-msg .bub-line{display:flex;align-items:flex-end;gap:.45em;min-width:0}
 .th-msg.side-R .bub-line{flex-direction:row-reverse}
-.th-msg .bub{padding:.72em 1.05em;border-radius:var(--bub-r);background:var(--c-bub);color:var(--c-bubfg);box-shadow:0 1px 3px rgba(0,0,0,.07);font-size:.93em;line-height:1.55;min-width:0}
+.th-msg .bub{padding:.95em 1.35em;border-radius:var(--bub-r);background:var(--c-bub);color:var(--c-bubfg);box-shadow:0 1px 3px rgba(0,0,0,.07);font-size:.93em;line-height:1.6;min-width:0}
 .th-msg.side-L.tail .bub{border-top-left-radius:4px}
 .th-msg.side-R.tail .bub{border-top-right-radius:4px}
 .th-msg.cont.tail .bub{border-radius:var(--bub-r)}
@@ -181,6 +200,7 @@ body.multi .flow{caret-color:transparent}
 .pick{position:absolute;left:-6px;top:50%;width:20px;height:20px;margin-top:-10px;border-radius:50%;border:1.6px solid var(--gold);background:rgba(255,255,255,.9);display:none;align-items:center;justify-content:center;z-index:3}
 body.multi .pp.dia .pick{display:flex}
 body.multi .pp.dia{padding-left:22px;cursor:pointer}
+body.multi .flow{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body.multi .pp.narr,body.multi .ttl-block,body.multi .note-block{opacity:.35}
 .pp.picked .pick{background:var(--gold);border-color:var(--gold)}
 .pp.picked .pick::after{content:"";width:8px;height:4px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
@@ -220,6 +240,7 @@ body.sheet-open .sheet{padding-bottom:calc(72px + var(--safe-b))}
 .grab{align-self:center;width:36px;height:4px;border-radius:2px;background:var(--sunk);margin:8px 0 2px;flex:0 0 auto}
 .sheet-head{display:flex;align-items:center;gap:8px;padding:0 6px 0 18px;flex:0 0 auto}
 .sheet-head h2{margin:0;font-size:15px;font-weight:700;letter-spacing:-.3px;flex:0 0 auto}
+.btn-done{height:34px;padding:0 16px;margin:5px 8px 5px 4px;border-radius:11px;background:var(--chip-on);color:var(--chip-on-ink);font-weight:600;font-size:12.5px;flex:0 0 auto}
 .sheet-head-r{flex:1;display:flex;justify-content:flex-end;gap:4px;overflow-x:auto;scrollbar-width:none}
 .sheet-body{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 18px 20px;display:flex;flex-direction:column;gap:12px;overscroll-behavior:contain}
 
@@ -388,6 +409,7 @@ textarea.txt{height:auto;min-height:64px;padding:9px 12px;resize:vertical;line-h
         <p><code>*지문*</code> 별표로 감싸면 지문</p>
         <p>표시 없는 문장은 설정에서 정한 대로 (지금: <span id="guideKind">지문</span>)</p>
         <p><code>= 번역</code> 다음 줄 맨 앞에 =를 쓰면 바로 윗문단의 번역</p>
+        <p><code>***</code> <code>---</code> 한 줄만 쓰면 구분선 (모양은 미리보기에서 눌러 바꿔요)</p>
         <p class="dim">미리보기에서 대사를 누르면 말풍선으로 바꿀 수 있어요.</p>
       </div>
     </div>
@@ -431,7 +453,7 @@ textarea.txt{height:auto;min-height:64px;padding:9px 12px;resize:vertical;line-h
 <div class="sheet-scrim" id="scrim" hidden></div>
 <section class="sheet" id="sheet" hidden aria-modal="false">
   <span class="grab" aria-hidden="true"></span>
-  <div class="sheet-head"><h2 id="sheetTitle"></h2><div class="sheet-head-r" id="sheetHeadR"></div><button class="icon-btn" id="sheetClose" aria-label="닫기"></button></div>
+  <div class="sheet-head"><h2 id="sheetTitle"></h2><div class="sheet-head-r" id="sheetHeadR"></div><button class="btn-done" id="sheetClose">완료</button></div>
   <div class="sheet-body" id="sheetBody"></div>
 </section>
 
@@ -567,6 +589,7 @@ const DEFAULT = {
   deco: { band: { on: false, pattern: 'solid', pos: 'both', thick: 14, color: '#151515', color2: '#FFFFFF' },
     border: { on: false, style: 'solid', width: 1.5, radius: 0, color: '#9A9A94' } },
   note: { text: '', credit: '', size: 11, align: 'right' },
+  hr: { map: { star: 'stars', dash: 'short' }, color: null, weight: 1, gap: 14, sym: 'diamond', symText: '♥', text: '시간이 흐르고' },
   bubble: { theme: 'msg', contHide: true, today: false, maxw: 74, radius: 16, tail: true, avSize: 24 },
   chars: [],
   meta: {},
@@ -649,11 +672,13 @@ function parse(src) {
   const lines = String(src || '').replace(/\r/g, '').split('\n');
   for (let raw of lines) {
     let t = raw.trim(); if (!t) continue;
-    if (/^-{3,}$/.test(t)) { out.push({ kind: 'break' }); continue; }
+    if (/^(=\s*){3,}$/.test(t)) { out.push({ kind: 'break' }); continue; }          // === 장 나누기 (2차)
+    if (/^(\*\s*){3,}$/.test(t)) { out.push({ kind: 'hr', mark: 'star', text: '***' }); continue; }   // *** 구분선
+    if (/^(-\s*){3,}$/.test(t)) { out.push({ kind: 'hr', mark: 'dash', text: '---' }); continue; }    // --- 구분선
     if (t[0] === '@') t = t.slice(1).trim();
     if (t[0] === '=') {
       const tr = t.slice(1).trim(), last = out[out.length - 1];
-      if (last && last.kind !== 'break' && tr) last.trans = last.trans ? last.trans + '\n' + tr : tr;
+      if (last && last.kind !== 'break' && last.kind !== 'hr' && tr) last.trans = last.trans ? last.trans + '\n' + tr : tr;
       continue;
     }
     let kind, text = t;
@@ -784,9 +809,9 @@ def({ id: 'grid', cat: 'pattern', name: '그리드', colors: { c: '#E2DDD2' }, p
   draw(ctx, w, h, C, P) { ctx.fillStyle = C.c; for (let x = 0; x < w; x += P.gap) ctx.fillRect(x, 0, 1, h); for (let y = 0; y < h; y += P.gap) ctx.fillRect(0, y, w, 1); } });
 def({ id: 'check', cat: 'pattern', name: '체크', colors: { c: '#EEF1EA', c2: '#FCFCFA' }, params: { gap: 30 },
   draw(ctx, w, h, C, P) { ctx.fillStyle = C.c2; ctx.fillRect(0, 0, w, h); ctx.fillStyle = C.c; const g = P.gap / 2; for (let y = 0, j = 0; y < h; y += g, j++) for (let x = (j % 2) * g; x < w; x += P.gap) ctx.fillRect(x, y, g, g); } });
-def({ id: 'halftone', cat: 'pattern', name: '하프톤', colors: { c: '#3C3C3C' }, params: { dir: 'down' },
-  draw(ctx, w, h, C, P) { const g = 17, rows = Math.ceil(h / g); ctx.fillStyle = rgba(C.c, 0.22);
-    for (let j = 0; j < rows; j++) { let t = j / Math.max(1, rows - 1); if (P.dir === 'up') t = 1 - t; const r = 5 * (1 - t) + 1.1 * t; for (let x = g / 2; x < w; x += g) { ctx.beginPath(); ctx.arc(x, j * g + g / 2, r, 0, 7); ctx.fill(); } } } });
+def({ id: 'halftone', cat: 'pattern', name: '하프톤', colors: { c: '#3C3C3C' }, params: { dir: 'down', size: 1, gap: 17 },
+  draw(ctx, w, h, C, P) { const g = P.gap || 17, k = (P.size || 1) * g / 17, rows = Math.ceil(h / g); ctx.fillStyle = rgba(C.c, 0.22);
+    for (let j = 0; j < rows; j++) { let t = j / Math.max(1, rows - 1); if (P.dir === 'up') t = 1 - t; const r = Math.min(g * 0.5, (5 * (1 - t) + 1.1 * t) * k); for (let x = g / 2; x < w; x += g) { ctx.beginPath(); ctx.arc(x, j * g + g / 2, r, 0, 7); ctx.fill(); } } } });
 def({ id: 'paper', cat: 'pattern', name: '노이즈 · 종이', colors: {}, params: { amt: 0.35 },
   draw(ctx, w, h, C, P) { drawNoise(ctx, w, h, P.amt); } });
 
@@ -861,7 +886,7 @@ def({ id: 'tartan', base: 'red', cat: 'xmas', name: '체크 · 빈티지 타탄'
     }
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.putImageData(img, 0, 0); ctx.restore();
   } });
-def({ id: 'knitred', base: 'bg', cat: 'xmas', name: '니트 도트 · 별 · 마름모', colors: { c: '#B3202A', bg: '#FFFFFF' },
+def({ id: 'knitred', base: 'bg', cat: 'xmas', name: '니트 도트 · 별 · 마름모', colors: { c: '#B3202A', bg: '#F4EADB' },
   draw(ctx, w, h, C) { ctx.fillStyle = C.bg; ctx.fillRect(0, 0, w, h);
     const cols = 65, P = w / cols, rows = Math.ceil(h / P) + 1, cells = [];
     const band = y0 => { let o = hline(y0, cols).concat(teeth(y0 + 1, cols, true, 2)); [0, 16, 32, 48, 64].forEach((cx, i) => { o = o.concat(i % 2 === 0 ? at(DIAMOND, cx - 6, y0 + 5) : at(STAR8, cx - 7, y0 + 4)); }); return o.concat(teeth(y0 + 21, cols, false, 2), hline(y0 + 23, cols)); };
@@ -1022,14 +1047,14 @@ const IC = {
 /* ═══════════ 프사 + 크리스마스 소품 ═══════════ */
 const DEF_FACE = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="16" r="7" fill="currentColor"/><path d="M7 36 Q 20 21 33 36 Z" fill="currentColor"/></svg>';
 function darker(hex, k = 0.78) { const [r, g, b] = hex2rgb(hex); return rgb2hex(r * k, g * k, b * k); }
-function accSvg(size, X) {
+function accSvg(size, X, side) {
   if (!X) return '';
   const s = size / 40; let g = '';
   if (X.antler) g += '<path d="M12 9 L6.6 -3.2 M10.2 5.2 L0.8 2.8 M8.2 1.2 L10.8 -6 M28 9 L33.4 -3.2 M29.8 5.2 L39.2 2.8 M31.8 1.2 L29.2 -6" stroke="#8A5A36" stroke-width="2.4" stroke-linecap="round" fill="none"/>';
   if (X.hat) { const hc = X.hatColor || '#D2353A';
-    g += `<g transform="translate(11 4.2) rotate(-38) scale(0.82) translate(-20 -8)"><g transform="translate(40 0) scale(-1 1)"><g transform="rotate(-18 20 8) translate(-1 -2.5)"><path d="M7 8 C6.5 -5 16 -11.5 25 -9.5 C33 -8.5 40.5 -4 42.4 8.6 C40 5.4 35.6 3.6 32 4.6 L33 8 Z" fill="${hc}"/><rect x="5" y="5.6" width="30" height="5.6" rx="2.8" fill="#FFFFFF"/>` +
+    g += (side === 'R' ? '<g transform="translate(40 0) scale(-1 1)">' : '<g>') + `<g transform="translate(11 4.2) rotate(-38) scale(0.82) translate(-20 -8)"><g transform="translate(40 0) scale(-1 1)"><g transform="rotate(-18 20 8) translate(-1 -2.5)"><path d="M7 8 C6.5 -5 16 -11.5 25 -9.5 C33 -8.5 40.5 -4 42.4 8.6 C40 5.4 35.6 3.6 32 4.6 L33 8 Z" fill="${hc}"/><rect x="5" y="5.6" width="30" height="5.6" rx="2.8" fill="#FFFFFF"/>` +
       [6, 10, 14, 18, 22, 26, 30, 34].map((x, i) => `<circle cx="${x}" cy="${i % 2 ? 8.9 : 8}" r="3.3" fill="#FFFFFF"/>`).join('') +
-      '<circle cx="42.6" cy="11.2" r="3.6" fill="#FFFFFF"/><circle cx="41.0" cy="10.0" r="2.2" fill="#FFFFFF"/><circle cx="44.3" cy="10.2" r="2" fill="#FFFFFF"/><circle cx="43.0" cy="13.0" r="2.2" fill="#FFFFFF"/></g></g></g>'; }
+      '<circle cx="42.6" cy="11.2" r="3.6" fill="#FFFFFF"/><circle cx="41.0" cy="10.0" r="2.2" fill="#FFFFFF"/><circle cx="44.3" cy="10.2" r="2" fill="#FFFFFF"/><circle cx="43.0" cy="13.0" r="2.2" fill="#FFFFFF"/></g></g></g></g>'; }
   if (X.scarf) { const sc = X.scarfColor || '#2E6B4A';
     g += `<path d="M3.5 28.5 Q 20 37.5 36.5 28.5 L 37.6 39 Q 20 48 2.4 39 Z" fill="${sc}"/><path d="M8.6 32 l1.7 8 M14.8 34.4 l1 8.2 M21 35 l0 8.4 M27.2 34 l-1 8.2 M33 31.4 l-1.7 8" stroke="#F4E6CE" stroke-width="1.6"/><path d="M24.6 38 l5 13.2 l-8.4 1.8 l-3 -13.4z" fill="${sc}"/><path d="M22.6 48 l8 -1.7 M21.6 44.6 l7.6 -1.6" stroke="#F4E6CE" stroke-width="1.3"/>`; }
   if (X.nose) { const nx = X.nx ?? 0.5, ny = X.ny ?? 0.62, ns = X.ns ?? 1;
@@ -1040,10 +1065,10 @@ function accSvg(size, X) {
 function faceHtml(c, size) {
   const A = c.av || {}, shape = 's-' + (A.shape || 'circle');
   let inner = '', st = `background-color:${A.bg || '#E6E1D8'};color:${A.fg || '#B9B1A3'}`;
-  if (A.type === 'img' && A.img && IMG[A.img]) st += `;background-image:url(${IMG[A.img]})`;
+  if (A.type === 'img' && A.img && IMG[A.img]) inner = `<img class="av-img" src="${IMG[A.img]}" alt="" draggable="false">`;
   else if (A.type === 'text') inner = `<span class="av-t">${esc((A.text || c.name || '?').slice(0, 2))}</span>`;
   else inner = DEF_FACE;
-  return `<div class="bub-face" style="--av:${size}px" contenteditable="false"><div class="av ${shape}" style="${st}">${inner}</div>${accSvg(size, c.xmas)}</div>`;
+  return `<div class="bub-face" style="--av:${size}px" contenteditable="false"><div class="av ${shape}" style="${st}">${inner}</div>${accSvg(size, c.xmas, c.side)}</div>`;
 }
 
 /* ═══════════ 인물 ═══════════ */
@@ -1092,6 +1117,7 @@ function renderBoard() {
   const tlIdx = [];
   PARAS.forEach((p, i) => {
     const m = S.meta[p.key], bub = p.kind === 'dia' && m && m.bub && charById(m.bub.char) ? m.bub : null;
+    if (p.kind === 'hr') { prevChar = null; prevTL = null; html += hrBlock(p, m); return; }
     if (!bub) { prevChar = null; html += `<div class="pp ${p.kind}" data-k="${esc(p.key)}"><span class="pick" contenteditable="false"></span>${paraBodyHtml(p, m)}</div>`; return; }
     const c = charById(bub.char), cont = B.contHide && prevChar === c.id; prevChar = c.id;
     const side = c.side === 'R' ? 'R' : 'L';
@@ -1143,7 +1169,7 @@ function applyVars() {
     '--hl': rgbaOf(S.colors.hl, S.colors.hlA), '--c-qbar': S.colors.qbar,
     '--f-title': T.font === 'same' ? famCss(st.font) : famCss(T.font), '--ttl-size': T.size + 'px', '--sub-size': T.subSize + 'px', '--ttl-align': T.align,
     '--c-ttl': T.color || C.dia, '--c-sub': T.subColor || C.narr, '--note-size': S.note.size + 'px', '--note-align': S.note.align,
-    '--bub-maxw': S.bubble.maxw + '%', '--bub-r': S.bubble.radius + 'px', '--c-line': rgbaOf(C.trans, 0.45),
+    '--bub-maxw': S.bubble.maxw + '%', '--bub-r': S.bubble.radius + 'px', '--c-line': rgbaOf(C.trans, 0.45), '--c-hr': S.hr.color || C.trans, '--hr-gap': S.hr.gap + 'px',
   };
   for (const k in v) b.style.setProperty(k, v[k]);
   const flow = $('#flow');
@@ -1188,7 +1214,7 @@ async function paintBg(dpr) {
 function bgState() {
   const bg = S.bg, I = bg.image;
   return { board: { color: boardColor() }, deco: S.deco,
-    bg: { ...bg, ...(bg.type === 'none' ? { dark: 0, noise: { on: false } } : {}), type: bg.type === 'none' ? 'nothing' : bg.type, image: { ...I, src: I.id ? IMG[I.id] : null } } };
+    bg: { ...bg, ...(bg.type === 'none' ? { dark: 0 } : {}), type: bg.type === 'none' ? 'nothing' : bg.type, image: { ...I, src: I.id ? IMG[I.id] : null } } };
 }
 
 /* ═══════════ 테마 ═══════════ */
@@ -1200,9 +1226,39 @@ function applyTheme() {
   APPBG.dark = dk; APPBG.dirty = true;
 }
 
+/* ═══════════ 구분선 (*** · ---) ═══════════ */
+const HR_STYLES = [['short', '가는 실선 · 짧게'], ['long', '긴 실선'], ['dotted', '점선'], ['stars', '별표 셋'], ['symbol', '가운데 기호'], ['dots', '점 셋'], ['wave', '물결'], ['double', '이중선'], ['pixel', '픽셀 도트 줄'], ['text', '글귀'], ['snow', '눈송이']];
+const HR_SYMS = [['diamond', '마름모'], ['moon', '초승달'], ['spark', '반짝이'], ['custom', '직접 입력']];
+const SYM_SVG = {
+  diamond: '<svg class="hr-sym" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.5l5.5 5.5L7 12.5 1.5 7Z" fill="currentColor"/></svg>',
+  moon: '<svg class="hr-sym" viewBox="0 0 14 14" aria-hidden="true"><path d="M9.6 1.6A5.6 5.6 0 1 0 12.4 10.4 4.5 4.5 0 0 1 9.6 1.6Z" fill="currentColor"/></svg>',
+  spark: '<svg class="hr-sym" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 .8 8.3 5.7 13.2 7 8.3 8.3 7 13.2 5.7 8.3.8 7 5.7 5.7Z" fill="currentColor"/></svg>',
+};
+let _hrId = 0;
+function hrInner(st) {
+  const H = S.hr, w = H.weight, id = 'hp' + (++_hrId);
+  const ln = basis => `<span class="hr-ln" style="flex:${basis};border-top-width:${w}px"></span>`;
+  switch (st) {
+    case 'long': return ln('1 1 0');
+    case 'dotted': return `<svg class="hr-svg" style="flex:0 0 70%" height="${Math.ceil(w * 2 + 2)}"><defs><pattern id="${id}" width="${(w * 4.5).toFixed(2)}" height="${Math.ceil(w * 2 + 2)}" patternUnits="userSpaceOnUse"><circle cx="${w}" cy="${(w + 1).toFixed(2)}" r="${(w * 0.85).toFixed(2)}" fill="currentColor"/></pattern></defs><rect width="100%" height="100%" fill="url(#${id})"/></svg>`;
+    case 'stars': return '<span class="hr-t hr-stars">***</span>';
+    case 'symbol': { const sym = H.sym === 'custom' ? `<span class="hr-t">${esc(H.symText || '♥')}</span>` : SYM_SVG[H.sym] || SYM_SVG.diamond; return ln('0 0 30%') + sym + ln('0 0 30%'); }
+    case 'dots': return '<span class="hr-t hr-dots">···</span>';
+    case 'wave': return `<svg class="hr-svg" style="flex:0 0 46%" height="10"><defs><pattern id="${id}" width="14" height="10" patternUnits="userSpaceOnUse"><path d="M0 5 Q3.5 1 7 5 T14 5" fill="none" stroke="currentColor" stroke-width="${w}"/></pattern></defs><rect width="100%" height="10" fill="url(#${id})"/></svg>`;
+    case 'double': return `<span class="hr-dbl" style="border-top-width:${w}px;border-bottom-width:${w}px;height:${(w * 2 + 2.5).toFixed(1)}px"></span>`;
+    case 'pixel': { const d = Math.max(1.5, w * 1.8); return `<svg class="hr-svg" style="flex:0 0 70%" height="${Math.ceil(d)}"><defs><pattern id="${id}" width="${(d * 2.6).toFixed(2)}" height="${Math.ceil(d)}" patternUnits="userSpaceOnUse"><rect width="${d.toFixed(2)}" height="${d.toFixed(2)}" fill="currentColor"/></pattern></defs><rect width="100%" height="100%" fill="url(#${id})"/></svg>`; }
+    case 'text': return ln('0 0 16%') + `<span class="hr-t hr-words">${esc(H.text || '')}</span>` + ln('0 0 16%');
+    case 'snow': return '<span class="hr-t hr-snow"><span class="sm">❄︎</span><span>❄︎</span><span class="sm">❄︎</span></span>';
+    default: return `<span class="hr-ln" style="flex:0 0 38%;border-top-width:${w}px"></span>`;
+  }
+}
+function hrStyleOf(p, m) { return (m && m.hr) || S.hr.map[p.mark] || 'short'; }
+function hrBlock(p, m) { return `<div class="pp hr" data-k="${esc(p.key)}" contenteditable="false"><div class="hr-in">${hrInner(hrStyleOf(p, m))}</div></div>`; }
+
 /* ═══════════ 미리보기 손대기: 서식 · 대사 누르기 · 여러 개 고르기 ═══════════ */
 let TAP = null;            // 눌러 둔 대사 key
 let MULTI = null;          // Set(key) — 여러 개 고르기 중
+let MULTI_T = 0;
 const flowEl = () => $('#flow');
 
 function onBoardRendered() {
@@ -1224,10 +1280,11 @@ function bindFlow() {
   f.addEventListener('drop', e => e.preventDefault());
   f.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && /^[zy]$/i.test(e.key)) { e.preventDefault(); (e.key.toLowerCase() === 'y' || e.shiftKey) ? redo() : undo(); } });
   f.addEventListener('click', e => {
-    if (MULTI) { e.preventDefault(); const pp = e.target.closest('.pp.dia'); if (pp) toggleMulti(pp.dataset.k); return; }
+    if (MULTI) { e.preventDefault(); if (Date.now() - MULTI_T < 450) return; const pp = e.target.closest('.pp.dia'); if (pp) toggleMulti(pp.dataset.k); return; }
     const sel = getSelection();
     if (sel && !sel.isCollapsed) return;
     const pp = e.target.closest('.pp');
+    if (pp && pp.classList.contains('hr')) { hideTalk(); SHEET.hrKey = pp.dataset.k; SHEET.tab.hrScope = 'all'; openSheet('hr'); return; }
     if (pp && pp.classList.contains('dia')) showTalk(pp.dataset.k); else hideTalk();
   });
   /* 길게 눌러 여러 개 고르기 */
@@ -1240,16 +1297,17 @@ function bindFlow() {
     if (!document.body.classList.contains('v-preview') || MULTI) return;
     const s = getSelection();
     const inFlow = s && s.rangeCount && f.contains(s.anchorNode) && !s.isCollapsed;
-    if (inFlow) { $('#fmtBar').hidden = false; hideTalk(); } else $('#fmtBar').hidden = true;
+    if (inFlow) { $('#fmtBar').hidden = false; hideTalk(); const t = $('#fmtBar [data-fmt=talk]'); if (t) { const r = selRange(); t.hidden = !(r && $$('.pp.dia', f).some(el => r.intersectsNode(el))); } } else $('#fmtBar').hidden = true;
   });
   $('#fmtBar').addEventListener('mousedown', e => e.preventDefault());
   $('#fmtBar').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.fmt === 'color') return fmtColorRow(); if (b.dataset.c) { S.colors.fmt = b.dataset.c; applyFmt('color'); return fmtMainRow(); }
     if (b.dataset.fmt === 'back') return fmtMainRow();
+    if (b.dataset.fmt === 'talk') { const r = selRange(); const ks = r ? $$('.pp.dia', flowEl()).filter(el => r.intersectsNode(el)).map(el => el.dataset.k) : []; getSelection().removeAllRanges(); $('#fmtBar').hidden = true; startMulti(ks); return; }
     if (b.dataset.fmt === 'pick') { const r = selRange(); const saved = r && r.cloneRange(); openPicker(S.colors.fmt, null, ok => { if (!ok || !saved) return; S.colors.fmt = pkHex(); const s = getSelection(); s.removeAllRanges(); s.addRange(saved); applyFmt('color'); fmtMainRow(); }); return; }
     applyFmt(b.dataset.fmt); });
 }
 
-const FMT_MAIN = '<button data-fmt="bold"><b>B</b></button><button data-fmt="hl"><span class="hl-ic">형광펜</span></button><button data-fmt="color"><span class="col-ic"></span>글자색</button><button data-fmt="clear">지우기</button>';
+const FMT_MAIN = '<button data-fmt="talk" class="pri" hidden>talk 말풍선</button><button data-fmt="bold"><b>B</b></button><button data-fmt="hl"><span class="hl-ic">형광펜</span></button><button data-fmt="color"><span class="col-ic"></span>글자색</button><button data-fmt="clear">지우기</button>';
 function fmtMainRow() { const b = $('#fmtBar'); b.innerHTML = FMT_MAIN; $('.col-ic', b).style.background = S.colors.fmt; $('.hl-ic', b).style.background = `linear-gradient(transparent 55%, ${rgbaOf(S.colors.hl, Math.max(.4, S.colors.hlA))} 55%)`; }
 function fmtColorRow() {
   const b = $('#fmtBar'), cs = [...new Set([S.colors.fmt, '#B3202A', '#2F4F9A', '#B08A33', '#2E6B4A', '#151515', ...(S.ui.recent || [])].map(c => c.toUpperCase()))].slice(0, 7);
@@ -1321,7 +1379,8 @@ function lastBubbleCharBefore(k) { let last = null; for (const p of PARAS) { if 
 /* 여러 개 고르기 */
 function startMulti(first) {
   hideTalk(); closeSheet(); ensureChars();
-  MULTI = new Set(first ? [first] : []); document.body.classList.add('multi');
+  MULTI_T = Date.now();
+  MULTI = new Set(Array.isArray(first) ? first : first ? [first] : []); document.body.classList.add('multi');
   flowEl().setAttribute('contenteditable', 'false'); getSelection().removeAllRanges();
   renderMulti(); renderBoard();
 }
@@ -1346,7 +1405,7 @@ function renderMulti() {
     sel.forEach((p, i) => { const m = S.meta[p.key] || (S.meta[p.key] = {});
       if (mode === 'off') { delete m.bub; return; }
       const cid = mode === 'alt' && i % 2 ? Bc.id : A.id; m.bub = Object.assign({ time: '', read: 0 }, m.bub || {}, { char: cid }); });
-    S.ui.lastChar = A.id; persist(); renderBoard(); toast(mode === 'off' ? '말풍선을 풀었어요' : '말풍선으로 바꿨어요');
+    S.ui.lastChar = A.id; persist(); endMulti(); renderBoard(); toast(mode === 'off' ? `말풍선 ${sel.length}개를 풀었어요` : `말풍선 ${sel.length}개로 바꿨어요`);
   };
   P.append(h('div', { class: 'btn-row' },
     h('button', { class: 'btn-sm pri', onclick: () => apply('same') }, '같은 인물로'),
@@ -1356,7 +1415,7 @@ function renderMulti() {
 
 /* ═══════════ 시트 틀 ═══════════ */
 const SHEET = { cur: null, tab: {} };
-const SHEET_TITLE = { font: '글꼴', title: '제목', align: '정렬', color: '색', bg: '배경', board: '판', bubble: '말풍선', note: '주석 · 출처', settings: '설정', save: '저장' };
+const SHEET_TITLE = { hr: '구분선', font: '글꼴', title: '제목', align: '정렬', color: '색', bg: '배경', board: '판', bubble: '말풍선', note: '주석 · 출처', settings: '설정', save: '저장' };
 function openSheet(name, keep) {
   const body = $('#sheetBody'), sc = keep ? body.scrollTop : 0;
   SHEET.cur = name; $('#sheetTitle').textContent = SHEET_TITLE[name] || '';
@@ -1460,7 +1519,8 @@ SHEETS.align = (B) => {
   B.append(row('가로', seg('style.align', [['left', '왼쪽'], ['center', '가운데'], ['right', '오른쪽'], ['justify', '양끝']])),
     row('세로', ratio ? seg('style.valign', [['top', '위'], ['center', '가운데'], ['bottom', '아래']]) : h('span', { class: 'hint', style: { margin: 0 } }, '판 비율을 정하면 쓸 수 있어요')),
     row('줄바꿈', seg('style.brk', [['keep-all', '단어 유지'], ['break-all', '꽉 채움']])),
-    row('문단 간격', slider('style.gap', 0, 40, 1, px)), row('여백', slider('style.pad', 10, 64, 1, px)));
+    row('문단 간격', slider('style.gap', 0, 40, 1, px)), row('여백', slider('style.pad', 10, 64, 1, px)),
+    h('div', { class: 'divider' }), row('구분선', h('button', { class: 'btn-sm', onclick: () => { SHEET.hrKey = null; openSheet('hr'); } }, '*** · --- 모양 고르기')));
 };
 
 SHEETS.color = (B) => {
@@ -1486,12 +1546,13 @@ const DIRS = [[315, '↖'], [0, '↑'], [45, '↗'], [270, '←'], [90, '→'], 
 const COLOR_LABEL = { c: '색', c2: '두 번째 색', bg: '바탕', red: '빨강', green: '초록', cream: '크림', gold: '금색' };
 const COLOR_SETS = [['민트·브라운', '#8FD3C1', '#5B4636'], ['모노톤', '#3A3A3A', '#F1F1EE'], ['크림·버건디', '#7A2135', '#F4EADB'], ['하늘·레몬', '#8EC5F0', '#FFF6C2'], ['딸기우유', '#F08AA6', '#FFF0F3'], ['밤하늘', '#E8E3C9', '#18203A']];
 const DCATS = [['pattern', '패턴'], ['picture', '그림'], ['xmas', '크리스마스'], ['deco', '꾸밈 요소']];
+function bgNoise(B) { B.append(row('노이즈', tog('bg.noise.on'))); if (S.bg.noise.on) B.append(row('강도', slider('bg.noise.amt', 0.05, 1, 0.05, pct))); }
 function bgCommon(B, withNoise) {
   B.append(h('div', { class: 'divider' }),
     row('불투명도', slider('bg.opacity', 0, 1, 0.05, pct)),
     row('어둡게', slider('bg.dark', 0, 0.8, 0.05, pct, { cls: 'dark' })),
     h('p', { class: 'hint' }, '어둡게는 배경 위에 검은 막을 덮어요. 글씨에는 적용되지 않아요.'));
-  if (withNoise) { B.append(row('노이즈', tog('bg.noise.on'))); if (S.bg.noise.on) B.append(row('강도', slider('bg.noise.amt', 0.05, 1, 0.05, pct))); }
+  bgNoise(B);
 }
 SHEETS.bg = (B, R) => {
   const t0 = { none: 'solid', solid: 'solid', gradient: 'gradient', image: 'image', design: 'design' }[S.bg.type];
@@ -1502,14 +1563,14 @@ SHEETS.bg = (B, R) => {
     const cs = ['#F5EFE3', '#EFE6D6', '#E7EEF4', '#EEF1EA', '#F6E3E3', '#E9E5F2', '#2B2B2E', '#151515'];
     B.append(h('div', { class: 'btn-row' }, cs.map(c => h('button', { class: 'sw' + (S.bg.type === 'solid' && S.bg.solid === c ? ' on' : ''), style: { background: c, width: '34px', height: '34px' }, onclick: () => { checkpoint(); S.bg.solid = c; set('bg.type', 'solid', { noHist: true }); reopen(); } }))));
     B.append(row('직접', colorSw('bg.solid', { after: () => { useType('solid'); reopen(); } })));
-    if (S.bg.type === 'solid') bgCommon(B, true);
+    if (S.bg.type === 'solid') bgCommon(B, true); else { B.append(h('div', { class: 'divider' })); bgNoise(B); }
   } else if (cur === 'gradient') {
     B.append(gradEditor(), h('p', { class: 'hint' }, '막대를 누르면 색 점이 생겨요. 점을 누르면 색, 끌면 위치를 바꿔요.'));
     const G = S.bg.grad;
     B.append(h('div', { class: 'dirs' }, DIRS.map(([a, l]) => h('button', { class: G.dir === 'linear' && G.angle === a ? 'on' : '', onclick: () => { checkpoint(); S.bg.grad.dir = 'linear'; S.bg.grad.angle = a; set('bg.type', 'gradient', { noHist: true }); reopen(); } }, l)),
       h('button', { class: G.dir === 'radial' ? 'on' : '', onclick: () => { checkpoint(); S.bg.grad.dir = 'radial'; set('bg.type', 'gradient', { noHist: true }); reopen(); } }, '◎')));
     B.append(h('div', { class: 'sec-t' }, '추천'), h('div', { class: 'gpresets' }, GRAD_PRESETS.map(([n, st, a]) => h('button', { onclick: () => { checkpoint(); S.bg.grad = { stops: st.map(([c, p]) => ({ c, p })), angle: a, dir: 'linear' }; set('bg.type', 'gradient', { noHist: true }); reopen(); } }, h('i', { style: { background: `linear-gradient(${a}deg, ${st.map(([c, p]) => c + ' ' + p * 100 + '%').join(',')})` } }), n))));
-    if (S.bg.type === 'gradient') bgCommon(B, true);
+    if (S.bg.type === 'gradient') bgCommon(B, true); else { B.append(h('div', { class: 'divider' })); bgNoise(B); }
   } else if (cur === 'image') {
     const I = S.bg.image, src = I.id && IMG[I.id];
     const drop = h('button', { class: 'img-drop', style: src ? { backgroundImage: `url(${src})` } : null }, h('span', null, src ? '다른 이미지 고르기' : '+ 이미지 넣기'));
@@ -1524,7 +1585,7 @@ SHEETS.bg = (B, R) => {
   } else {
     const dc = SHEET.tab.dcat || (DESIGNS.find(d => d.id === S.bg.design.id) || {}).cat || 'pattern';
     B.append(chipsEl(DCATS, dc, v => { SHEET.tab.dcat = v; reopen(); }));
-    if (dc === 'deco') { decoControls(B); return; }
+    if (dc === 'deco') { decoControls(B); B.append(h('div', { class: 'divider' })); bgNoise(B); return; }
     const grid = h('div', { class: 'thumbs' });
     DESIGNS.filter(d => d.cat === dc).forEach(d => {
       const cv = h('canvas'); const on = S.bg.type === 'design' && S.bg.design.id === d.id;
@@ -1535,7 +1596,7 @@ SHEETS.bg = (B, R) => {
     B.append(grid);
     const d = DESIGNS.find(x => x.id === S.bg.design.id);
     if (S.bg.type === 'design' && d && d.cat === dc) designOptions(B, d);
-    if (S.bg.type === 'design') bgCommon(B, false);
+    if (S.bg.type === 'design') bgCommon(B, true); else { B.append(h('div', { class: 'divider' })); bgNoise(B); }
   }
 };
 function designOptions(B, d) {
@@ -1546,7 +1607,7 @@ function designOptions(B, d) {
   for (const k in P) if (getPath(S, pp(k)) == null) setPath(S, pp(k), P[k]);
   if (d.id === 'dots') B.append(row('점 크기', slider(pp('size'), 0.6, 2.2, 0.1, v => (+v).toFixed(1))), row('간격', slider(pp('gap'), 8, 26, 1, px)));
   if (d.id === 'grid' || d.id === 'check') B.append(row('간격', slider(pp('gap'), 10, 44, 1, px)));
-  if (d.id === 'halftone') B.append(row('방향', seg(pp('dir'), [['down', '위 → 아래'], ['up', '아래 → 위']])));
+  if (d.id === 'halftone') B.append(row('방향', seg(pp('dir'), [['down', '위 → 아래'], ['up', '아래 → 위']])), row('점 크기', slider(pp('size'), 0.4, 2, 0.05, v => Math.round(v * 100) + '%')), row('간격', slider(pp('gap'), 8, 36, 1, px)));
   if (d.id === 'paper') B.append(row('강도', slider(pp('amt'), 0.05, 1, 0.05, pct)));
   if (d.id === 'blurstars') B.append(row('흐림', slider(pp('blur'), 0, 10, 0.5, v => v)));
   if (d.cat === 'pattern' && d.id !== 'paper') {
@@ -1696,13 +1757,13 @@ function charEditor(B, c) {
       const place = () => { const f = $('.bub-face', big); const fr = f.getBoundingClientRect(), br = big.getBoundingClientRect(); ring.style.left = (fr.left - br.left + X.nx * 70) + 'px'; ring.style.top = (fr.top - br.top + X.ny * 70) + 'px'; };
       requestAnimationFrame(place);
       big.addEventListener('pointerdown', e => { big.setPointerCapture(e.pointerId); checkpoint(); move(e); });
-      const move = e => { const f = $('.bub-face', big).getBoundingClientRect(); X.nx = Math.max(0.1, Math.min(0.9, (e.clientX - f.left) / 70)); X.ny = Math.max(0.15, Math.min(0.95, (e.clientY - f.top) / 70)); $('.acc', big) && $('.acc', big).remove(); $('.bub-face', big).insertAdjacentHTML('beforeend', accSvg(70, X)); place(); persist(); scheduleRender(); };
+      const move = e => { const f = $('.bub-face', big).getBoundingClientRect(); X.nx = Math.max(0.1, Math.min(0.9, (e.clientX - f.left) / 70)); X.ny = Math.max(0.15, Math.min(0.95, (e.clientY - f.top) / 70)); $('.acc', big) && $('.acc', big).remove(); $('.bub-face', big).insertAdjacentHTML('beforeend', accSvg(70, X, c.side)); place(); persist(); scheduleRender(); };
       big.addEventListener('pointermove', e => { if (big.hasPointerCapture(e.pointerId)) move(e); });
     }
     const side = h('div', { style: { flex: 1, display: 'flex', flexDirection: 'column', gap: '6px' } });
     if (X.nose) {
       const ns = h('input', { type: 'range', min: 0.5, max: 2, step: 0.05, value: X.ns });
-      ns.oninput = () => { cp('xmas.ns', +ns.value, { merge: true }); $('.acc', big) && $('.acc', big).remove(); $('.bub-face', big).insertAdjacentHTML('beforeend', accSvg(70, X)); };
+      ns.oninput = () => { cp('xmas.ns', +ns.value, { merge: true }); $('.acc', big) && $('.acc', big).remove(); $('.bub-face', big).insertAdjacentHTML('beforeend', accSvg(70, X, c.side)); };
       side.append(h('span', { style: { fontSize: '11.5px', fontWeight: 600 } }, '루돌프 코'), h('div', { class: 'sl' }, h('span', { class: 'lb', style: { fontSize: '11px', color: 'var(--sub)' } }, '크기'), ns),
         h('div', { class: 'row' }, h('span', { style: { flex: 1, fontSize: '11px', color: 'var(--sub)' } }, '하이라이트 점'), tog2(X.hl !== false, v => { cp('xmas.hl', v); reopen(); })));
     }
@@ -1758,6 +1819,37 @@ function avatarCropper(B, c) {
   B.append(h('div', { class: 'av-editor' }, box, side));
   draw();
 }
+
+SHEETS.hr = (B) => {
+  const k = SHEET.hrKey, p = k && PARAS.find(x => x.key === k && x.kind === 'hr');
+  let mark, scope = 'all';
+  if (p) {
+    mark = p.mark; scope = SHEET.tab.hrScope || 'all';
+    B.append(row('바꿀 곳', h('div', { class: 'mseg' }, [['all', `${p.mark === 'star' ? '***' : '---'} 전부`], ['one', '이 구분선만']].map(([v, l]) => h('button', { class: scope === v ? 'on' : '', onclick: () => { SHEET.tab.hrScope = v; reopen(); } }, l)))));
+  } else {
+    const [tb, cur] = tabs('hrMark', [['star', '*** 모양'], ['dash', '--- 모양']], 'star'); B.append(tb); mark = cur;
+  }
+  const m = p ? S.meta[k] : null;
+  const curSt = scope === 'one' && m && m.hr ? m.hr : S.hr.map[mark];
+  const grid = h('div', { class: 'hr-grid' });
+  HR_STYLES.forEach(([id, name]) => grid.append(h('button', { class: 'thumb' + (id === curSt ? ' on' : ''), onclick: () => {
+      checkpoint();
+      if (scope === 'one') { (S.meta[k] = S.meta[k] || {}).hr = id; }
+      else { S.hr.map[mark] = id; if (p && S.meta[k]) delete S.meta[k].hr; }
+      persist(); renderBoard(); reopen(); } },
+    h('div', { class: 'hr-thumb', html: `<div class="pp hr"><div class="hr-in">${hrInner(id)}</div></div>` }), name)));
+  B.append(grid);
+  if (curSt === 'symbol') {
+    B.append(row('기호', h('div', { class: 'mseg' }, HR_SYMS.map(([v, l]) => h('button', { class: S.hr.sym === v ? 'on' : '', onclick: () => { set('hr.sym', v); reopen(); } }, l)))));
+    if (S.hr.sym === 'custom') B.append(row('직접 입력', txt('hr.symText', '♥ · ✿ · ☆ 처럼 기호 하나', { max: 6 })));
+  }
+  if (curSt === 'text') B.append(row('글귀', txt('hr.text', '시간이 흐르고', { max: 24 })));
+  B.append(h('div', { class: 'divider' }),
+    row('색', colorSw('hr.color', { allowAuto: true, auto: () => textColors().trans, pal: ['#151515', '#B08A33', '#B3202A'] })),
+    row('굵기', slider('hr.weight', 0.5, 3, 0.25, px)),
+    row('위아래 간격', slider('hr.gap', 0, 48, 1, px)),
+    h('p', { class: 'hint' }, '입력에서 *** 나 --- 만 쓴 줄이 구분선이 돼요. 색 · 굵기 · 간격은 모든 구분선에 같이 적용돼요. 장 나누기는 === 예요.'));
+};
 
 /* ═══════════ 색 고르기 창 (기본 색상창 대신) ═══════════ */
 const PK = { h: 0, s: 0, v: 0, init: null, live: null, done: null };
@@ -1932,6 +2024,25 @@ async function ensureFontsReady() {
   } catch (_) {}
 }
 
+async function rasterizeSvgs(scale) {
+  const k = Math.max(2, scale * 2);   // 넉넉히 키워 그린 뒤 넣어 가장자리를 매끈하게
+  for (const svg of [...F().querySelectorAll('svg')]) {
+    const r = svg.getBoundingClientRect(), w = r.width, hh = r.height; if (!w || !hh) continue;
+    const cl = svg.cloneNode(true); cl.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    if (!cl.getAttribute('viewBox')) cl.setAttribute('viewBox', `0 0 ${w} ${hh}`);
+    cl.setAttribute('width', Math.round(w * k)); cl.setAttribute('height', Math.round(hh * k)); cl.removeAttribute('style'); cl.removeAttribute('class');
+    const col = getComputedStyle(svg).color, str = new XMLSerializer().serializeToString(cl).replace(/currentColor/g, col);
+    try {
+      const im = await loadImgEl('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(str));
+      const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(hh * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      const img = document.createElement('img'); img.src = c.toDataURL('image/png'); await img.decode().catch(() => {});
+      if (svg.getAttribute('class')) img.className = svg.getAttribute('class');
+      img.style.cssText = svg.getAttribute('style') || ''; img.style.width = w + 'px'; img.style.height = hh + 'px'; img.style.display = 'block'; img.style.maxWidth = 'none';
+      if (svg.classList.contains('acc')) img.style.position = 'absolute';
+      svg.replaceWith(img);
+    } catch (_) {}
+  }
+}
 let LAST_EXPORT = null, EXPORTING = false;
 async function exportImage() {
   if (EXPORTING) return; EXPORTING = true;
@@ -1972,17 +2083,25 @@ async function exportImage() {
     if (!frozen) { await restore(); freezeLineBreaks(); await raf2(); }
     try { document.fonts && document.fonts.removeEventListener('loadingdone', onDone); } catch (_) {}
     diag = { frozen, overflow: +overflow.toFixed(3), lateFont }; console.log('[Moon log] 정밀맞춤', diag);
-    /* 프사 사진: html2canvas가 크게 줄이면 계단이 생기므로 저장 크기에 딱 맞춰 미리 줄인다 */
-    for (const av of F().querySelectorAll('.av')) { const m = (av.style.backgroundImage || '').match(/url\(["']?(data:[^"')]+)["']?\)/); if (!m) continue;
-      const px = Math.max(16, Math.round(av.offsetWidth * S.board.scale)); try { const cv = await cropImage(m[1], {}, px); av.style.backgroundImage = `url(${cv.toDataURL('image/png')})`; } catch (_) {} }
+    /* 프사 사진: 저장 크기에 딱 맞춰 계단식으로 미리 줄인다 */
+    for (const im of F().querySelectorAll('.av-img')) { const px = Math.max(16, Math.round(im.offsetWidth * S.board.scale));
+      try { const cv = await cropImage(im.src, {}, px); im.src = cv.toDataURL('image/png'); await im.decode().catch(() => {}); } catch (_) {} }
+    /* SVG(프사 소품·기본 프사·아이콘)는 직접 PNG로 굳힌다 — html2canvas가 위치·크기를 어긋나게 그리는 일을 막는다 */
+    await rasterizeSvgs(S.board.scale);
     /* 배경을 저장 배율로 다시 굳힌다 */
     await paintBg(S.board.scale);
     try { for (let i = 0; i < 20 && document.fonts && document.fonts.status === 'loading'; i++) await sleep(100); await document.fonts.ready; } catch (_) {}
     const W = board.offsetWidth, Hh = board.offsetHeight;
-    const canvas = await h2c(board, { scale: S.board.scale, backgroundColor: boardColor(), useCORS: true, logging: false, width: W, height: Hh, windowWidth: W, windowHeight: Hh, scrollX: 0, scrollY: 0,
-      onclone: doc => { const b = doc.getElementById('board'); if (b) { b.style.transform = 'none'; b.style.boxShadow = 'none'; }
+    const shot = await h2c(board, { scale: S.board.scale, backgroundColor: null, useCORS: true, logging: false, width: W, height: Hh, windowWidth: W, windowHeight: Hh, scrollX: 0, scrollY: 0,
+      ignoreElements: el => el.id === 'boardBg' || el.id === 'safeGuide',
+      onclone: doc => { const b = doc.getElementById('board'); if (b) { b.style.transform = 'none'; b.style.boxShadow = 'none'; b.style.background = 'transparent'; }
         const f = doc.getElementById('flow'); if (f) { if (frozen) { f.style.letterSpacing = 'normal'; f.style.wordSpacing = 'normal'; } f.style.whiteSpace = 'pre'; f.style.wordBreak = 'normal'; f.style.overflowWrap = 'normal'; }
         doc.querySelectorAll('.pick').forEach(x => x.remove()); } });
+    /* 배경은 직접 그린 캔버스를 바닥에 깔고, 글·말풍선만 그 위에 얹는다 (가장자리 흰 테두리 방지) */
+    const canvas = document.createElement('canvas'); canvas.width = Math.round(W * S.board.scale); canvas.height = Math.round(Hh * S.board.scale);
+    const cx = canvas.getContext('2d'); cx.fillStyle = boardColor(); cx.fillRect(0, 0, canvas.width, canvas.height);
+    cx.drawImage($('#boardBg'), 0, 0, canvas.width, canvas.height);
+    cx.drawImage(shot, 0, 0, canvas.width, canvas.height);
     const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
     if (!blob) throw new Error('이미지를 만들지 못했어요');
     if (LAST_EXPORT) URL.revokeObjectURL(LAST_EXPORT.url);
@@ -2039,14 +2158,14 @@ function setView(v) {
 function syncGuide() {
   $('#guide').classList.toggle('hide', !!S.src.trim());
   $('#guideKind').textContent = S.opts.defaultKind === 'dia' ? '대사' : '지문';
-  const ps = parse(S.src).filter(p => p.kind !== 'break');
-  $('#countInfo').textContent = ps.length ? `문단 ${ps.length}개 · 대사 ${ps.filter(p => p.kind === 'dia').length}개${ps.some(p => p.trans) ? ' · 번역 ' + ps.filter(p => p.trans).length + '개' : ''}` : '';
+  const all = parse(S.src), ps = all.filter(p => p.kind !== 'break' && p.kind !== 'hr'), nhr = all.filter(p => p.kind === 'hr').length;
+  $('#countInfo').textContent = ps.length ? `문단 ${ps.length}개 · 대사 ${ps.filter(p => p.kind === 'dia').length}개${ps.some(p => p.trans) ? ' · 번역 ' + ps.filter(p => p.trans).length + '개' : ''}${nhr ? ' · 구분선 ' + nhr + '개' : ''}` : '';
 }
 
 /* ═══════════ 시작 ═══════════ */
 function init() {
   loadState();
-  $('#settingsBtn').innerHTML = IC.gear; $('#sheetClose').innerHTML = IC.close; $('#pkClose').innerHTML = IC.close;
+  $('#settingsBtn').innerHTML = IC.gear; $('#pkClose').innerHTML = IC.close;
   $('#undoBtn').innerHTML = IC.undo; $('#redoBtn').innerHTML = IC.redo;
   $$('#dock i[data-ic]').forEach(i => i.innerHTML = IC[i.dataset.ic]);
   fmtMainRow();
