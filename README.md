@@ -1,4 +1,4 @@
-# Moon log (달 발췌기 v2 · 1차)
+# DARLOG (달 발췌기 v2 · 1차)
 
 GitHub Pages에 이 폴더 안의 파일을 그대로 올리면 됩니다.
 

@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<title>Moon log</title>
+<title>DARLOG</title>
 <meta name="theme-color" content="#F3F3F1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F0F10" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Moon log">
+<meta name="apple-mobile-web-app-title" content="DARLOG">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -48,6 +48,10 @@ input,textarea,select{font:inherit;color:inherit}
 .icon-btn:disabled{opacity:.3}
 .icon-btn svg{width:20px;height:20px}
 .moon{width:26px;height:26px;color:var(--ink)}
+.moon{cursor:pointer}
+.moon.boing{animation:boing .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes boing{0%{transform:scale(.6) rotate(-12deg)}100%{transform:scale(1) rotate(0)}}
+@media (prefers-reduced-motion:reduce){.moon.boing{animation:none}}
 .moon svg{width:26px;height:26px;display:block}
 
 .modebar{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 14px 10px;flex:0 0 auto}
@@ -457,7 +461,25 @@ textarea.txt{height:auto;min-height:64px;padding:9px 12px;resize:vertical;line-h
 .lib-acts{display:flex;gap:6px;justify-content:flex-end;margin-top:-4px}
 .res-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .res-grid img{width:100%;border-radius:8px;background:var(--sunk);box-shadow:0 1px 4px rgba(0,0,0,.12)}
-.toast{position:fixed;z-index:80;left:50%;top:calc(60px + var(--safe-t));transform:translate(-50%,-8px);max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);font-size:12px;padding:9px 14px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center}
+.intro{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;padding:var(--safe-t) 24px calc(28px + var(--safe-b));transition:opacity .35s ease}
+.intro[hidden]{display:none}
+.intro.out{opacity:0;pointer-events:none}
+body.in-intro .top,body.in-intro .modebar,body.in-intro main,body.in-intro .dock{visibility:hidden}
+.intro-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.intro-moon{width:64px;height:64px;color:var(--ink)}
+.intro-moon svg{width:64px;height:64px;display:block}
+.intro-moon.boing{animation:boing .45s cubic-bezier(.3,1.6,.5,1)}
+.intro-title{margin:16px 0 0;font-size:28px;font-weight:800;letter-spacing:.04em;color:var(--ink)}
+.intro-ask{align-self:center;margin-top:4px;padding:8px 10px;font-size:12px;color:var(--sub);text-decoration:underline;text-underline-offset:3px}
+.emo{display:block;line-height:1;text-align:center;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;filter:brightness(0)}
+html[data-theme="dark"] .emo{filter:brightness(0) invert(.94)}
+.moon .emo{font-size:21px;line-height:26px}
+.intro-moon .emo{font-size:54px;line-height:64px}
+.intro-foot{width:100%;max-width:360px;display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.intro-btn{height:48px;border-radius:14px;font-size:14px}
+
+@media (prefers-reduced-motion:reduce){.intro{transition:none}}
+.toast{position:fixed;z-index:95;left:50%;top:calc(60px + var(--safe-t));transform:translate(-50%,-8px);max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);font-size:12px;padding:9px 14px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .toast.err{background:#B3202A;color:#fff}
 @media (prefers-reduced-motion:reduce){.sheet,.toast{transition:none}}
@@ -468,6 +490,18 @@ textarea.txt{height:auto;min-height:64px;padding:9px 12px;resize:vertical;line-h
 </head>
 <body>
 <canvas id="appbg" aria-hidden="true"></canvas>
+
+<section class="intro" id="intro" hidden aria-label="DARLOG 시작">
+  <div class="intro-mid">
+    <button class="intro-moon" id="introMoon" aria-label="초승달 (누르면 다음)"></button>
+    <h1 class="intro-title">DARLOG</h1>
+  </div>
+  <div class="intro-foot">
+    <button class="btn-primary intro-btn" id="introNew">새 글</button>
+    <button class="btn-ghost intro-btn" id="introLib">보관함</button>
+    <a class="intro-ask" href="https://pushoong.com/ask/9262563139" target="_blank" rel="noopener">문의하기</a>
+  </div>
+</section>
 
 <header class="top glass-0">
   <button class="icon-btn" id="themeBtn" aria-label="라이트·다크 전환"></button>
@@ -694,7 +728,7 @@ const DEFAULT = {
   bubble: { showAv: true, theme: 'msg', contHide: true, today: false, maxw: 74, radius: 16, tail: true, avSize: 24 },
   chars: [],
   meta: {},
-  ui: { theme: 'system', anim: true, favFonts: [], recent: [], lastChar: null, presets: [], noFmtWarn: false, docId: null, lastBackup: null },
+  ui: { theme: 'system', anim: true, favFonts: [], recent: [], lastChar: null, presets: [], noFmtWarn: false, docId: null, lastBackup: null, intro: false, seenIntro: false },
 };
 let S = deepMerge(DEFAULT, {});
 let IMG = {};
@@ -1197,6 +1231,7 @@ const SV = (d, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="curr
 const IC = {
   crescent: '<svg viewBox="0 0 26 26" aria-hidden="true"><path d="M17.6 3.2A10.2 10.2 0 1 0 22.8 18.6 8.4 8.4 0 0 1 17.6 3.2Z" fill="currentColor"/></svg>',
   full: '<svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="10.2" fill="currentColor"/></svg>',
+  chicken: '<svg viewBox="0 0 26 26" aria-hidden="true"><g fill="currentColor"><circle cx="8.1" cy="3.9" r="1.35"/><circle cx="9.7" cy="3.3" r="1.45"/><circle cx="11.3" cy="3.9" r="1.3"/><circle cx="9.6" cy="6.9" r="2.9"/><path d="M7 6.2 4.4 7.3 7 8.4Z"/><ellipse cx="7.6" cy="9.8" rx=".85" ry="1.35"/><path d="M7.8 8.6C8 11 8.3 12.6 8.6 13.8 9.6 18.2 12.8 19.8 15.6 19.8 19.6 19.8 22.4 17 22.2 13.2L24.6 7.4 22.9 8.6 23.4 4.4 21.4 6.8 21 3 19.6 9.6C18.4 10.8 16.6 11.2 14.6 11 13.2 10.8 12.4 9.6 12.4 7.6Z"/></g><path d="M13 19.4 12.2 23.4M12.2 23.4 10.4 23.8M12.2 23.4 13.6 24M16.6 19.6 17 23.4M17 23.4 15.4 24M17 23.4 18.6 23.9" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" fill="none"/></svg>',
   half: '<svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 2.8a10.2 10.2 0 0 1 0 20.4Z" fill="currentColor"/><circle cx="13" cy="13" r="9.4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
   sun: SV('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>'),
   moonSm: SV('<path d="M19.5 14.2A7.8 7.8 0 1 1 9.8 4.5a6.2 6.2 0 0 0 9.7 9.7Z"/>'),
@@ -2042,12 +2077,15 @@ SHEETS.settings = (B) => {
     row('문단 처리', seg('opts.defaultKind', [['narr', '지문'], ['dia', '대사']], { after: () => { syncGuide(); reopen(); } })),
     h('p', { class: 'hint' }, '따옴표나 별표 없는 문장을 무엇으로 볼지 정해요.'),
     row('번역 앞 —', tog('opts.emdash')),
+    row('시작 화면', tog('ui.intro')), h('p', { class: 'hint' }, '켜면 앱을 열 때마다 시작 화면을 보여 줘요. 끄면 처음 한 번만 나와요.'),
     row('배경 움직임', tog('ui.anim', { after: () => { APPBG.dirty = true; reopen(); } })),
     h('p', { class: 'hint' }, '앱 뒤 배경이 천천히 흘러가요. 기기에서 동작 줄이기를 켜 두면 멈춰 있어요.'),
     h('div', { class: 'divider' }),
     h('div', { class: 'btn-row' }, h('button', { class: 'btn-sm danger', onclick: () => { if (!confirm('글과 꾸미기를 모두 처음으로 되돌릴까요?')) return; checkpoint(); const ui = S.ui; S = deepMerge(DEFAULT, {}); S.ui = ui; afterRestore(); toast('처음으로 되돌렸어요'); } }, '모두 초기화'),
       h('button', { class: 'btn-sm', onclick: () => { if (!confirm('꾸미기만 기본값으로 되돌릴까요? (글·말풍선은 그대로)')) return; checkpoint(); for (const k of ['style', 'colors', 'fx', 'title', 'board', 'bg', 'deco', 'note']) S[k] = deepMerge(DEFAULT[k], {}); afterRestore(); } }, '꾸미기만 초기화')),
-    h('p', { class: 'hint' }, 'Moon log · 1차 · 이 기기 브라우저에만 저장돼요.'));
+    h('div', { class: 'divider' }),
+    h('a', { class: 'btn-sm', href: 'https://pushoong.com/ask/9262563139', target: '_blank', rel: 'noopener', style: { display: 'inline-flex', alignItems: 'center', alignSelf: 'flex-start', textDecoration: 'none' } }, '문의하기'),
+    h('p', { class: 'hint' }, 'DARLOG · 글은 이 기기 브라우저에만 저장돼요.'));
 };
 
 /* 말풍선 */
@@ -2567,7 +2605,7 @@ async function captureBoard(h2c) {
   }
   if (!frozen) { await restore(); freezeLineBreaks(); await raf2(); }
   try { document.fonts && document.fonts.removeEventListener('loadingdone', onDone); } catch (_) {}
-  const diag = { frozen, overflow: +overflow.toFixed(3), lateFont }; console.log('[Moon log] 정밀맞춤', diag);
+  const diag = { frozen, overflow: +overflow.toFixed(3), lateFont }; console.log('[DARLOG] 정밀맞춤', diag);
   /* 프사 사진: 저장 크기에 딱 맞춰 계단식으로 미리 줄인다 */
   for (const im of F().querySelectorAll('.av-img')) { const px = Math.max(16, Math.round(im.offsetWidth * SC));
     try { const cv = await cropImage(im.src, {}, px); im.src = cv.toDataURL('image/png'); await im.decode().catch(() => {}); } catch (_) {} }
@@ -2627,7 +2665,7 @@ async function exportImage(which = 'one') {
   (LAST_EXPORT || []).forEach(e => URL.revokeObjectURL(e.url));
   const d = new Date(), pad = n => String(n).padStart(2, '0');
   const stamp = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
-  LAST_EXPORT = results.map(r => ({ ...r, url: URL.createObjectURL(r.blob), name: `moonlog_${stamp}${PAGE.count > 1 ? `_${pad(r.page + 1)}of${pad(PAGE.count)}` : ''}.png` }));
+  LAST_EXPORT = results.map(r => ({ ...r, url: URL.createObjectURL(r.blob), name: `darlog_${stamp}${PAGE.count > 1 ? `_${pad(r.page + 1)}of${pad(PAGE.count)}` : ''}.png` }));
   openSheet('save');
   const bad = results.map(r => r.diag).find(g => !g.frozen || g.overflow > 0.15 || g.lateFont);
   if (bad) toast('저장됨 · 글자 정밀맞춤 실패(' + (bad.frozen ? '넘침 ' + Math.round(bad.overflow * 100) + '%' : '미적용') + (bad.lateFont ? ' /폰트지연' : '') + ') — 글자가 뭉쳤다면 이 문구를 알려주세요', 'err');
@@ -2643,7 +2681,7 @@ SHEETS.save = (B) => {
   const files = L.map(e => new File([e.blob], e.name, { type: 'image/png' }));
   const canShare = !!(navigator.canShare && navigator.canShare({ files }));
   const row1 = h('div', { class: 'btn-row', style: { justifyContent: 'center' } });
-  if (canShare) row1.append(h('button', { class: 'btn-primary', onclick: async () => { try { await navigator.share({ files, title: 'Moon log' }); } catch (e) { if (e && e.name !== 'AbortError') toast('공유하지 못했어요 · 내려받기를 써 주세요', 'err'); } } }, L.length > 1 ? `${L.length}장 공유 · 사진에 저장` : '공유 · 사진에 저장'));
+  if (canShare) row1.append(h('button', { class: 'btn-primary', onclick: async () => { try { await navigator.share({ files, title: 'DARLOG' }); } catch (e) { if (e && e.name !== 'AbortError') toast('공유하지 못했어요 · 내려받기를 써 주세요', 'err'); } } }, L.length > 1 ? `${L.length}장 공유 · 사진에 저장` : '공유 · 사진에 저장'));
   row1.append(h('button', { class: canShare ? 'btn-ghost' : 'btn-primary', onclick: async () => { for (const e of L) { const a = h('a', { href: e.url, download: e.name }); document.body.append(a); a.click(); a.remove(); await sleep(350); } } }, L.length > 1 ? `${L.length}장 내려받기` : '내려받기'));
   B.append(row1);
 };
@@ -2799,19 +2837,19 @@ async function exportBackup() {
   await libSaveNow();
   const refs = new Set([...LIB.list.flatMap(d => d.refs || []), ...docRefs(S), ...(S.ui.presets || []).flatMap(p => [p.av.img, p.av.src])].filter(Boolean));
   const images = {}; refs.forEach(k => { if (IMG[k]) images[k] = IMG[k]; });
-  const data = { app: 'moonlog', v: 1, exported: Date.now(), docs: LIB.list, images, presets: S.ui.presets || [] };
+  const data = { app: 'darlog', v: 1, exported: Date.now(), docs: LIB.list, images, presets: S.ui.presets || [] };
   const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
-  const d = new Date(), p2 = n => String(n).padStart(2, '0'), name = `moonlog_backup_${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}.json`;
+  const d = new Date(), p2 = n => String(n).padStart(2, '0'), name = `darlog_backup_${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}.json`;
   const file = new File([blob], name, { type: 'application/json' });
   let done = false;
-  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Moon log 백업' }); done = true; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'DARLOG 백업' }); done = true; } catch (e) { if (e && e.name === 'AbortError') return; } }
   if (!done) { const url = URL.createObjectURL(blob), a = h('a', { href: url, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); }
   S.ui.lastBackup = Date.now(); persist(); toast(`글 ${LIB.list.length}개를 백업했어요`); reopen();
 }
 async function importBackup() {
   const f = await pickFile('application/json,.json'); if (!f) return;
   let data; try { data = JSON.parse(await f.text()); } catch (e) { return toast('백업 파일을 읽지 못했어요', 'err'); }
-  if (!data || data.app !== 'moonlog' || !Array.isArray(data.docs)) return toast('Moon log 백업 파일이 아니에요', 'err');
+  if (!data || !['darlog', 'moonlog'].includes(data.app) || !Array.isArray(data.docs)) return toast('DARLOG 백업 파일이 아니에요', 'err');
   for (const k in (data.images || {})) if (!IMG[k]) { IMG[k] = data.images[k]; try { await idbTx('img', 'readwrite', s => s.put(data.images[k], k)); } catch (_) {} }
   let added = 0, updated = 0;
   for (const d of data.docs) {
@@ -2845,7 +2883,7 @@ function setView(v) {
   $$('.seg-mode button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === v)));
   $('#viewInput').classList.toggle('on', v === 'input'); $('#viewPreview').classList.toggle('on', v === 'preview');
   document.body.classList.toggle('v-preview', v === 'preview'); document.body.classList.toggle('v-input', v === 'input');
-  $('#moonIcon').innerHTML = v === 'input' ? IC.crescent : IC.full;
+  moonFace();
   if (v === 'preview') { $('#src').blur(); renderBoard(); scheduleBg(); if (typeof scheduleLibSave === 'function') scheduleLibSave(); }
   else { if (MULTI) endMulti(); hideTalk(); closeSheet(); $('#fmtBar').hidden = true; }
 }
@@ -2860,6 +2898,33 @@ function showDialog(title, body, btns) {
   $('#dlgT').textContent = title; $('#dlgB').textContent = body; const F = $('#dlgF'); F.innerHTML = '';
   btns.forEach(([l, fn, pri]) => F.append(h('button', { class: pri ? 'btn-primary' : 'btn-ghost', onclick: () => { $('#dlg').hidden = true; fn && fn(); } }, l)));
   $('#dlg').hidden = false;
+}
+/* 달을 누를 때마다: 시작 화면은 초승달 → 반달 → 볼록 → 보름달 → 🐣 삐약 → 🐤 → 🐓 꼬끼오 → 처음으로
+   머리 아이콘은 지금 화면의 달 → 🐣 → 🐤 → 🐓 → 처음으로 */
+function moonPhase(f) { const c = 13, r = 10.2, rx = (r * Math.abs(1 - 2 * f)).toFixed(2);
+  return f >= 0.999 ? IC.full : `<svg viewBox="0 0 26 26" aria-hidden="true"><path d="M${c} ${c - r}A${r} ${r} 0 0 0 ${c} ${c + r}A${rx} ${r} 0 0 ${f < 0.5 ? 1 : 0} ${c} ${c - r}Z" fill="currentColor"/></svg>`; }
+const emoSil = e => `<span class="emo" aria-hidden="true">${e}</span>`;
+const BIRDS = [{ html: emoSil('🐣'), label: '알에서 나온 병아리', say: '삐약' }, { html: emoSil('🐤'), label: '병아리', say: '삐약삐약' }, { html: emoSil('🐓'), label: '닭', say: '꼬끼오' }];
+const INTRO_STEPS = [{ html: moonPhase(0.2), label: '초승달' }, { html: moonPhase(0.45), label: '반달' }, { html: moonPhase(0.72), label: '볼록한 달' }, { html: IC.full, label: '보름달' }, ...BIRDS];
+let introStep = 0, headStep = 0;
+function moonFace() {
+  const hs = headStep ? BIRDS[headStep - 1] : null;
+  $('#moonIcon').innerHTML = hs ? hs.html : VIEW === 'input' ? IC.crescent : IC.full;
+  const im = $('#introMoon'); if (im) { const st = INTRO_STEPS[introStep]; im.innerHTML = st.html; im.setAttribute('aria-label', st.label + ' (누르면 다음)'); }
+}
+function bump(el) { el.classList.remove('boing'); void el.offsetWidth; el.classList.add('boing'); }
+function stepIntroMoon() { introStep = (introStep + 1) % INTRO_STEPS.length; moonFace(); bump($('#introMoon')); const st = INTRO_STEPS[introStep]; if (st.say) toast(st.say); }
+function stepHeadMoon() { headStep = (headStep + 1) % (BIRDS.length + 1); moonFace(); bump($('#moonIcon')); if (headStep) toast(BIRDS[headStep - 1].say); }
+/* 시작 화면 */
+function showIntro() {
+  const it = $('#intro'); it.hidden = false; it.classList.remove('out'); document.body.classList.add('in-intro');
+  const n = typeof LIB !== 'undefined' ? LIB.list.length : 0;
+  $('#introLib').textContent = n ? `보관함 · ${n}` : '보관함';
+}
+function hideIntro(then) {
+  const it = $('#intro'); document.body.classList.remove('in-intro'); it.classList.add('out');
+  setTimeout(() => { it.hidden = true; }, reduceMotion.matches ? 0 : 360);
+  then && then();
 }
 /* ═══════════ 시작 ═══════════ */
 async function init() {
@@ -2882,6 +2947,11 @@ async function init() {
   $$('.seg-mode button').forEach(b => b.onclick = () => setView(b.dataset.view));
   $('#themeBtn').onclick = () => { S.ui.theme = isDark() ? 'light' : 'dark'; persist(); renderAll(); if (SHEET.cur) reopen(); };
   $('#settingsBtn').onclick = () => openSheet('settings');
+  const mi = $('#moonIcon'); mi.setAttribute('role', 'button'); mi.setAttribute('aria-label', '달');
+  mi.onclick = stepHeadMoon;
+  $('#introMoon').onclick = stepIntroMoon;
+  $('#introNew').onclick = () => hideIntro(() => newDoc(false));
+  $('#introLib').onclick = () => hideIntro(() => { setView('input'); openSheet('library'); });
   $('#sheetClose').onclick = closeSheet;
   $$('#dock button').forEach(b => b.onclick = () => SHEET.cur === b.dataset.sheet ? closeSheet() : (hideTalk(), openSheet(b.dataset.sheet)));
   $('#pgPrev').onclick = () => goPage(-1); $('#pgNext').onclick = () => goPage(1);
@@ -2902,6 +2972,7 @@ async function init() {
   bindFlow(); bindPicker();
   syncGuide(); applyTheme(); updUndo();
   setView(S.src.trim() ? 'preview' : 'input');
+  if (S.ui.intro || !S.ui.seenIntro) { S.ui.seenIntro = true; persist(); showIntro(); }
   requestAnimationFrame(appBgLoop);
   document.fonts && document.fonts.ready.then(() => fitBoard());
   setTimeout(() => scheduleLibSave(), 800);
