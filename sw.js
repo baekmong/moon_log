@@ -1,0 +1,23 @@
+/* 달 발췌기 v2 서비스워커 — 앱 껍데기는 미리, 글꼴·저장 도구는 쓸 때 담아 둔다 */
+const VER = 'moon-v2-p1-1';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
+const RUNTIME = 'moon-v2-rt';
+const CDN = /(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net|fastly\.jsdelivr\.net|cdnjs\.cloudflare\.com|hangeul\.pstatic\.net|spoqa\.github\.io)$/;
+self.addEventListener('install', e => { e.waitUntil(caches.open(VER).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VER && k !== RUNTIME).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('fetch', e => {
+  const req = e.request; if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (req.mode === 'navigate') {   // 새 버전을 먼저, 오프라인이면 담아 둔 것
+    e.respondWith(fetch(req).then(r => { const c = r.clone(); caches.open(VER).then(x => x.put('./index.html', c)); return r; }).catch(() => caches.match('./index.html')));
+    return;
+  }
+  if (url.origin === location.origin) { e.respondWith(caches.match(req).then(r => r || fetch(req))); return; }
+  if (CDN.test(url.hostname)) {    // 글꼴·html2canvas: 담아 둔 것 먼저 주고 뒤에서 새로 받기
+    e.respondWith(caches.open(RUNTIME).then(async c => {
+      const hit = await c.match(req);
+      const net = fetch(req).then(r => { if (r && (r.ok || r.type === 'opaque')) c.put(req, r.clone()); return r; }).catch(() => hit);
+      return hit || net;
+    }));
+  }
+});
