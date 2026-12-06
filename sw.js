@@ -1,5 +1,5 @@
 /* Moon log 서비스워커 — 앱 껍데기는 미리, 글꼴·저장 도구는 쓸 때 담아 둔다 */
-const VER = 'moon-v2-p2a-2';
+const VER = 'moon-v2-p2a-5';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 const RUNTIME = 'moon-v2-rt';
 const CDN = /(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net|fastly\.jsdelivr\.net|cdnjs\.cloudflare\.com|hangeul\.pstatic\.net|spoqa\.github\.io)$/;
