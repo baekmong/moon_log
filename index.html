@@ -110,6 +110,22 @@ body.exporting .safe-guide{display:none!important}
 .sub{font-family:var(--f-title);font-size:var(--sub-size);line-height:1.5;color:var(--c-sub);margin:0}
 .note-block{margin-top:calc(var(--p-gap) * 2);font-size:var(--note-size);color:var(--c-trans);text-align:var(--note-align);line-height:1.6}
 .note-block .credit{display:block;opacity:.85}
+.credit-block{font-size:var(--note-size);color:var(--c-trans);text-align:var(--note-align);line-height:1.5}
+.credit-block.pos-top{margin-bottom:calc(var(--p-gap) * 1.6)}
+.credit-block.pos-bottom{margin-top:calc(var(--p-gap) * 2)}
+.note-box{position:absolute;z-index:4;max-width:72%;white-space:pre-wrap;font-family:var(--f-note);font-size:var(--n-size);color:var(--c-note);line-height:1.5;padding:3px 5px;border-radius:7px;touch-action:none;cursor:grab;text-align:left;-webkit-user-select:none;user-select:none;word-break:keep-all;overflow-wrap:anywhere}
+.note-box.bg-on{background:var(--n-bg);padding:7px 10px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.note-box.sel{outline:1.5px dashed var(--gold);outline-offset:3px}
+body.exporting .note-box.sel{outline:0}
+body.multi .note-box,body.multi .credit-block{opacity:.35}
+.font-field{width:100%;display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;border-radius:10px;background:var(--sunk);text-align:left}
+.font-field .fn{flex:1;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.font-field .chev{font-size:10px;color:var(--mute)}
+.font-list.compact .font-item .fn{font-size:15px}
+.note-card{display:flex;gap:8px;align-items:flex-start;padding:8px;border-radius:12px;background:var(--sunk)}
+.note-card.sel{box-shadow:0 0 0 1.5px var(--gold)}
+.note-card textarea{flex:1;min-height:44px;border:0;background:transparent;outline:0;resize:vertical;font-size:13px;line-height:1.5}
+.credit-preview{font-size:12px;color:var(--sub);padding:10px 12px;border-radius:10px;background:var(--sunk);text-align:center}
 .flow.fx-shadow{text-shadow:var(--tshadow)}
 .flow.fx-outline{-webkit-text-stroke:var(--tstroke-w) var(--tstroke-c);paint-order:stroke fill}
 .empty-tip{color:var(--mute);text-align:center;font-size:13px}
@@ -272,6 +288,9 @@ body.sheet-open .sheet{padding-bottom:calc(72px + var(--safe-b))}
 .sl .v{flex:0 0 42px;text-align:right;font-size:11px;color:var(--sub);font-variant-numeric:tabular-nums}
 .sw{width:28px;height:28px;border-radius:50%;flex:0 0 auto;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);position:relative}
 .sw.on::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--gold)}
+.sw-custom{background:conic-gradient(#F26B6B,#F5C451,#7FD08A,#5FC4E0,#7C8CF0,#D77FD8,#F26B6B)}
+.sw-custom i{position:absolute;inset:3.5px;border-radius:50%;background:var(--cur);box-shadow:0 0 0 1.5px #fff}
+.sw-custom svg{position:absolute;left:50%;top:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px}
 .sw-plus{font-size:11px;color:var(--sub);padding:0 6px;height:28px}
 .tog{width:44px;height:26px;border-radius:13px;background:var(--sunk);position:relative;flex:0 0 auto;transition:background .15s}
 .tog::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s}
@@ -322,12 +341,17 @@ textarea.txt{height:auto;min-height:64px;padding:9px 12px;resize:vertical;line-h
 .char-chip .bub-face{--av:40px}
 .char-chip.on{color:var(--ink);font-weight:600}
 .char-chip.on .bub-face::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--gold)}
+.char-chip{position:relative}
+.char-chip .pdel{position:absolute;top:-4px;right:4px;width:20px;height:20px;border-radius:50%;background:#C0392B;color:#fff;font-size:13px;line-height:20px;text-align:center;z-index:2}
 .char-chip.add .plus{width:40px;height:40px;border-radius:50%;background:var(--sunk);display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--sub)}
 .av-editor{display:flex;gap:14px;align-items:center}
 .av-big{position:relative;flex:0 0 auto;width:104px;height:104px;border-radius:14px;background:var(--sunk);display:flex;align-items:center;justify-content:center;touch-action:none}
 .av-big .bub-face{--av:70px}
 .av-big .nose-ring{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:1.5px dashed var(--gold);pointer-events:none}
 .av-big small{position:absolute;left:6px;bottom:4px;font-size:9px;color:var(--mute)}
+.bgimg-wrap{display:flex;justify-content:center}
+.bgimg-box{position:relative;border-radius:8px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.15);touch-action:none;cursor:grab}
+.bgimg-box small{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:9.5px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7);pointer-events:none}
 .crop-box{position:relative;flex:0 0 auto;width:150px;height:150px;overflow:hidden;background:var(--sunk);touch-action:none;cursor:grab}
 .crop-box.s-circle{border-radius:50%}.crop-box.s-round{border-radius:28%}.crop-box.s-square{border-radius:8px}
 .crop-box canvas{display:block}
@@ -368,6 +392,12 @@ textarea.txt{height:auto;min-height:64px;padding:9px 12px;resize:vertical;line-h
 /* 저장 결과 */
 .result-img{width:100%;max-height:44vh;object-fit:contain;border-radius:10px;background:var(--sunk);-webkit-touch-callout:default}
 
+.dlg{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;padding:24px}
+.dlg[hidden]{display:none}
+.dlg-card{width:100%;max-width:340px;background:var(--surf);border-radius:20px;padding:20px 20px 16px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.dlg-card h3{margin:0 0 8px;font-size:15px}
+.dlg-card p{margin:0 0 16px;font-size:12.5px;line-height:1.65;color:var(--sub)}
+.dlg-foot{display:flex;gap:8px;justify-content:flex-end}
 .toast{position:fixed;z-index:80;left:50%;top:calc(60px + var(--safe-t));transform:translate(-50%,-8px);max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);font-size:12px;padding:9px 14px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .toast.err{background:#B3202A;color:#fff}
@@ -475,6 +505,7 @@ textarea.txt{height:auto;min-height:64px;padding:9px 12px;resize:vertical;line-h
   </div>
 </section>
 
+<div class="dlg" id="dlg" hidden><div class="dlg-card" role="dialog" aria-modal="true" aria-labelledby="dlgT"><h3 id="dlgT"></h3><p id="dlgB"></p><div class="dlg-foot" id="dlgF"></div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="fileIn" accept="image/*" hidden>
 
@@ -576,31 +607,36 @@ function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR'
 /* ═══════════ 상태 ═══════════ */
 const STORE = 'moon-excerpt-v2', STORE_IMG = 'moon-excerpt-v2-img';
 const DEFAULT = {
-  v: 3,
+  v: 4,
   src: '',
   opts: { defaultKind: 'narr', emdash: true },
   style: { font: 'noto-sans', size: 9, lh: 1.75, ls: 0, gap: 10, pad: 36, align: 'left', valign: 'center', brk: 'keep-all' },
   colors: { dia: null, narr: null, trans: null, hl: '#FFD65A', hlA: 0.55, qbar: '#B08A33', fmt: '#B3202A' },
   fx: { shadow: { on: false, a: 0.35, blur: 4, angle: 135, dist: 1.5, color: '#000000' }, outline: { on: false, w: 1, color: '#FFFFFF' } },
   title: { on: false, text: '', sub: '', html: null, subHtml: null, font: 'same', size: 20, subSize: 12, pos: 'top', align: 'center', color: null, subColor: null },
-  board: { ratio: 'auto', width: 360, scale: 2, color: null, safe: true },
+  board: { ratio: 'auto', width: 360, scale: 3, color: null, safe: true },
   bg: { type: 'none', solid: '#F5EFE3', grad: { stops: [{ p: 0, c: '#F6D6C8' }, { p: 1, c: '#C9D3EE' }], angle: 180, dir: 'linear' },
     image: { id: null, zoom: 1, x: 0.5, y: 0.5 }, design: { id: 'dots', colors: {}, params: {} }, opacity: 1, dark: 0, noise: { on: false, amt: 0.35 } },
   deco: { band: { on: false, pattern: 'solid', pos: 'both', thick: 14, color: '#151515', color2: '#FFFFFF' },
     border: { on: false, style: 'solid', width: 1.5, radius: 0, color: '#9A9A94' } },
-  note: { text: '', credit: '', size: 11, align: 'right' },
+  note: { text: '', credit: '', maker: '', chara: '', size: 8, align: 'right', pos: 'bottom' },
+  notes: [],
+  noteStyle: { font: 'same', size: 9, color: null, bgOn: false, bg: '#FFFFFF', arrow: true },
   hr: { map: { star: 'stars', dash: 'short' }, color: null, weight: 1, gap: 14, sym: 'diamond', symText: '♥', text: '시간이 흐르고' },
   bubble: { theme: 'msg', contHide: true, today: false, maxw: 74, radius: 16, tail: true, avSize: 24 },
   chars: [],
   meta: {},
-  ui: { theme: 'system', anim: true, favFonts: [], recent: [], lastChar: null },
+  ui: { theme: 'system', anim: true, favFonts: [], recent: [], lastChar: null, presets: [], noFmtWarn: false },
 };
 let S = deepMerge(DEFAULT, {});
 let IMG = {};
 function loadState() {
   try { const raw = localStorage.getItem(STORE); if (raw) { const o = JSON.parse(raw); S = deepMerge(DEFAULT, o);
-    if (!o.v || o.v < 3) { if (S.style.size === 15) S.style.size = 9; if (S.style.pad === 30) S.style.pad = 36; if (S.style.gap === 12) S.style.gap = 10; if (S.bubble.avSize === 36) S.bubble.avSize = 24; S.v = 3; } } } catch (e) { console.warn(e); }
-  try { const raw = localStorage.getItem(STORE_IMG); if (raw) IMG = JSON.parse(raw) || {}; } catch (e) { IMG = {}; }
+    if (!o.v || o.v < 3) { if (S.style.size === 15) S.style.size = 9; if (S.style.pad === 30) S.style.pad = 36; if (S.style.gap === 12) S.style.gap = 10; if (S.bubble.avSize === 36) S.bubble.avSize = 24; S.v = 3; }
+    if (S.v < 4) { if (S.board.scale === 2) S.board.scale = 3;
+      if (S.note.credit && !S.note.maker && !S.note.chara) { const [a, b] = S.note.credit.split('|'); S.note.maker = (a || '').trim(); S.note.chara = (b || '').trim(); }
+      if (S.note.text) { S.notes.push({ id: 'n' + uid(), text: S.note.text, x: 40, y: 40 }); S.note.text = ''; }
+      S.v = 4; } } } catch (e) { console.warn(e); }
 }
 let _saveT, _imgDirty = false;
 function persist() {
@@ -608,14 +644,34 @@ function persist() {
   _saveT = setTimeout(() => {
     try { localStorage.setItem(STORE, JSON.stringify(S)); }
     catch (e) { toast('저장 공간이 부족해서 자동 저장을 못 했어요', 'err'); }
-    if (_imgDirty) { _imgDirty = false; gcImages(); try { localStorage.setItem(STORE_IMG, JSON.stringify(IMG)); } catch (e) { toast('이미지가 너무 커서 다음에 열 때 사라질 수 있어요', 'err'); } }
+    if (_gcDirty) { _gcDirty = false; gcImages(); }
+    if (_imgDirty) { _imgDirty = false; try { localStorage.setItem(STORE_IMG, JSON.stringify(IMG)); } catch (e) { toast('이미지가 너무 커서 다음에 열 때 사라질 수 있어요', 'err'); } }
   }, 350);
 }
-function putImage(dataUrl) { const id = 'im' + uid(); IMG[id] = dataUrl; _imgDirty = true; return id; }
+/* 이미지는 IndexedDB에 (localStorage 5MB 한도 회피). 쓸 수 없는 브라우저면 localStorage로 대신 */
+let IDB_OK = true, _db = null, _gcDirty = false;
+function idb() { if (!_db) _db = new Promise((res, rej) => { const r = indexedDB.open('moon-log', 1); r.onupgradeneeded = () => r.result.createObjectStore('img'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); return _db; }
+async function idbTx(mode, fn) { const db = await idb(); return new Promise((res, rej) => { const tx = db.transaction('img', mode), st = tx.objectStore('img'); const out = fn(st); tx.oncomplete = () => res(out && out.result !== undefined ? out.result : out); tx.onerror = () => rej(tx.error); }); }
+async function idbAll() { const db = await idb(); return new Promise((res, rej) => { const out = {}, rq = db.transaction('img').objectStore('img').openCursor(); rq.onsuccess = () => { const c = rq.result; if (c) { out[c.key] = c.value; c.continue(); } else res(out); }; rq.onerror = () => rej(rq.error); }); }
+async function loadImages() {
+  try {
+    IMG = await idbAll();
+    const raw = localStorage.getItem(STORE_IMG);
+    if (raw) { const old = JSON.parse(raw) || {}; for (const k in old) if (!IMG[k]) { IMG[k] = old[k]; await idbTx('readwrite', st => st.put(old[k], k)); } localStorage.removeItem(STORE_IMG); }
+  } catch (e) { IDB_OK = false; try { IMG = JSON.parse(localStorage.getItem(STORE_IMG) || '{}') || {}; } catch (_) { IMG = {}; } }
+  _gcDirty = true;
+}
+function putImage(dataUrl) {
+  const id = 'im' + uid(); IMG[id] = dataUrl; _gcDirty = true;
+  if (IDB_OK) idbTx('readwrite', st => st.put(dataUrl, id)).catch(() => toast('이미지를 기기에 저장하지 못했어요', 'err')); else _imgDirty = true;
+  return id;
+}
 function gcImages() {
-  const used = new Set([S.bg.image.id, ...S.chars.map(c => c.av.img), ...S.chars.map(c => c.av.src)]);
+  const used = new Set([S.bg.image.id, ...S.chars.map(c => c.av.img), ...S.chars.map(c => c.av.src), ...(S.ui.presets || []).flatMap(p => [p.av.img, p.av.src])]);
   for (const st of HIST.undo.concat(HIST.redo)) { try { const o = JSON.parse(st); used.add(o.bg.image.id); o.chars.forEach(c => { used.add(c.av.img); used.add(c.av.src); }); } catch (_) {} }
-  for (const k in IMG) if (!used.has(k)) delete IMG[k];
+  const gone = Object.keys(IMG).filter(k => !used.has(k));
+  gone.forEach(k => delete IMG[k]);
+  if (gone.length) { if (IDB_OK) idbTx('readwrite', st => gone.forEach(k => st.delete(k))).catch(() => {}); else _imgDirty = true; }
 }
 
 /* 되돌리기 */
@@ -749,8 +805,8 @@ function field(ctx, fn, step = 4, maxr = 1.7, minr = 0.35, off = 0) {
   }
 }
 /* 썸네일 좌표 → 판: cover 배율 + 가운데 맞춤 */
-function inThumb(ctx, w, h, fn) {
-  const s = Math.max(w / TW, h / TH);
+function inThumb(ctx, w, h, P, fn) {
+  const s = Math.max(w / TW, h / TH) * ((P && P.zoom) || 1);
   ctx.save(); ctx.translate((w - TW * s) / 2, (h - TH * s) / 2); ctx.scale(s, s); fn(s); ctx.restore();
 }
 /* 썸네일 좌표 → 판: 가로 기준 배율, 세로는 반복(타일) */
@@ -817,9 +873,9 @@ def({ id: 'paper', cat: 'pattern', name: '노이즈 · 종이', colors: {}, para
 
 /* ── 그림 (도트) ── */
 def({ id: 'dotwave', cat: 'picture', name: '도트 물결', colors: { c: '#8FA7C9' },
-  draw(ctx, w, h, C) { inThumb(ctx, w, h, () => { const col = rgba(C.c, 0.55); for (let y = 4; y < TH; y += 7) for (let x = 4; x < TW; x += 7) { const v = Math.sin(x * 0.045 + y * 0.012) * Math.cos(y * 0.03 - 0.8) + Math.sin((x - y) * 0.02) * 0.6; const r = 0.3 + Math.max(0, v) * 1.7; if (r > 0.45) dot(ctx, x, y, r, col); } }); } });
+  draw(ctx, w, h, C, P) { inThumb(ctx, w, h, P, () => { const col = rgba(C.c, 0.55); for (let y = 4; y < TH; y += 7) for (let x = 4; x < TW; x += 7) { const v = Math.sin(x * 0.045 + y * 0.012) * Math.cos(y * 0.03 - 0.8) + Math.sin((x - y) * 0.02) * 0.6; const r = 0.3 + Math.max(0, v) * 1.7; if (r > 0.45) dot(ctx, x, y, r, col); } }); } });
 def({ id: 'orbit', cat: 'picture', name: '궤도 · 도트', colors: { c: '#1A1A1A' },
-  draw(ctx, w, h, C) { inThumb(ctx, w, h, () => {
+  draw(ctx, w, h, C, P) { inThumb(ctx, w, h, P, () => {
     const cx = 96, cy = 140, rot = -22 * Math.PI / 180, k = 0.38, PR = 17, c = C.c;
     const rp = (x, y) => [cx + x * Math.cos(rot) - y * Math.sin(rot), cy + x * Math.sin(rot) + y * Math.cos(rot)];
     for (let y = cy - PR; y <= cy + PR; y += 3) for (let x = cx - PR; x <= cx + PR; x += 3) { const d = Math.hypot(x - cx, y - cy); if (d > PR) continue; const sh = clamp01(0.35 + 0.65 * ((x - cx) + (y - cy) + PR) / (2.2 * PR)); dot(ctx, x, y, 0.35 + 1.05 * sh, c); }
@@ -829,15 +885,15 @@ def({ id: 'orbit', cat: 'picture', name: '궤도 · 도트', colors: { c: '#1A1A
     const rr = mulberry(5); ctx.globalAlpha = 0.6; for (let i = 0; i < 14; i++) dot(ctx, 4 + rr() * 159, 4 + rr() * 215, [0.5, 0.7, 0.9][Math.floor(rr() * 3)], c); ctx.globalAlpha = 1;
   }); } });
 def({ id: 'sparkle', cat: 'picture', name: '반짝이 · 하프톤', colors: { c: '#7E94BF' },
-  draw(ctx, w, h, C) { inThumb(ctx, w, h, () => { const sp = [[58, 64, 46], [128, 40, 20], [126, 150, 30], [46, 176, 18], [100, 100, 8]];
+  draw(ctx, w, h, C, P) { inThumb(ctx, w, h, P, () => { const sp = [[58, 64, 46], [128, 40, 20], [126, 150, 30], [46, 176, 18], [100, 100, 8]];
     field(ctx, (x, y) => { let b = 0; for (const [cx, cy, R] of sp) { const ax = Math.abs(x - cx) / R, ay = Math.abs(y - cy) / R, q = (ax ** 0.55 + ay ** 0.55) ** (1 / 0.55); b = Math.max(b, clamp01(1 - q) * 1.6); } return b > 0 ? [clamp01(b), C.c] : null; }, 4, 1.9); }); } });
 def({ id: 'stardust', cat: 'picture', name: '별가루', colors: { c: '#151515' },
-  draw(ctx, w, h, C) { inThumb(ctx, w, h, () => { let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  draw(ctx, w, h, C, P) { inThumb(ctx, w, h, P, () => { let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
     for (let i = 0; i < 70; i++) { const x = Math.round(rnd() * 370 + 10) * TW / 390, y = Math.round(rnd() * 810 + 15) * TH / 844, big = rnd() < 0.18;
       if (big) { ctx.fillStyle = rgba(C.c, 0.55); [[0, 0], [-4, 0], [4, 0], [0, -4], [0, 4]].forEach(([ox, oy]) => ctx.fillRect(x + ox * 0.5, y + oy * 0.5, 1.6, 1.6)); }
       else { const s = rnd() < 0.5 ? 1.1 : 1.5; ctx.fillStyle = rgba(C.c, 0.3 + rnd() * 0.3); ctx.fillRect(x, y, s, s); } } }); } });
 def({ id: 'blurstars', cat: 'picture', name: '별 · 흐림', colors: { c: '#AFC0DA' }, params: { blur: 5 },
-  draw(ctx, w, h, C, P) { inThumb(ctx, w, h, s => { ctx.filter = `blur(${(P.blur || 5) * s}px)`; ctx.fillStyle = C.c; ctx.strokeStyle = C.c; ctx.lineJoin = 'round';
+  draw(ctx, w, h, C, P) { inThumb(ctx, w, h, P, s => { ctx.filter = `blur(${(P.blur || 5) * s}px)`; ctx.fillStyle = C.c; ctx.strokeStyle = C.c; ctx.lineJoin = 'round';
     [[120, 40, 26], [30, 110, 16], [140, 170, 34], [40, 200, 22], [90, 90, 6], [20, 40, 5], [150, 95, 7]].forEach(([x, y, R]) => { polyPath(ctx, starpoly(x, y, R, R * 0.48)); ctx.lineWidth = R * 0.25; ctx.fill(); ctx.stroke(); }); ctx.filter = 'none'; }); } });
 function stardots(ctx, C, shape) {
   const rr = mulberry(7), P = 2.3, s = 1.0;
@@ -856,8 +912,8 @@ function stardots(ctx, C, shape) {
   }
   for (let i = 0; i < 16; i++) ctx.fillRect(Math.round((4 + rr() * 156) / P) * P + 1.5, Math.round((4 + rr() * 214) / P) * P + 1.5, s, s);
 }
-def({ id: 'stardots', cat: 'picture', name: '별 · 점선 도트', colors: { c: '#1A1A1A' }, draw(ctx, w, h, C) { inThumb(ctx, w, h, () => stardots(ctx, C, 'star')); } });
-def({ id: 'heartdots', cat: 'picture', name: '하트 · 점선 도트', colors: { c: '#1A1A1A' }, draw(ctx, w, h, C) { inThumb(ctx, w, h, () => stardots(ctx, C, 'heart')); } });
+def({ id: 'stardots', cat: 'picture', name: '별 · 점선 도트', colors: { c: '#1A1A1A' }, draw(ctx, w, h, C, P) { inThumb(ctx, w, h, P, () => stardots(ctx, C, 'star')); } });
+def({ id: 'heartdots', cat: 'picture', name: '하트 · 점선 도트', colors: { c: '#1A1A1A' }, draw(ctx, w, h, C, P) { inThumb(ctx, w, h, P, () => stardots(ctx, C, 'heart')); } });
 
 /* ── 크리스마스 ── */
 def({ id: 'tartan', base: 'red', cat: 'xmas', name: '체크 · 빈티지 타탄', colors: { red: '#962826', green: '#2C4632', cream: '#E0D2B2' },
@@ -905,7 +961,7 @@ def({ id: 'knitblue', base: 'bg', cat: 'xmas', name: '니트 도트 · 눈송이
     }
     knit(ctx, cells, P, P * 0.34, C.c, cols, rows); } });
 def({ id: 'tree', base: 'bg', cat: 'xmas', name: '트리 · 하프톤 포스터', colors: { green: '#1E4D36', gold: '#C9862A', bg: '#EFE3CC' },
-  draw(ctx, w, h, C) { ctx.fillStyle = C.bg; ctx.fillRect(0, 0, w, h); inThumb(ctx, w, h, () => {
+  draw(ctx, w, h, C, P) { ctx.fillStyle = C.bg; ctx.fillRect(0, 0, w, h); inThumb(ctx, w, h, P, () => {
     const tiers = [[50, 96, 26], [74, 128, 40], [100, 164, 54], [128, 206, 70]], holes = [[72, 112, 4.5], [98, 140, 5], [64, 168, 5.5], [108, 186, 5], [84, 196, 4]];
     const SX = 83, SY = 43, SR = 17.5, spoly = starpoly(SX, SY + 0.5, SR + 1.5, (SR + 1.5) * 0.5, 5, -90);
     const tone = (x, y) => { let b = 0; for (const [ay, by, hw] of tiers) { if (ay <= y && y <= by + 6) { const yy = Math.min(y, by), ww = (yy - ay) / (by - ay) * hw, sc = y > by - 2 ? 4 * Math.sin((x - 83) * 0.22) : 0; if (y > by + sc) continue; const e = 1 - Math.abs(x - 83) / Math.max(ww, 1); if (e > 0) b = Math.max(b, Math.min(1, 0.25 + 1.4 * e) * (0.85 + 0.15 * Math.sin(x * 0.9 + y * 0.7))); } } return b; };
@@ -913,14 +969,14 @@ def({ id: 'tree', base: 'bg', cat: 'xmas', name: '트리 · 하프톤 포스터'
     [[28, 52, 9, C.gold], [140, 70, 8, C.gold], [150, 106, 6, C.green], [20, 118, 6, C.gold], [138, 150, 7, C.gold], [70, 168, 5, C.gold], [108, 120, 4, C.gold]].forEach(([x, y, r, c]) => { ctx.fillStyle = c; polyPath(ctx, starpoly(x, y, r, r * 0.14, 4, -90)); ctx.fill(); });
   }); } });
 def({ id: 'snowfall', base: 'bg', cat: 'xmas', name: '눈 내리는 픽셀 눈송이', colors: { c: '#FFFFFF', bg: '#0F1626' },
-  draw(ctx, w, h, C) { ctx.fillStyle = C.bg; ctx.fillRect(0, 0, w, h); inThumb(ctx, w, h, () => {
+  draw(ctx, w, h, C, P) { ctx.fillStyle = C.bg; ctx.fillRect(0, 0, w, h); inThumb(ctx, w, h, P, () => {
     const spots = [[18, 22, 1.2, FLAKE_M], [70, 12, 0.9, FLAKE_S], [128, 30, 1.3, FLAKE_M], [42, 64, 0.9, FLAKE_S], [100, 76, 1.5, FLAKE_L], [150, 98, 0.9, FLAKE_S], [22, 118, 1.2, FLAKE_M], [72, 140, 0.8, FLAKE_S], [128, 150, 1.2, FLAKE_M], [46, 186, 0.9, FLAKE_S], [110, 196, 1.0, FLAKE_S], [150, 178, 0.8, FLAKE_S]];
     ctx.fillStyle = C.c;
     for (const [x0, y0, p, f] of spots) { const n = Math.max(...f.map(c => c[0])) + 1; for (const [x, y] of f) { ctx.beginPath(); ctx.arc(x0 + (x - n / 2) * p, y0 + (y - n / 2) * p, p * 0.42, 0, 7); ctx.fill(); } }
     const r = mulberry(5); ctx.globalAlpha = 0.7; for (let i = 0; i < 40; i++) dot(ctx, r() * TW, r() * TH, r() < 0.5 ? 0.5 : 0.7, C.c); ctx.globalAlpha = 1;
   }); } });
 def({ id: 'blurflake', base: 'bg', cat: 'xmas', name: '흐린 눈송이', colors: { c: '#A9CDF0', bg: '#FBF8F2' },
-  draw(ctx, w, h, C) { ctx.fillStyle = C.bg; ctx.fillRect(0, 0, w, h); inThumb(ctx, w, h, s => {
+  draw(ctx, w, h, C, P) { ctx.fillStyle = C.bg; ctx.fillRect(0, 0, w, h); inThumb(ctx, w, h, P, s => {
     ctx.filter = `blur(${7 * s}px)`; ctx.globalAlpha = 0.85; ctx.strokeStyle = C.c; ctx.fillStyle = C.c; ctx.lineCap = 'round';
     const cx = 83, cy = 112; dot(ctx, cx, cy, 24, C.c);
     for (let k = 0; k < 6; k++) { const a = (k * 60 - 90) * Math.PI / 180; ctx.lineWidth = 16; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + 66 * Math.cos(a), cy + 66 * Math.sin(a)); ctx.stroke();
@@ -1114,14 +1170,14 @@ function renderBoard() {
   html += '<div class="stack">';
   if (!PARAS.length) html += '<div class="empty-tip" contenteditable="false">입력에서 글을 넣으면 여기 보여요</div>';
   let prevChar = null, prevTL = null;
-  const tlIdx = [];
+  const tlIdx = [], tlPosts = [];
   PARAS.forEach((p, i) => {
     const m = S.meta[p.key], bub = p.kind === 'dia' && m && m.bub && charById(m.bub.char) ? m.bub : null;
     if (p.kind === 'hr') { prevChar = null; prevTL = null; html += hrBlock(p, m); return; }
     if (!bub) { prevChar = null; html += `<div class="pp ${p.kind}" data-k="${esc(p.key)}"><span class="pick" contenteditable="false"></span>${paraBodyHtml(p, m)}</div>`; return; }
     const c = charById(bub.char), cont = B.contHide && prevChar === c.id; prevChar = c.id;
     const side = c.side === 'R' ? 'R' : 'L';
-    const vars = `--c-bub:${c.bub};--c-bubfg:${c.fg};--c-name:${th === 'log' ? c.logColor : c.nameColor}`;
+    const vars = `--c-bub:${c.bub};--c-bubfg:${c.fg};--c-name:${th === 'log' ? c.logColor : c.nameColor}${c.qbar ? ';--c-qbar:' + c.qbar : ''}`;
     const cls = `pp dia bubp th-${th} side-${side}${cont ? ' cont' : ''}${B.tail ? ' tail' : ''}`;
     const body = paraBodyHtml(p, m), name = esc(c.name), time = timeText(bub.time);
     const pick = '<span class="pick" contenteditable="false"></span>';
@@ -1134,28 +1190,34 @@ function renderBoard() {
       html += `<div class="${cls}" data-k="${esc(p.key)}" style="${vars}">${pick}<div class="bub-row">${faceHtml(c, B.avSize)}<div class="bub-col"><div class="log-head" contenteditable="false"><span class="bub-name">${name}</span>${time ? `<span class="bub-time">${esc(time)}</span>` : ''}</div><div class="log-text">${body}</div></div></div></div>`;
     } else {
       const st = bub.stats || {}, handle = c.handle ? '@' + c.handle.replace(/^@/, '') : '';
-      const replyTo = bub.reply && prevTL ? charById(prevTL.char) : null;
+      const tgt = bub.reply ? (bub.replyTo && tlPosts.find(t => t.key === bub.replyTo)) || tlPosts[tlPosts.length - 1] : null;
+      const replyTo = tgt ? charById(tgt.bub.char) : null;
       const rto = replyTo ? `<div class="tl-replyto" contenteditable="false"><b>${esc(replyTo.handle ? '@' + replyTo.handle.replace(/^@/, '') : replyTo.name)}</b> 님에게 보내는 답글</div>` : '';
       const acts = `<div class="tl-acts" contenteditable="false"><span>${IC.reply}${esc(st.reply || '')}</span><span>${IC.rt}${esc(st.rt || '')}</span><span>${IC.like}${esc(st.like || '')}</span></div>`;
-      tlIdx.push({ i, reply: !!bub.reply });
+      tlIdx.push({ i, reply: !!bub.reply, tgt: tgt ? tgt.i : null }); tlPosts.push({ key: p.key, bub, i });
       html += `<div class="${cls.replace(' cont', '')}" data-k="${esc(p.key)}" style="${vars}">${pick}<div class="bub-row"><div class="tl-left">${faceHtml(c, B.avSize)}<div class="tl-thread" contenteditable="false"></div></div><div class="bub-col"><div class="tl-head" contenteditable="false"><span class="bub-name">${name}</span>${handle ? `<span class="tl-handle">${esc(handle)}</span>` : ''}${time ? `<span class="tl-dot">·</span><span class="bub-time">${esc(time)}</span>` : ''}</div>${rto}<div class="tl-text">${body}</div>${acts}</div></div></div>`;
       prevTL = bub;
     }
   });
   html += '</div>';
   if (T.pos === 'bottom') html += titleHtml;
-  if (S.note.text || S.note.credit) html += `<div class="note-block" data-k="__note" contenteditable="false">${S.note.text ? `<span>${textToHtml(S.note.text)}</span>` : ''}${S.note.credit ? `<span class="credit">${esc(S.note.credit)}</span>` : ''}</div>`;
+  const N = S.note, credit = [N.maker, N.chara].map(x => (x || '').trim()).filter(Boolean).join(' | ');
+  const creditHtml = credit ? `<div class="credit-block pos-${N.pos}" data-k="__credit" contenteditable="false">${esc(credit)}</div>` : '';
+  if (N.pos === 'bottom') html += creditHtml; else html = creditHtml + html;
+  const bh0 = $('#board').offsetHeight || S.board.width;
+  for (const n of S.notes) { if (n.fx == null) { n.fx = (n.x || 0) / S.board.width; n.fy = (n.y || 0) / bh0; } }
+  for (const n of S.notes) if ((n.text || '').trim()) html += `<div class="note-box${S.noteStyle.bgOn ? ' bg-on' : ''}${n.id === SEL_NOTE ? ' sel' : ''}" data-id="${n.id}" contenteditable="false" style="left:${(n.fx * 100).toFixed(3)}%;top:${(n.fy * 100).toFixed(3)}%">${S.noteStyle.arrow ? '⤷ ' : ''}${esc(n.text)}</div>`;
   flow.innerHTML = html;
   /* 타임라인 답글 줄: 다음 글이 답글이면 이 글 프사 아래로 선 */
   const nodes = $$('.pp', flow);
-  for (let j = 1; j < tlIdx.length; j++) if (tlIdx[j].reply && tlIdx[j].i === tlIdx[j - 1].i + 1) nodes[tlIdx[j - 1].i].classList.add('threaded');
+  for (let j = 1; j < tlIdx.length; j++) if (tlIdx[j].reply && tlIdx[j].tgt === tlIdx[j - 1].i && tlIdx[j].i === tlIdx[j - 1].i + 1) nodes[tlIdx[j - 1].i].classList.add('threaded');
   if (typeof onBoardRendered === 'function') onBoardRendered();
   fitBoard();
 }
 
 function applyVars() {
   const st = S.style, b = $('#board'), C = textColors(), T = S.title;
-  ensureFont(st.font); if (T.font !== 'same') ensureFont(T.font);
+  ensureFont(st.font); if (T.font !== 'same') ensureFont(T.font); if (S.noteStyle.font !== 'same') ensureFont(S.noteStyle.font);
   const W = S.board.width;
   b.style.width = W + 'px';
   const ratio = { '1:1': 1, '4:5': 1.25, '3:4': 4 / 3, '9:16': 16 / 9 }[S.board.ratio];
@@ -1169,6 +1231,7 @@ function applyVars() {
     '--hl': rgbaOf(S.colors.hl, S.colors.hlA), '--c-qbar': S.colors.qbar,
     '--f-title': T.font === 'same' ? famCss(st.font) : famCss(T.font), '--ttl-size': T.size + 'px', '--sub-size': T.subSize + 'px', '--ttl-align': T.align,
     '--c-ttl': T.color || C.dia, '--c-sub': T.subColor || C.narr, '--note-size': S.note.size + 'px', '--note-align': S.note.align,
+    '--f-note': famCss(S.noteStyle.font === 'same' ? st.font : S.noteStyle.font), '--n-size': S.noteStyle.size + 'px', '--c-note': S.noteStyle.color || C.trans, '--n-bg': S.noteStyle.bg,
     '--bub-maxw': S.bubble.maxw + '%', '--bub-r': S.bubble.radius + 'px', '--c-line': rgbaOf(C.trans, 0.45), '--c-hr': S.hr.color || C.trans, '--hr-gap': S.hr.gap + 'px',
   };
   for (const k in v) b.style.setProperty(k, v[k]);
@@ -1259,9 +1322,14 @@ function hrBlock(p, m) { return `<div class="pp hr" data-k="${esc(p.key)}" conte
 let TAP = null;            // 눌러 둔 대사 key
 let MULTI = null;          // Set(key) — 여러 개 고르기 중
 let MULTI_T = 0;
+let SEL_NOTE = null;        // 고른 주석 상자 id
 const flowEl = () => $('#flow');
 
+/* 주석 상자가 판 밖으로 나가지 않게 */
+function clampNotes() { const f = flowEl(), W = f.offsetWidth, Hh = f.offsetHeight;
+  $$('.note-box', f).forEach(b => { if (b.offsetLeft + b.offsetWidth > W) b.style.left = Math.max(0, W - b.offsetWidth) + 'px'; if (b.offsetTop + b.offsetHeight > Hh) b.style.top = Math.max(0, Hh - b.offsetHeight) + 'px'; }); }
 function onBoardRendered() {
+  clampNotes();
   if (!selRange()) $('#fmtBar').hidden = true;
   if (TAP) { const el = ppByKey(TAP); if (el) el.classList.add('tapsel'); else hideTalk(); }
   if (MULTI) for (const k of MULTI) { const el = ppByKey(k); if (el) el.classList.add('picked'); }
@@ -1279,7 +1347,18 @@ function bindFlow() {
   f.addEventListener('paste', e => e.preventDefault());
   f.addEventListener('drop', e => e.preventDefault());
   f.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && /^[zy]$/i.test(e.key)) { e.preventDefault(); (e.key.toLowerCase() === 'y' || e.shiftKey) ? redo() : undo(); } });
+  /* 주석 상자 끌어 옮기기 */
+  let ND = null;
+  f.addEventListener('pointerdown', e => { const nb = e.target.closest('.note-box'); if (!nb || MULTI) return; e.preventDefault(); try { nb.setPointerCapture(e.pointerId); } catch (_) {}
+    ND = { nb, id: nb.dataset.id, sx: e.clientX, sy: e.clientY, ox: nb.offsetLeft, oy: nb.offsetTop, moved: false }; });
+  f.addEventListener('pointermove', e => { if (!ND) return; const dx = (e.clientX - ND.sx) / BOARD_SCALE, dy = (e.clientY - ND.sy) / BOARD_SCALE;
+    if (!ND.moved && Math.hypot(dx, dy) < 3) return; if (!ND.moved) { ND.moved = true; checkpoint(); }
+    const W = S.board.width, Hh = $('#board').offsetHeight, x = Math.round(Math.max(0, Math.min(W - ND.nb.offsetWidth, ND.ox + dx))), y = Math.round(Math.max(0, Math.min(Hh - ND.nb.offsetHeight, ND.oy + dy)));
+    ND.nb.style.left = x + 'px'; ND.nb.style.top = y + 'px'; const n = S.notes.find(q => q.id === ND.id); if (n) { n.fx = x / W; n.fy = y / Hh; } });
+  const ndEnd = () => { if (!ND) return; const d = ND; ND = null; if (d.moved) persist(); else selectNote(d.id); };
+  f.addEventListener('pointerup', ndEnd); f.addEventListener('pointercancel', ndEnd);
   f.addEventListener('click', e => {
+    if (e.target.closest('.note-box')) return;
     if (MULTI) { e.preventDefault(); if (Date.now() - MULTI_T < 450) return; const pp = e.target.closest('.pp.dia'); if (pp) toggleMulti(pp.dataset.k); return; }
     const sel = getSelection();
     if (sel && !sel.isCollapsed) return;
@@ -1413,6 +1492,9 @@ function renderMulti() {
     h('button', { class: 'btn-sm danger', onclick: () => apply('off') }, '말풍선 풀기')));
 }
 
+function selectNote(id) { SEL_NOTE = id; $$('.note-box', flowEl()).forEach(b => b.classList.toggle('sel', b.dataset.id === id)); hideTalk(); SHEET.tab.note = 'note'; openSheet('note'); }
+function clearNoteSel() { SEL_NOTE = null; $$('.note-box.sel', flowEl()).forEach(b => b.classList.remove('sel')); }
+
 /* ═══════════ 시트 틀 ═══════════ */
 const SHEET = { cur: null, tab: {} };
 const SHEET_TITLE = { hr: '구분선', font: '글꼴', title: '제목', align: '정렬', color: '색', bg: '배경', board: '판', bubble: '말풍선', note: '주석 · 출처', settings: '설정', save: '저장' };
@@ -1427,7 +1509,7 @@ function openSheet(name, keep) {
   if (keep) body.scrollTop = sc;
   $('#fmtBar').hidden = true;
 }
-function closeSheet() { SHEET.cur = null; $('#sheet').hidden = true; document.body.classList.remove('sheet-open'); $$('#dock button').forEach(b => b.classList.remove('on')); }
+function closeSheet() { if (typeof clearNoteSel === 'function') clearNoteSel(); SHEET.cur = null; $('#sheet').hidden = true; document.body.classList.remove('sheet-open'); $$('#dock button').forEach(b => b.classList.remove('on')); }
 const reopen = () => SHEET.cur && openSheet(SHEET.cur, true);
 
 /* ═══════════ 부품 ═══════════ */
@@ -1458,14 +1540,16 @@ const PAL_V1 = ['#FFFFFF','#F2F2F2','#D9D9D9','#BFBFBF','#999999','#666666','#40
 const HL_PASTEL = ['#FFF3A8','#FFD6C4','#C8F2D4','#C4E4FB','#E5D2F7','#FBD3E2'], HL_MUTED = ['#D4C77A','#D1A78C','#9CC4A6','#90A8C2','#B09CC2','#C29CAC'];
 const PAL = ['#151515', '#FCFCFA', '#B08A33', '#8FA7C9', '#D3C9B4', '#B3202A', '#2E6B4A', '#F5E2B8'];
 /* 색 칸: 경로 값(null이면 자동) */
+const PIPETTE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5l4 4M17 3l4 4-2.5 2.5-4-4z"/><path d="M14.5 5.5L5 15v4h4l9.5-9.5"/></svg>';
+function customSw(cur, on) { const b = h('button', { class: 'sw sw-custom' + (on ? ' on' : ''), style: { '--cur': cur || 'transparent', color: cur && lum(cur) > 0.45 ? '#151515' : '#FFFFFF' }, 'aria-label': '색 직접 고르기', html: '<i></i>' + PIPETTE }); b.setCur = c => { b.style.setProperty('--cur', c); b.style.color = lum(c) > 0.45 ? '#151515' : '#FFFFFF'; }; return b; }
 function colorSw(path, o = {}) {
   const wrap = h('div', { style: { display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' } });
   const cur = getPath(S, path), shown = cur || (o.auto ? o.auto() : '#000000');
   if (o.allowAuto) wrap.append(h('button', { class: 'chip' + (cur == null ? ' on' : ''), onclick: () => { set(path, null); reopen(); } }, '자동'));
   (o.pal || []).forEach(c => wrap.append(h('button', { class: 'sw' + (cur && cur.toUpperCase() === c.toUpperCase() ? ' on' : ''), style: { background: c }, 'aria-label': c, onclick: () => { set(path, c); o.after ? o.after(c) : reopen(); } })));
-  const main = h('button', { class: 'sw' + (cur && !(o.pal || []).some(c => c.toUpperCase() === cur.toUpperCase()) ? ' on' : ''), style: { background: shown }, 'aria-label': '색 고르기' });
-  main.onclick = () => openPicker(shown, c => { set(path, c, { merge: true }); main.style.background = c; }, ok => { if (ok) { o.after ? o.after(getPath(S, path)) : reopen(); } });
-  if (!o.noMain) wrap.append(main); if (o.pal && !o.noMain) wrap.append(h('span', { class: 'sw-plus' }, '+ 직접'));
+  const main = customSw(shown, cur && !(o.pal || []).some(c => c.toUpperCase() === cur.toUpperCase()));
+  main.onclick = () => openPicker(shown, c => { set(path, c, { merge: true }); main.setCur(c); }, ok => { if (ok) { o.after ? o.after(getPath(S, path)) : reopen(); } });
+  if (!o.noMain) wrap.append(main);
   return wrap;
 }
 function tabs(key, list, def) {
@@ -1506,9 +1590,7 @@ SHEETS.title = (B) => {
   B.append(row('제목 표시', tog('title.on')));
   if (!S.title.on) { B.append(h('p', { class: 'hint' }, '켜면 판 위나 아래에 제목·부제가 붙어요.')); return; }
   B.append(row('제목', txt('title.text', '제목', { after: () => { S.title.html = null; } })), row('부제', txt('title.sub', '부제 (비우면 숨김)', { after: () => { S.title.subHtml = null; } })));
-  const fsel = h('select', { class: 'txt' }, h('option', { value: 'same' }, '본문과 같은 글꼴'), FONTS.map(f => h('option', { value: f.id }, f.name)));
-  fsel.value = S.title.font; fsel.onchange = () => set('title.font', fsel.value);
-  B.append(row('제목 글꼴', fsel), row('위치', seg('title.pos', [['top', '위'], ['bottom', '아래']])), row('정렬', seg('title.align', [['left', '왼쪽'], ['center', '가운데'], ['right', '오른쪽']])),
+  B.append(h('div', { class: 'sec-t' }, '제목 글꼴'), fontField('title.font', true), row('위치', seg('title.pos', [['top', '위'], ['bottom', '아래']])), row('정렬', seg('title.align', [['left', '왼쪽'], ['center', '가운데'], ['right', '오른쪽']])),
     row('제목 크기', slider('title.size', 14, 40, 1, px)), row('부제 크기', slider('title.subSize', 9, 20, 0.5, px)),
     row('제목 색', colorSw('title.color', { allowAuto: true, auto: () => textColors().dia })), row('부제 색', colorSw('title.subColor', { allowAuto: true, auto: () => textColors().narr })),
     h('p', { class: 'hint' }, '미리보기에서 제목 글자를 끌어 고르면 굵게·형광펜·글자색을 줄 수 있어요.'));
@@ -1577,7 +1659,7 @@ SHEETS.bg = (B, R) => {
     drop.onclick = async () => { const f = await pickFile(); if (!f) return; try { const d = await readImage(f, 1800); checkpoint(); S.bg.image = { id: putImage(d), zoom: 1, x: 0.5, y: 0.5 }; S.bg.imgLum = await imgLum(d); set('bg.type', 'image', { noHist: true }); reopen(); } catch (e) { toast('이미지를 열지 못했어요', 'err'); } };
     B.append(drop);
     if (src) {
-      B.append(row('크기', slider('bg.image.zoom', 1, 3, 0.05, v => Math.round(v * 100) + '%')), row('가로 위치', slider('bg.image.x', 0, 1, 0.01, pct)), row('세로 위치', slider('bg.image.y', 0, 1, 0.01, pct)));
+      bgImageBox(B, src);
       if (S.bg.type !== 'image') B.append(h('button', { class: 'btn-sm pri', onclick: () => { set('bg.type', 'image'); reopen(); } }, '이 이미지를 배경으로'));
       else bgCommon(B, true);
       if (S.bg.type === 'image' && !S.fx.shadow.on) B.append(h('p', { class: 'hint' }, '글씨가 잘 안 보이면 색 › 글자 그림자를 켜 보세요.'));
@@ -1609,6 +1691,7 @@ function designOptions(B, d) {
   if (d.id === 'grid' || d.id === 'check') B.append(row('간격', slider(pp('gap'), 10, 44, 1, px)));
   if (d.id === 'halftone') B.append(row('방향', seg(pp('dir'), [['down', '위 → 아래'], ['up', '아래 → 위']])), row('점 크기', slider(pp('size'), 0.4, 2, 0.05, v => Math.round(v * 100) + '%')), row('간격', slider(pp('gap'), 8, 36, 1, px)));
   if (d.id === 'paper') B.append(row('강도', slider(pp('amt'), 0.05, 1, 0.05, pct)));
+  if (/inThumb\(ctx, w, h, P/.test(d.draw.toString())) { if (getPath(S, pp('zoom')) == null) setPath(S, pp('zoom'), 1); B.append(row('그림 크기', slider(pp('zoom'), 0.4, 2.5, 0.05, v => Math.round(v * 100) + '%'))); }
   if (d.id === 'blurstars') B.append(row('흐림', slider(pp('blur'), 0, 10, 0.5, v => v)));
   if (d.cat === 'pattern' && d.id !== 'paper') {
     B.append(h('div', { class: 'sec-t' }, '색상 세트'), h('div', { class: 'chips' }, COLOR_SETS.map(([n, a, b]) => h('button', { class: 'chip', onclick: () => {
@@ -1649,16 +1732,60 @@ function gradEditor() {
 SHEETS.board = (B) => {
   B.append(h('div', { class: 'sec-t' }, '비율'), chipsEl([['1:1', '1:1'], ['4:5', '4:5 피드'], ['3:4', '3:4'], ['9:16', '9:16 스토리'], ['auto', '자동 (글 길이)']], S.board.ratio, v => { set('board.ratio', v); reopen(); }));
   if (S.board.ratio === '9:16') B.append(row('안전 영역', tog('board.safe')), h('p', { class: 'hint' }, '분홍 점선 안쪽이 스토리에서 가려지지 않는 곳이에요. 저장 이미지엔 안 나와요.'));
-  B.append(row('너비', slider('board.width', 300, 440, 2, px)), row('저장 배율', seg('board.scale', [[1, '1x'], [2, '2x'], [3, '3x']])),
-    h('p', { class: 'hint' }, `저장 크기: ${S.board.width * S.board.scale}px 너비`),
+  B.append(row('너비', slider('board.width', 300, 440, 2, px)), row('화질', seg('board.scale', [[2, '2x'], [3, '3x'], [4, '4x']])),
+    h('p', { class: 'hint' }, `저장 크기: ${S.board.width * S.board.scale}px 너비 · 기본 3x. 아주 긴 글은 기기 한도에 맞춰 자동으로 낮춰요.`),
     h('div', { class: 'divider' }), row('판 색', colorSw('board.color', { allowAuto: true, auto: boardColor, pal: ['#FCFCFA', '#F3EDE2', '#151515'], after: () => { scheduleBg(); reopen(); } })),
     h('p', { class: 'hint' }, '자동이면 라이트에선 미색, 다크에선 어두운 판이에요. 글자색도 판 밝기에 맞춰 자동으로 바뀌어요.'));
 };
 
 SHEETS.note = (B) => {
-  B.append(row('주석', txt('note.text', '판 아래에 작게 붙는 글', { area: true })), row('출처', txt('note.credit', '제작자 | 캐릭터명')),
-    row('크기', slider('note.size', 8, 16, 0.5, px)), row('정렬', seg('note.align', [['left', '왼쪽'], ['center', '가운데'], ['right', '오른쪽']])));
+  const [tb, cur] = tabs('note', [['note', '주석'], ['credit', '출처']], 'note'); B.append(tb);
+  if (cur === 'credit') {
+    const N = S.note, prev = h('div', { class: 'credit-preview' });
+    const upd = () => { const t = [N.maker, N.chara].map(x => (x || '').trim()).filter(Boolean).join(' | '); prev.textContent = t || '제작자 | 캐릭터'; prev.style.opacity = t ? 1 : 0.5; };
+    B.append(row('제작자', txt('note.maker', '만든 사람', { after: upd })), row('캐릭터', txt('note.chara', '캐릭터 이름', { after: upd })), prev,
+      row('위치', seg('note.pos', [['top', '위'], ['bottom', '아래']])), row('정렬', seg('note.align', [['left', '왼쪽'], ['center', '가운데'], ['right', '오른쪽']])),
+      row('크기', slider('note.size', 6, 16, 0.5, px)));
+    upd(); return;
+  }
+  if (!S.notes.length) B.append(h('p', { class: 'hint' }, '주석은 판 위에 따로 떠 있는 글 상자예요. 추가한 뒤 판에서 끌어서 옮겨요.'));
+  S.notes.forEach(n => {
+    const ta = h('textarea', { rows: 2, placeholder: '주석 내용' }); ta.value = n.text;
+    ta.oninput = () => { checkpoint(true); n.text = ta.value; persist(); scheduleRender(); };
+    const del = h('button', { class: 'btn-sm danger', onclick: () => { checkpoint(); S.notes = S.notes.filter(q => q !== n); if (SEL_NOTE === n.id) SEL_NOTE = null; persist(); renderBoard(); reopen(); } }, '지우기');
+    B.append(h('div', { class: 'note-card' + (n.id === SEL_NOTE ? ' sel' : '') }, ta, del));
+  });
+  B.append(h('button', { class: 'btn-sm pri', style: { alignSelf: 'flex-start' }, onclick: () => {
+    checkpoint(); const Hh = $('#board').offsetHeight, n = { id: 'n' + uid(), text: '메모', fx: 0.42, fy: 0.48 }; void Hh;
+    S.notes.push(n); SEL_NOTE = n.id; persist(); renderBoard(); reopen(); } }, '+ 주석 추가'));
+  B.append(h('div', { class: 'divider' }), h('div', { class: 'sec-t' }, '주석 모양', h('small', null, '모든 주석에 같이 적용')),
+    row('⤷ 붙이기', tog('noteStyle.arrow')),
+    h('div', { class: 'sec-t' }, '주석 글꼴'), fontField('noteStyle.font', true),
+    row('크기', slider('noteStyle.size', 6, 22, 0.5, px)),
+    row('글자색', colorSw('noteStyle.color', { allowAuto: true, auto: () => textColors().trans, pal: ['#151515', '#B08A33', '#B3202A'] })),
+    row('배경', tog('noteStyle.bgOn')));
+  if (S.noteStyle.bgOn) B.append(row('배경색', colorSw('noteStyle.bg', { pal: ['#FFFFFF', '#FFF3A8', '#F5E2B8', '#151515'] })));
 };
+/* 글꼴 고르기 칸: 이름을 그 글꼴로 보여 주고, 누르면 목록이 펼쳐진다 */
+function fontField(path, allowSame) {
+  const key = 'ff_' + path, open = !!SHEET.tab[key], cur = getPath(S, path), curId = cur === 'same' ? S.style.font : cur;
+  ensureFont(curId);
+  const name = id => id === 'same' ? `본문과 같은 글꼴 (${fontById(S.style.font).name})` : fontById(id).name;
+  const wrap = h('div', null, h('button', { class: 'font-field', onclick: () => { SHEET.tab[key] = !open; reopen(); } },
+    h('span', { class: 'fn', style: { fontFamily: famCss(curId) } }, name(cur)), h('span', { class: 'chev' }, open ? '접기 ▲' : '바꾸기 ▼')));
+  if (open) {
+    const list = h('div', { class: 'font-list compact' });
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { ensureFont(e.target.dataset.fid); io.unobserve(e.target); } }));
+    (allowSame ? ['same'] : []).concat(FONTS.map(f => f.id)).forEach(id => {
+      const fid = id === 'same' ? S.style.font : id;
+      const it = h('button', { class: 'font-item' + (cur === id ? ' on' : ''), 'data-fid': fid, onclick: () => { SHEET.tab[key] = false; set(path, id); reopen(); } },
+        h('span', { class: 'fn', style: { fontFamily: famCss(fid) } }, name(id)), h('span', { class: 'fc' }, id === 'same' ? '' : fontById(id).cat));
+      list.append(it); io.observe(it);
+    });
+    wrap.append(list);
+  }
+  return wrap;
+}
 
 SHEETS.settings = (B) => {
   B.append(row('화면', seg('ui.theme', [['light', '라이트'], ['dark', '다크'], ['system', '기기 설정']], { after: () => { applyTheme(); renderAll(); reopen(); } })),
@@ -1701,9 +1828,19 @@ SHEETS.bubble = (B) => {
     }
     if (B2.theme === 'tl') {
       B.append(row('글 종류', h('div', { class: 'mseg' }, [[false, '새 글'], [true, '답글']].map(([v, l]) => h('button', { class: !!bub.reply === v ? 'on' : '', onclick: () => { checkpoint(); bub.reply = v; persist(); renderBoard(); reopen(); } }, l)))));
+      if (bub.reply) {
+        const earlier = []; for (const q of PARAS) { if (q.key === k) break; const mm = S.meta[q.key]; if (q.kind === 'dia' && mm && mm.bub && charById(mm.bub.char)) earlier.push(q); }
+        if (!earlier.length) B.append(h('p', { class: 'hint' }, '앞에 말풍선 글이 없어서 답글 대상이 없어요.'));
+        else {
+          const sel = h('select', { class: 'txt' }, h('option', { value: '' }, '바로 위 글'), earlier.slice().reverse().map(q => { const cc = charById(S.meta[q.key].bub.char); return h('option', { value: q.key }, (() => { const t = q.text.replace(/^["“'‘]|["”'’]$/g, ''); return `${cc.name}: ${t.slice(0, 16)}${t.length > 16 ? '…' : ''}`; })()); }));
+          sel.value = earlier.some(q => q.key === bub.replyTo) ? bub.replyTo : '';
+          sel.onchange = () => { checkpoint(); bub.replyTo = sel.value || null; persist(); renderBoard(); };
+          B.append(row('답글 대상', sel));
+        }
+      }
       bub.stats = bub.stats || {};
       const st = (key, ph) => { const i = h('input', { class: 'txt', placeholder: ph, value: bub.stats[key] || '', inputmode: 'numeric', style: { flex: '1', minWidth: '0' } }); i.oninput = () => { checkpoint(true); bub.stats[key] = i.value; persist(); scheduleRender(); }; return i; };
-      B.append(row('반응', st('reply', '답글'), st('rt', '재게시'), st('like', '좋아요')), h('p', { class: 'hint' }, '답글은 바로 위 글과 세로선으로 이어져요. 숫자를 비우면 숨겨요.'));
+      B.append(row('반응', st('reply', '답글'), st('rt', '재게시'), st('like', '좋아요')), h('p', { class: 'hint' }, '답글 대상이 바로 위 글이면 세로선으로 이어져요. 숫자를 비우면 숨겨요.'));
     }
     void bp;
   } else {
@@ -1724,8 +1861,23 @@ SHEETS.bubble = (B) => {
     row('프사 크기', slider('bubble.avSize', 14, 52, 1, px)));
   if (B2.theme === 'msg') B.append(row('모서리', slider('bubble.radius', 4, 24, 1, px)), row('최대 너비', slider('bubble.maxw', 50, 92, 1, v => v + '%')), row('꼬리', tog('bubble.tail')));
 };
+const PRESET_KEYS = ['name', 'handle', 'av', 'bub', 'fg', 'nameColor', 'logColor', 'qbar', 'xmas', 'showName'];
+function presetRow(B, c) {
+  const P = S.ui.presets || (S.ui.presets = []), edit = !!SHEET.tab.presetEdit;
+  const r = h('div', { class: 'char-row' });
+  r.append(h('button', { class: 'char-chip add', onclick: () => { const p = { id: 'p' + uid() }; PRESET_KEYS.forEach(k => { if (c[k] !== undefined) p[k] = JSON.parse(JSON.stringify(c[k])); }); P.push(p); persist(); toast(`“${c.name}” 프리셋을 만들었어요`); reopen(); }, html: '<span class="plus">+</span><span>지금 인물 저장</span>' }));
+  P.forEach(p => {
+    const chip = h('button', { class: 'char-chip preset', onclick: () => {
+      if (edit) return;
+      checkpoint(); PRESET_KEYS.forEach(k => { if (p[k] !== undefined) c[k] = JSON.parse(JSON.stringify(p[k])); }); persist(); renderBoard(); toast(`“${p.name}” 적용`); reopen(); }, html: faceHtml(Object.assign({ side: c.side }, p), 40) + `<span>${esc(p.name)}</span>` });
+    if (edit) chip.append(h('span', { class: 'pdel', role: 'button', 'aria-label': '프리셋 지우기', onclick: e => { e.stopPropagation(); S.ui.presets = P.filter(x => x !== p); _gcDirty = true; persist(); reopen(); } }, '×'));
+    r.append(chip);
+  });
+  B.append(h('div', { class: 'sec-t' }, '프리셋', P.length ? h('button', { class: 'link-btn', onclick: () => { SHEET.tab.presetEdit = !edit; reopen(); } }, edit ? '다 했어요' : '지우기') : h('small', null, '인물 모양을 저장해 두고 눌러서 적용')), r);
+}
 function charEditor(B, c) {
   if (!c) return;
+  presetRow(B, c);
   const cp = (k, v, how = {}) => { if (!how.merge) checkpoint(); else checkpoint(true); setPath(c, k, v); persist(); how.render === false ? 0 : scheduleRender(); };
   const name = h('input', { class: 'txt', value: c.name, maxlength: 16 }); name.oninput = () => cp('name', name.value, { merge: true });
   B.append(row('이름', name, tog2(c.showName !== false, v => { cp('showName', v); reopen(); }, '이름 표시')));
@@ -1740,11 +1892,11 @@ function charEditor(B, c) {
   B.append(row('프사 모양', h('div', { class: 'mseg' }, [['circle', '원'], ['round', '둥근 네모'], ['square', '정사각']].map(([v, l]) => h('button', { class: c.av.shape === v ? 'on' : '', onclick: () => { cp('av.shape', v); reopen(); } }, l)))));
   const csw = (label, key, pal) => { const cur = getPath(c, key); const w = h('div', { style: { display: 'flex', gap: '8px', alignItems: 'center' } });
     pal.forEach(col => w.append(h('button', { class: 'sw' + (cur && cur.toUpperCase() === col ? ' on' : ''), style: { background: col }, onclick: () => { cp(key, col); reopen(); } })));
-    const m = h('button', { class: 'sw', style: { background: cur } }); m.onclick = () => openPicker(cur, v => { cp(key, v, { merge: true }); m.style.background = v; }, () => reopen());
-    w.append(m, h('span', { class: 'sw-plus' }, '+ 직접')); return row(label, w); };
+    const m = customSw(cur, cur && !pal.includes(cur.toUpperCase())); m.onclick = () => openPicker(cur, v => { cp(key, v, { merge: true }); m.setCur(v); }, () => reopen());
+    w.append(m); return row(label, w); };
   if (c.av.type !== 'img') B.append(csw('프사 바탕', 'av.bg', ['#E6E1D8', '#DCE4EE', '#E8DCE4', '#151515']), csw('프사 그림', 'av.fg', ['#B9B1A3', '#FFFFFF', '#151515']));
   if (S.bubble.theme === 'msg') B.append(csw('말풍선', 'bub', ['#FFFFFF', '#F5E2B8', '#DDE8DA', '#E2E1F2']), csw('말풍선 글자', 'fg', ['#151515', '#FFFFFF']), csw('이름 색', 'nameColor', ['#5E5E57', '#151515']));
-  if (S.bubble.theme === 'quote') B.append(csw('글자', 'fg', ['#151515', '#5E5E57']), csw('이름 색', 'nameColor', ['#5E5E57', '#B08A33']));
+  if (S.bubble.theme === 'quote') { if (!c.qbar) c.qbar = S.colors.qbar; B.append(csw('막대 색', 'qbar', ['#B08A33', '#151515', '#8FA7C9', '#B3202A']), csw('글자', 'fg', ['#151515', '#5E5E57']), csw('이름 색', 'nameColor', ['#5E5E57', '#B08A33'])); }
   if (S.bubble.theme === 'log') B.append(csw('이름 색', 'logColor', LOG_NAME.map(x => x.toUpperCase())));
   /* 크리스마스 소품 */
   const X = c.xmas;
@@ -1851,6 +2003,29 @@ SHEETS.hr = (B) => {
     h('p', { class: 'hint' }, '입력에서 *** 나 --- 만 쓴 줄이 구분선이 돼요. 색 · 굵기 · 간격은 모든 구분선에 같이 적용돼요. 장 나누기는 === 예요.'));
 };
 
+/* 배경 이미지: 판 모양 칸에서 끌어서 위치, 막대로 크기 */
+function bgImageBox(B, src) {
+  const I = S.bg.image, W = S.board.width, Hb = $('#board').offsetHeight || W;
+  let bw = 220, bh = bw * Hb / W; if (bh > 260) { bh = 260; bw = bh * W / Hb; }
+  const cv = h('canvas', { width: Math.round(bw * 2), height: Math.round(bh * 2), style: { width: bw + 'px', height: bh + 'px', display: 'block' } });
+  const box = h('div', { class: 'bgimg-box', style: { width: bw + 'px', height: bh + 'px' } }, cv, h('small', null, '끌어서 위치 맞추기'));
+  let im = null;
+  const draw = async () => { if (!im) im = await loadImgEl(src); const x = cv.getContext('2d'), s = Math.max(bw / im.width, bh / im.height) * (I.zoom || 1), iw = im.width * s, ih = im.height * s;
+    x.setTransform(2, 0, 0, 2, 0, 0); x.fillStyle = boardColor(); x.fillRect(0, 0, bw, bh); x.imageSmoothingQuality = 'high'; x.drawImage(im, (bw - iw) * (I.x ?? 0.5), (bh - ih) * (I.y ?? 0.5), iw, ih); };
+  let st = null;
+  box.addEventListener('pointerdown', e => { if (!im) return; box.setPointerCapture(e.pointerId); checkpoint(); st = { x: e.clientX, y: e.clientY, cx: I.x ?? 0.5, cy: I.y ?? 0.5 }; });
+  box.addEventListener('pointermove', e => { if (!st || !box.hasPointerCapture(e.pointerId)) return;
+    const s = Math.max(bw / im.width, bh / im.height) * (I.zoom || 1), sx = bw - im.width * s, sy = bh - im.height * s;
+    if (sx < -0.5) I.x = Math.max(0, Math.min(1, st.cx + (e.clientX - st.x) / sx));
+    if (sy < -0.5) I.y = Math.max(0, Math.min(1, st.cy + (e.clientY - st.y) / sy));
+    draw(); persist(); scheduleBg(); });
+  const end = () => { st = null; };
+  box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
+  B.append(h('div', { class: 'bgimg-wrap' }, box), row('크기', slider('bg.image.zoom', 1, 3, 0.02, v => Math.round(v * 100) + '%', { after: () => draw() })),
+    h('div', { class: 'btn-row', style: { justifyContent: 'flex-end' } }, h('button', { class: 'btn-sm', onclick: () => { checkpoint(); I.zoom = 1; I.x = 0.5; I.y = 0.5; persist(); scheduleBg(); reopen(); } }, '가운데로 되돌리기')));
+  draw();
+}
+
 /* ═══════════ 색 고르기 창 (기본 색상창 대신) ═══════════ */
 const PK = { h: 0, s: 0, v: 0, init: null, live: null, done: null };
 function rgb2hsv(r, g, b) { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; let h = 0;
@@ -1907,7 +2082,7 @@ function bindPicker() {
 /* ═══════════ 이미지 저장 (v1 정밀맞춤 파이프라인 이식) ═══════════
    html2canvas는 클론 문서에서 잰 좌표에 메인 문서 폰트로 글자를 다시 그린다.
    그래서 캡처 직전에 화면의 줄바꿈 + 글자 진행폭을 실제 상자로 굳혀 둔다. */
-const UNIT_SEL = '.pp, .ttl, .sub, .note-block';
+const UNIT_SEL = '.pp, .ttl, .sub, .note-block, .note-box';
 const F = () => $('#flow');
 let H2C = null;
 function loadH2C() {
@@ -2051,10 +2226,11 @@ async function exportImage() {
   if (!document.body.classList.contains('v-preview')) setView('preview');
   await raf2();
   const board = $('#board'), view = $('#viewPreview');
-  let diag = null;
+  let diag = null, SC = S.board.scale;
   try {
     const h2c = await loadH2C();
     view.scrollTop = 0;
+    { const W0 = board.offsetWidth, H0 = board.offsetHeight, LIM = 16e6; while (SC > 1 && W0 * H0 * SC * SC > LIM) SC--; if (SC < S.board.scale) toast(`글이 길어서 화질을 ${SC}x로 낮춰 저장해요`); }
     document.body.classList.add('exporting');
     board.style.transform = 'none';
     F().setAttribute('contenteditable', 'false');
@@ -2084,21 +2260,21 @@ async function exportImage() {
     try { document.fonts && document.fonts.removeEventListener('loadingdone', onDone); } catch (_) {}
     diag = { frozen, overflow: +overflow.toFixed(3), lateFont }; console.log('[Moon log] 정밀맞춤', diag);
     /* 프사 사진: 저장 크기에 딱 맞춰 계단식으로 미리 줄인다 */
-    for (const im of F().querySelectorAll('.av-img')) { const px = Math.max(16, Math.round(im.offsetWidth * S.board.scale));
+    for (const im of F().querySelectorAll('.av-img')) { const px = Math.max(16, Math.round(im.offsetWidth * SC));
       try { const cv = await cropImage(im.src, {}, px); im.src = cv.toDataURL('image/png'); await im.decode().catch(() => {}); } catch (_) {} }
     /* SVG(프사 소품·기본 프사·아이콘)는 직접 PNG로 굳힌다 — html2canvas가 위치·크기를 어긋나게 그리는 일을 막는다 */
-    await rasterizeSvgs(S.board.scale);
+    await rasterizeSvgs(SC);
     /* 배경을 저장 배율로 다시 굳힌다 */
-    await paintBg(S.board.scale);
+    await paintBg(SC);
     try { for (let i = 0; i < 20 && document.fonts && document.fonts.status === 'loading'; i++) await sleep(100); await document.fonts.ready; } catch (_) {}
     const W = board.offsetWidth, Hh = board.offsetHeight;
-    const shot = await h2c(board, { scale: S.board.scale, backgroundColor: null, useCORS: true, logging: false, width: W, height: Hh, windowWidth: W, windowHeight: Hh, scrollX: 0, scrollY: 0,
+    const shot = await h2c(board, { scale: SC, backgroundColor: null, useCORS: true, logging: false, width: W, height: Hh, windowWidth: W, windowHeight: Hh, scrollX: 0, scrollY: 0,
       ignoreElements: el => el.id === 'boardBg' || el.id === 'safeGuide',
       onclone: doc => { const b = doc.getElementById('board'); if (b) { b.style.transform = 'none'; b.style.boxShadow = 'none'; b.style.background = 'transparent'; }
         const f = doc.getElementById('flow'); if (f) { if (frozen) { f.style.letterSpacing = 'normal'; f.style.wordSpacing = 'normal'; } f.style.whiteSpace = 'pre'; f.style.wordBreak = 'normal'; f.style.overflowWrap = 'normal'; }
         doc.querySelectorAll('.pick').forEach(x => x.remove()); } });
     /* 배경은 직접 그린 캔버스를 바닥에 깔고, 글·말풍선만 그 위에 얹는다 (가장자리 흰 테두리 방지) */
-    const canvas = document.createElement('canvas'); canvas.width = Math.round(W * S.board.scale); canvas.height = Math.round(Hh * S.board.scale);
+    const canvas = document.createElement('canvas'); canvas.width = Math.round(W * SC); canvas.height = Math.round(Hh * SC);
     const cx = canvas.getContext('2d'); cx.fillStyle = boardColor(); cx.fillRect(0, 0, canvas.width, canvas.height);
     cx.drawImage($('#boardBg'), 0, 0, canvas.width, canvas.height);
     cx.drawImage(shot, 0, 0, canvas.width, canvas.height);
@@ -2162,14 +2338,27 @@ function syncGuide() {
   $('#countInfo').textContent = ps.length ? `문단 ${ps.length}개 · 대사 ${ps.filter(p => p.kind === 'dia').length}개${ps.some(p => p.trans) ? ' · 번역 ' + ps.filter(p => p.trans).length + '개' : ''}${nhr ? ' · 구분선 ' + nhr + '개' : ''}` : '';
 }
 
+function showDialog(title, body, btns) {
+  $('#dlgT').textContent = title; $('#dlgB').textContent = body; const F = $('#dlgF'); F.innerHTML = '';
+  btns.forEach(([l, fn, pri]) => F.append(h('button', { class: pri ? 'btn-primary' : 'btn-ghost', onclick: () => { $('#dlg').hidden = true; fn && fn(); } }, l)));
+  $('#dlg').hidden = false;
+}
 /* ═══════════ 시작 ═══════════ */
-function init() {
-  loadState();
+async function init() {
+  loadState(); await loadImages();
   $('#settingsBtn').innerHTML = IC.gear; $('#pkClose').innerHTML = IC.close;
   $('#undoBtn').innerHTML = IC.undo; $('#redoBtn').innerHTML = IC.redo;
   $$('#dock i[data-ic]').forEach(i => i.innerHTML = IC[i.dataset.ic]);
   fmtMainRow();
   const src = $('#src'); src.value = S.src;
+  let warned = false;
+  src.addEventListener('focus', () => {
+    if (warned || S.ui.noFmtWarn) return;
+    const has = Object.values(S.meta).some(m => m && (m.html != null || m.thtml != null || m.bub || m.hr));
+    if (!has) return; warned = true;
+    showDialog('글을 고치면 서식이 풀릴 수 있어요', '굵게 · 형광펜 · 글자색 · 말풍선은 문단 글자에 붙어 있어요. 문장을 고치면 그 문단의 서식과 말풍선이 풀려요. 고치지 않은 문단은 그대로예요.',
+      [['다시 보지 않기', () => { S.ui.noFmtWarn = true; persist(); }], ['확인', null, true]]);
+  });
   src.addEventListener('input', () => { checkpoint(true); S.src = src.value; persist(); syncGuide(); });
   $('#clearSrc').onclick = () => { if (!S.src) return; if (!confirm('입력한 글을 모두 지울까요? (되돌리기로 살릴 수 있어요)')) return; checkpoint(); S.src = ''; src.value = ''; persist(); syncGuide(); };
   $$('.seg-mode button').forEach(b => b.onclick = () => setView(b.dataset.view));
