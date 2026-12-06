@@ -1,6 +1,6 @@
 {
-  "name": "달 발췌기",
-  "short_name": "달 발췌기",
+  "name": "Moon log",
+  "short_name": "Moon log",
   "description": "AI 채팅 글을 예쁜 이미지로 발췌해요",
   "lang": "ko",
   "start_url": "./",
