@@ -495,7 +495,7 @@ html[data-theme="dark"] .emo{filter:brightness(0) invert(.94)}
 .stk{position:absolute;transform-origin:50% 50%}
 .stk svg{display:block;width:100%;height:100%;overflow:visible}
 .flow.xf-off,.flow.xf-off [data-k]{transform:none!important}
-.ly-open{align-self:flex-end;display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px;margin:0 0 8px;border-radius:15px;background:var(--chip);color:var(--ink);font-size:11.5px}
+.ly-open{display:none!important;align-self:flex-end;display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px;margin:0 0 8px;border-radius:15px;background:var(--chip);color:var(--ink);font-size:11.5px}
 .ly-open svg{width:15px;height:15px}
 .ly-head{display:none;align-items:center;gap:8px;width:100%;margin:0 0 8px}
 .ly-head>span{font-size:11.5px;color:var(--sub)}
@@ -562,15 +562,84 @@ body.exporting .ly-sel,body.exporting .ly-guide,body.exporting .ly-mini{display:
 .tpl-layer{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
 .tpl-layer.over{z-index:2}
 .tpl-layer svg{position:absolute;left:0;top:0;display:block}
-.card-frame{position:absolute;z-index:-1;pointer-events:none}
-.card-frame svg{display:block;width:100%;height:100%;overflow:visible}
-body.ly-on .card-frame{pointer-events:auto}
+.frame-el{position:absolute;pointer-events:none}
+.frame-el.fr-back{z-index:-1}.frame-el.fr-over{z-index:1}
+.fr-svg{position:absolute;display:block;overflow:visible}
+.fr-tx{position:absolute;white-space:nowrap;line-height:1;font-family:'Noto Sans KR',sans-serif;letter-spacing:0;font-style:normal}
+body.ly-on .frame-el.fr-back{pointer-events:auto}
+.fr-g{display:flex;flex-direction:column;gap:2px}
+details.fold{border-radius:12px;background:var(--sunk);padding:2px 12px}
+details.fold summary{cursor:pointer;font-size:12.5px;padding:10px 0;color:var(--ink)}
+.cm-row{display:flex;gap:6px;margin:6px 0}.cm-row .txt{flex:1}.cm-row .txt:first-child{flex:0 0 32%}
 .tpl-grid{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 6px}
 .tpl-th{flex:0 0 auto;width:66px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:10.5px;color:var(--sub)}
 .tpl-th i{display:block;position:relative;width:66px;height:86px;border-radius:10px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line);background:var(--sunk)}
 .tpl-th i svg{position:absolute;inset:0;width:100%;height:100%}
 .tpl-th.on{color:var(--ink);font-weight:600}.tpl-th.on i{box-shadow:0 0 0 2px var(--ink)}
 .dial{width:26px;height:26px;flex:0 0 auto;color:var(--ink)}
+
+/* ═══════════ 이미지 자르기 ═══════════ */
+.crop-view{position:fixed;inset:0;z-index:90;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;align-items:center;overflow:auto;padding:0 16px calc(20px + env(safe-area-inset-bottom))}
+.crop-view[hidden]{display:none}
+body.crop-open{overflow:hidden}
+.crop-head{display:grid;grid-template-columns:64px 1fr 64px;align-items:center;width:100%;max-width:420px;padding:calc(10px + env(safe-area-inset-top)) 0 0}
+.crop-head h1{margin:0;justify-self:center;font-size:14px;font-weight:600}
+.crop-head .link-btn{justify-self:start;font-size:13px;text-decoration:none}
+.crop-ok{justify-self:end;font-size:13px;font-weight:600;color:var(--ink);height:44px}
+.crop-stage{position:relative;margin-top:12px;border-radius:18px;overflow:hidden;touch-action:none;flex:0 0 auto;background:#2A2A2C}
+.crop-stage canvas,.crop-stage svg{position:absolute;inset:0;width:100%;height:100%}
+.crop-tip{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);padding:3px 10px;border-radius:10px;background:rgba(20,20,20,.55);color:#fff;font-size:10.5px;white-space:nowrap;pointer-events:none}
+.crop-sec{width:100%;max-width:420px;display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.crop-sec>span,.crop-row>span{font-size:11.5px;color:var(--sub)}
+.crop-shapes{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.crop-shapes button{flex:0 0 auto;width:48px;height:48px;border-radius:14px;background:var(--surf);color:var(--ink);display:inline-flex;align-items:center;justify-content:center}
+.crop-shapes button svg{width:22px;height:22px}
+.crop-shapes button.on{background:var(--ink);color:var(--surf)}
+.crop-ratios{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.crop-ratios button{height:36px;border-radius:12px;background:var(--surf);font-size:12px;color:var(--ink)}
+.crop-ratios button.on{background:var(--ink);color:var(--surf);font-weight:600}
+.crop-ratios button:disabled{opacity:.35}
+.crop-tools{width:100%;max-width:420px;display:flex;align-items:center;gap:8px;margin-top:14px}
+.crop-ib{width:44px;height:44px;border-radius:14px;background:var(--surf);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.crop-ib svg{width:19px;height:19px}
+.crop-zoom{flex:1;display:flex;align-items:center;gap:10px;height:44px;padding:0 14px;border-radius:14px;background:var(--surf)}
+.crop-zoom span{font-size:11.5px;color:var(--sub)}.crop-zoom input{flex:1;accent-color:var(--ink)}
+.crop-row{width:100%;max-width:420px;display:flex;align-items:center;gap:10px;margin-top:14px}
+.crop-row .mseg{flex:1}
+
+.stk-layer.in{position:absolute;left:0;top:0;width:0;height:0;overflow:visible;z-index:-1}.stk-layer.in.b-below{z-index:-3}.stk-layer.in.b-above{z-index:3}
+.flow.xf-off .stk-layer.free{transform:none!important}
+#lyMini button.on{color:var(--accent,#C9A44C);font-weight:700}
+.frame-el.fr-back{z-index:-2}
+.stk-tx{position:absolute;white-space:nowrap;letter-spacing:0;font-style:normal}
+.stk-cell.chk{background:repeating-conic-gradient(var(--sunk) 0 25%,var(--surf) 0 50%) 0 0/10px 10px}
+.fav-star{position:absolute;right:4px;top:2px;font-size:10px;font-style:normal;color:#B08A33}
+.stk-cell.lift{transform:scale(1.12);box-shadow:0 6px 16px rgba(0,0,0,.18);z-index:2}
+.stk-strip.fav{min-height:62px}
+.pop-menu{position:fixed;z-index:120;display:flex;flex-direction:column;padding:4px;border-radius:12px;min-width:130px}
+.pop-menu button{height:38px;padding:0 14px;text-align:left;font-size:13px;color:var(--ink);border-radius:8px}
+.pop-menu button:active{background:var(--sunk)}.pop-menu button.danger{color:#C0392B}
+/* ★ 프리셋 */
+.rec-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rec-card{display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:8px;border-radius:16px;border:1px solid rgba(128,128,128,.28);background:transparent;color:var(--ink)}
+.rec-card.on{border:2px solid var(--ink);padding:7px}
+.rec-card b{font-size:13px;margin:8px 2px 2px}.rec-card small{font-size:10.5px;color:var(--sub);margin:0 2px;line-height:1.35}
+.lk-th{height:104px;border-radius:11px;background:var(--sunk);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.lk-mini{position:relative;width:60px;height:80px;border-radius:5px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.lk-cv{position:absolute;inset:0;width:100%!important;height:100%!important}
+.lk-band{position:absolute;left:0;right:0;height:5px}.lk-band.t{top:0}.lk-band.b{bottom:0}
+.lk-fr{position:absolute;inset:6px 4px;display:flex;align-items:center;justify-content:center}.lk-fr svg{width:100%;height:100%}
+.lk-lines{position:absolute;left:12px;right:12px;top:30px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.lk-lines i{display:block;height:2.4px;border-radius:2px;background:rgba(26,26,26,.55)}.lk-lines.dk i{background:rgba(255,255,255,.8)}
+.rec-lock{display:flex;align-items:center;gap:6px;margin:14px 0 0;overflow-x:auto}.rec-lock>span{font-size:12px;color:var(--sub);margin-right:8px}
+.rec-lock .chip svg{vertical-align:-1px}
+.rec-btns{display:flex;gap:8px;margin:12px 0 4px}.rec-btns button{flex:1;height:46px;border-radius:23px;font-weight:700;font-size:13.5px}
+.btn-soft{background:var(--chip);color:var(--ink)}.btn-dark{background:var(--chip-on);color:var(--chip-on-ink)}
+.lk-strip{display:flex;gap:10px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.lk-cell{flex:0 0 76px;display:flex;flex-direction:column;gap:5px;color:var(--ink)}.lk-cell .lk-th{height:96px}
+.lk-cell em{font-style:normal;font-size:11px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lk-cell.add .lk-th{background:none;border:1.5px dashed rgba(128,128,128,.4);color:var(--sub);gap:2px}.lk-cell.add b{font-size:20px;font-weight:400}.lk-cell.add small{font-size:10px}
+.dock button{min-width:0;padding:0 1px;font-size:10px;letter-spacing:-.2px}
 
 </style>
 </head>
@@ -599,6 +668,7 @@ body.ly-on .card-frame{pointer-events:auto}
   <div class="seg seg-mode" role="tablist">
     <button role="tab" data-view="input" aria-selected="true">입력</button>
     <button role="tab" data-view="preview">미리보기</button>
+    <button role="tab" data-view="layout">배치</button>
   </div>
   <div class="mode-actions">
     <button class="icon-btn sm" id="undoBtn" aria-label="되돌리기"></button>
@@ -662,6 +732,7 @@ body.ly-on .card-frame{pointer-events:auto}
   <button data-sheet="bubble"><i data-ic="bubble"></i><span>말풍선</span></button>
   <button data-sheet="fmt"><i data-ic="fmt"></i><span>서식</span></button>
   <button data-sheet="note"><i data-ic="note"></i><span>주석</span></button>
+  <button data-sheet="preset"><i data-ic="preset"></i><span>프리셋</span></button>
 </nav>
 
 <nav class="dock glass ly-bar" id="lyBar" aria-label="배치">
@@ -769,6 +840,8 @@ function pickFile(accept = 'image/*') { return new Promise(res => { const f = $(
 
 /* ═══════════ 글꼴 ═══════════ */
 const G = q => `https://fonts.googleapis.com/css2?family=${q}&display=swap`;
+/* 눈누 woff2 (굵기 여러 개) */
+const NOON2 = (fam, ws) => ({ face: ws.map(([w, p]) => `@font-face{font-family:'${fam}';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/${p}.woff2') format('woff2');font-weight:${w};font-style:normal;font-display:swap}`).join('') });
 const NOON = (path, fam) => ({ face: `@font-face{font-family:'${fam}';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/${path}.woff') format('woff');font-weight:normal;font-style:normal;font-display:swap}` });
 const FONTS = [
   { id: 'noto-sans', name: 'Noto Sans KR', fam: 'Noto Sans KR', cat: '고딕', css: null },
@@ -782,6 +855,8 @@ const FONTS = [
   { id: 'wanted', name: '원티드 산스', fam: 'Wanted Sans Variable', cat: '고딕', css: 'https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.min.css' },
   { id: 'spoqa', name: '스포카 한 산스 네오', fam: 'Spoqa Han Sans Neo', cat: '고딕', css: 'https://spoqa.github.io/spoqa-han-sans/css/SpoqaHanSansNeo.css' },
   { id: 'gowun-dodum', name: '고운돋움', fam: 'Gowun Dodum', cat: '고딕', css: G('Gowun+Dodum') },
+  { id: 'line-seed', name: 'LINE Seed', fam: 'LineSeed', cat: '고딕', ...NOON2('LineSeed', [[100, 'noonfonts_11-01@1.0/LINESeedKR-Th'], [400, 'noonfonts_11-01@1.0/LINESeedKR-Rg'], [700, 'noonfonts_11-01@1.0/LINESeedKR-Bd']]) },
+  { id: 'cafe24-proslim', name: '카페24 PRO Slim', fam: 'Cafe24ProSlim', cat: '고딕', ...NOON2('Cafe24ProSlim', [[300, '2511-1@1.0/Cafe24PROSlim-Light'], [400, '2511-1@1.0/Cafe24PROSlim-Regular'], [700, '2511-1@1.0/Cafe24PROSlim-Bold']]) },
   { id: 'ibm-plex', name: 'IBM Plex Sans KR', fam: 'IBM Plex Sans KR', cat: '고딕', css: G('IBM+Plex+Sans+KR:wght@300;400;500;700') },
   { id: 'noto-serif', name: 'Noto Serif KR', fam: 'Noto Serif KR', cat: '명조', css: G('Noto+Serif+KR:wght@400;700') },
   { id: 'nanum-myeongjo', name: '나눔명조', fam: 'Nanum Myeongjo', cat: '명조', css: G('Nanum+Myeongjo:wght@400;700;800') },
@@ -789,8 +864,11 @@ const FONTS = [
   { id: 'ridibatang', name: '리디바탕', fam: 'RIDIBatang', cat: '명조', ...NOON('noonfonts_twelve@1.0/RIDIBatang', 'RIDIBatang') },
   { id: 'gowun-batang', name: '고운바탕', fam: 'Gowun Batang', cat: '명조', css: G('Gowun+Batang:wght@400;700') },
   { id: 'hahmlet', name: '함렛', fam: 'Hahmlet', cat: '명조', css: G('Hahmlet:wght@300;400;500;700;800') },
+  { id: 'gabia-gosran', name: '가비아 고스란체', fam: 'GabiaGosranche', cat: '명조', ...NOON2('GabiaGosranche', [[400, '2409-2@1.0/GabiaGosran-Regular']]) },
+  { id: 'gabia-maeum', name: '가비아 마음결체', fam: 'GabiaMaeumgyeol', cat: '명조', ...NOON2('GabiaMaeumgyeol', [[400, 'noonfonts_2205@1.0/GabiaMaeumgyeol']]) },
   { id: 'song-myung', name: '송명', fam: 'Song Myung', cat: '명조', css: G('Song+Myung') },
   { id: 'gaegu', name: '개구', fam: 'Gaegu', cat: '손글씨', css: G('Gaegu:wght@300;400;700') },
+  { id: 'gabia-nul', name: '가비아 눌체', fam: 'GabiaNul', cat: '손글씨', ...NOON2('GabiaNul', [[400, '2409-2@1.0/GabiaNull-Regular']]) },
   { id: 'nanum-pen', name: '나눔손글씨 펜', fam: 'Nanum Pen Script', cat: '손글씨', css: G('Nanum+Pen+Script') },
   { id: 'cafe24-ss', name: '카페24 써라운드', fam: 'Cafe24Ssurround', cat: '개성', ...NOON('noonfonts_2105_2@1.0/Cafe24Ssurround', 'Cafe24Ssurround') },
   { id: 'cafe24-ssair', name: '카페24 써라운드 에어', fam: 'Cafe24SsurroundAir', cat: '개성', ...NOON('noonfonts_2105_2@1.0/Cafe24SsurroundAir', 'Cafe24SsurroundAir') },
@@ -835,7 +913,8 @@ const DEFAULT = {
     border: { on: false, style: 'solid', width: 1.5, radius: 0, color: '#9A9A94' } },
   note: { text: '', credit: '', maker: '', chara: '', size: 8, align: 'right', pos: 'bottom' },
   notes: [],
-  pages: { mode: 'manual', num: { on: true, style: 'frac', pos: 'bc' } },
+  pageDeco: {}, stkV: 2,
+  pages: { mode: 'manual', sep: false, num: { on: true, style: 'frac', pos: 'bc' } },
   noteStyle: { font: 'same', size: 9, color: null, bgOn: false, bg: '#FFFFFF', arrow: true },
   fmt: { spoil: 'block', qtext: null },
   sms: { on: true, style: 'bubble', side: 'R', bg: '#E9E9EB', fg: '#151515', accent: '#5B8DEF', brackets: false, head: true, maxw: 78 },
@@ -845,9 +924,9 @@ const DEFAULT = {
   meta: {},
   layout: { mode: 'all', snap: true, txt: { dx: 0, dy: 0, r: 0, s: 1 }, para: {} },
   stickers: [],
-  tpl: { id: 'none', bezel: 'black', cardC: '#F8F8F6', feedC: '#F3E9DD', op: 1, fit: 'shrink', tx: { day: '오늘', time: '오후 8:15', name: '달', uid: '@moon · 2시간', n1: '3', n2: '12', n3: '128', fid: 'moon.log', likes: '좋아요 128개', cap: '' } },
-  card: { kind: 'none', c: '#FBFBF9', sh: true, a: .45, ang: 135, dist: 10, sc: '#000000' },
-  ui: { theme: 'system', anim: true, favFonts: [], recent: [], lastChar: null, presets: [], noFmtWarn: false, docId: null, lastBackup: null, intro: false, seenIntro: false, myStk: [], recentStk: [], stkOpt: {} },
+  tpl: { id: 'none', bezel: 'black', cardC: '#F8F8F6', feedC: '#FFFFFF', op: 1, fit: 'shrink', fill: true, av: null, cmOn: false, cm: [{ n: '', t: '' }], g: { m: 24, pad: 16, w: 1, h: 'auto' }, tx: { day: '오늘', time: '오후 8:15', name: '달', uid: '@moon · 2시간', n1: '3', n2: '12', n3: '128', fid: 'moon.log', likes: '좋아요 128개', cap: '' } },
+  card: { kind: 'none', c: '#FBFBF9', ani: { ear: 'none', tail: 'none', band: 'none' }, sh: true, a: .45, ang: 135, dist: 10, sc: '#000000', g: { m: 28, pad: 24, w: 1, h: 'auto' } },
+  ui: { theme: 'system', anim: true, favFonts: [], recent: [], lastChar: null, presets: [], looks: [], noFmtWarn: false, docId: null, lastBackup: null, intro: false, seenIntro: false, myStk: [], recentStk: [], favStk: [], stkOpt: {} },
 };
 let S = deepMerge(DEFAULT, {});
 let IMG = {};
@@ -860,7 +939,15 @@ function loadState() {
       S.v = 4; } } } catch (e) { console.warn(e); }
 }
 let _saveT, _imgDirty = false;
+/* 장마다 따로 꾸미기: S에는 지금 장의 꾸미기가 있고, 다른 장은 S.pageDeco[장]에 둔다 */
+const PD_KEYS = ['bg', 'deco', 'colors', 'fx', 'tpl', 'card', 'layout'];
+const pdPick = () => JSON.parse(JSON.stringify(Object.fromEntries(PD_KEYS.map(k => [k, S[k]]))));
+function pdSync() { if (S.pages && S.pages.sep) (S.pageDeco || (S.pageDeco = {}))[typeof PAGE !== 'undefined' ? PAGE.cur : 0] = pdPick(); }
+function pdApply(n) { const d = S.pages && S.pages.sep && S.pageDeco && S.pageDeco[n]; if (d) PD_KEYS.forEach(k => { if (d[k]) S[k] = deepMerge(DEFAULT[k], JSON.parse(JSON.stringify(d[k]))); }); }
+/* 장 바꾸기: 지금 장 꾸미기를 넣어 두고, 갈 장 꾸미기를 꺼낸다(없으면 지금 것을 이어 씀) */
+function usePage(n) { if (S.pages && S.pages.sep) { pdSync(); pdApply(n); } PAGE.cur = n; }
 function persist() {
+  pdSync();
   clearTimeout(_saveT);
   _saveT = setTimeout(() => {
     try { localStorage.setItem(STORE, JSON.stringify(S)); }
@@ -893,8 +980,8 @@ function putImage(dataUrl) {
 }
 function gcImages() {
   if (typeof LIB !== 'undefined' && !LIB.loaded) return;   // 보관함을 다 읽기 전엔 지우지 않는다
-  const used = new Set([S.bg.image.id, ...S.chars.map(c => c.av.img), ...S.chars.map(c => c.av.src), ...stkRefs(S), ...(S.ui.myStk || []).map(m => m.id), ...(S.ui.stkOpt && S.ui.stkOpt.player ? [S.ui.stkOpt.player.art] : []), ...(S.ui.recentStk || []).flatMap(r => stkRefs({ stickers: [r] })), ...(S.ui.presets || []).flatMap(p => [p.av.img, p.av.src]), ...(typeof LIB !== 'undefined' ? LIB.list.flatMap(d => d.refs || []) : [])]);
-  for (const st of HIST.undo.concat(HIST.redo)) { try { const o = JSON.parse(st); used.add(o.bg.image.id); o.chars.forEach(c => { used.add(c.av.img); used.add(c.av.src); }); stkRefs(o).forEach(k => used.add(k)); } catch (_) {} }
+  const used = new Set([S.bg.image.id, ...S.chars.map(c => c.av.img), ...S.chars.map(c => c.av.src), ...stkRefs(S), S.tpl && S.tpl.av, ...(S.ui.looks || []).flatMap(p => lookRefs(p.look)), ...(S.ui.myStk || []).flatMap(m => [m.id, m.src]), ...(S.ui.favStk || []).flatMap(r => stkRefs({ stickers: [r] })), ...(S.ui.stkOpt && S.ui.stkOpt.player ? [S.ui.stkOpt.player.art] : []), ...(S.ui.recentStk || []).flatMap(r => stkRefs({ stickers: [r] })), ...(S.ui.presets || []).flatMap(p => [p.av.img, p.av.src]), ...(typeof LIB !== 'undefined' ? LIB.list.flatMap(d => d.refs || []) : [])]);
+  for (const st of HIST.undo.concat(HIST.redo)) { try { const o = JSON.parse(st); used.add(o.bg.image.id); o.chars.forEach(c => { used.add(c.av.img); used.add(c.av.src); }); stkRefs(o).forEach(k => used.add(k)); if (o.tpl && o.tpl.av) used.add(o.tpl.av); } catch (_) {} }
   const gone = Object.keys(IMG).filter(k => !used.has(k));
   gone.forEach(k => delete IMG[k]);
   if (gone.length) { if (IDB_OK) idbTx('img', 'readwrite', st => gone.forEach(k => st.delete(k))).catch(() => {}); else _imgDirty = true; }
@@ -910,8 +997,9 @@ function checkpoint(merge) {
   if (HIST.last != null && HIST.last !== cur) { /* 이미 적용된 현재 상태는 다음 기준점 */ }
   HIST.undo.push(cur); if (HIST.undo.length > 40) HIST.undo.shift(); HIST.redo = []; updUndo();
 }
-function undo() { if (!HIST.undo.length) return; HIST.redo.push(snap()); S = JSON.parse(HIST.undo.pop()); afterRestore(); }
-function redo() { if (!HIST.redo.length) return; HIST.undo.push(snap()); S = JSON.parse(HIST.redo.pop()); afterRestore(); }
+/* 되돌리기는 글 · 꾸미기만. 앱 설정 · 내 프리셋 · 내 스티커 같은 S.ui는 지금 것을 그대로 둔다 */
+function undo() { if (!HIST.undo.length) return; HIST.redo.push(snap()); const ui = S.ui; S = JSON.parse(HIST.undo.pop()); S.ui = ui; afterRestore(); }
+function redo() { if (!HIST.redo.length) return; HIST.undo.push(snap()); const ui = S.ui; S = JSON.parse(HIST.redo.pop()); S.ui = ui; afterRestore(); }
 function afterRestore() { $('#src').value = S.src; syncGuide(); renderAll(); if (SHEET.cur) openSheet(SHEET.cur, true); persist(); updUndo(); }
 function updUndo() { $('#undoBtn').disabled = !HIST.undo.length; $('#redoBtn').disabled = !HIST.redo.length; }
 
@@ -1393,7 +1481,7 @@ function pixelModel(k) { const P = PIXELS[k] || PIXELS.chick, W = Math.max(...P.
   return { vw: W, vh: P.rows.length, body: `<g shape-rendering="crispEdges">${b}</g>`, texts: [] }; }
 
 /* ── 테이프 · 클립 ── */
-function tapeModel(o, id) { const { c = '#E9C9C4', c2 = '#FFFFFF', pat = 'check', end = 'torn', a = .82 } = o, w = 160, hh = 40;
+function tapeModel(o, id, W, H) { const { c = '#E9C9C4', c2 = '#FFFFFF', pat = 'check', end = 'torn', a = .82 } = o, hh = 40, w = W && H ? Math.max(40, Math.round(40 * W / H)) : 160;
   const edge = (x, dir) => { let s = ''; for (let i = 0; i <= 8; i++) { const y = i * hh / 8; let dx = 0; if (end === 'torn') dx = ((i * 7919) % 5 - 2) * 1.6; else if (end === 'pink') dx = i % 2 ? 4 : 0; s += `${f1(x + dx * dir)},${f1(y)} `; } return s.trim(); };
   const poly = end === 'clean' ? `0,0 ${w},0 ${w},${hh} 0,${hh}` : `${edge(6, -1)} ${edge(w - 6, 1).split(' ').reverse().join(' ')}`;
   const pats = { solid: '', check: `<pattern id="${id}p" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="7" height="14" fill="${c2}" fill-opacity=".45"/><rect width="14" height="7" fill="${c2}" fill-opacity=".45"/></pattern>`,
@@ -1478,7 +1566,7 @@ function stkModel(st, w, h) {
     case 'deco': { const d = DECO[o.k] || DECO.sparks; return { vw: d.vw, vh: d.vh, body: d.svg(o.c || d.c), texts: [] }; }
     case 'pixel': return pixelModel(o.k);
     case 'clip': return clipModel(o.c || '#9AA3AD');
-    case 'tape': return tapeModel(o, id);
+    case 'tape': return tapeModel(o, id, w ?? st.w, h ?? st.h);
     case 'bubble': return bubbleModel(o, id);
     case 'script': return scriptModel(o);
     case 'player': return playerModel(o, id);
@@ -1502,21 +1590,41 @@ const stkShadowCss = n => n === 2 ? 'drop-shadow(0 6px 10px rgba(0,0,0,.22))' : 
 
 /* 판 위에 그리기: 지금 장의 스티커를 글씨 뒤 / 글씨 위 두 겹으로 */
 function stkOnPage(st) { return Math.min(st.page || 0, PAGE.count - 1) === PAGE.cur; }
-function stkHtml(st) { const m = stkModel(st); const sh = st.t === 'bubble' ? 0 : (m.sh || 0);
-  return `<div class="stk" data-id="${st.id}" style="left:${f1(st.x - st.w / 2)}px;top:${f1(st.y - st.h / 2)}px;width:${f1(st.w)}px;height:${f1(st.h)}px;transform:rotate(${f1(st.r || 0)}deg);${sh ? 'filter:' + stkShadowCss(sh) : ''}">${stkSvg(st)}</div>`; }
+/* 놓는 위치 3겹: above 글씨 위 · mid 글씨 뒤(카드 위, 글 안에 있어 배치의 글 묶음과 함께 움직임) · below 카드 뒤(판) */
+const stkLayerOf = st => st.layer === 'below' ? 'below' : st.layer === 'mid' ? 'mid' : 'above';
+/* 글과 묶기(st.bind): 묶은 스티커만 글 묶음(배치)과 함께 움직인다. 좌표는 글 안 좌표.
+   안 묶은 '글씨 뒤 · 카드 위'는 쌓는 순서 때문에 글 안에 두되, 글 변형을 되돌린 칸에 넣어 제자리에 있다 */
+const inFlow = st => !!st.bind || stkLayerOf(st) === 'mid';
+function syncFreeXf() { const f = $('#flow'), fr = f && f.querySelector(':scope > .stk-layer.free'); if (!fr) return;
+  const T = S.layout && S.layout.txt; fr.style.transformOrigin = f.style.transformOrigin || '0 0';
+  fr.style.transform = !T || isIdent(T) ? '' : `scale(${1 / (T.s || 1)}) rotate(${f1(-(T.r || 0))}deg) translate(${f1(-(T.dx || 0))}px,${f1(-(T.dy || 0))}px)`; }
+const midOff = () => { const f = $('#flow'); return f ? rawBox(f) : { x: 0, y: 0 }; };
+/* 글 안(mid) 스티커는 글자를 HTML로 얹어 저장 때도 웹 글꼴이 그대로 */
+function stkInner(st, htmlText) { if (!htmlText) return stkSvg(st); const m = stkModel(st), kx = st.w / m.vw, ky = st.h / m.vh;
+  return `<svg viewBox="0 0 ${f1(m.vw)} ${f1(m.vh)}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true">${m.body}</svg>` +
+    m.texts.map(t => `<span class="stk-tx" style="left:${f1(t.x * kx)}px;top:${f1((t.y - t.s * .86) * ky)}px;font:${t.w || 400} ${f1(t.s * ky)}px/1 ${esc(t.f)};color:${t.c};${t.a === 'middle' ? 'transform:translateX(-50%);' : t.a === 'end' ? 'transform:translateX(-100%);' : ''}${t.sh ? 'text-shadow:1px 2px 0 rgba(0,0,0,.18);' : ''}">${esc(t.t)}</span>`).join(''); }
+function stkHtml(st) { const m = stkModel(st), sh = st.t === 'bubble' ? 0 : (m.sh || 0), mid = inFlow(st), o = mid ? midOff() : { x: 0, y: 0 };
+  return `<div class="stk" data-id="${st.id}" style="left:${f1(st.x - st.w / 2 - o.x)}px;top:${f1(st.y - st.h / 2 - o.y)}px;width:${f1(st.w)}px;height:${f1(st.h)}px;transform:rotate(${f1(st.r || 0)}deg);${sh ? 'filter:' + stkShadowCss(sh) : ''}">${stkInner(st, mid)}</div>`; }
 function renderStickers() {
-  const below = $('#stkBelow'), above = $('#stkAbove'); if (!below) return;
+  const below = $('#stkBelow'), above = $('#stkAbove'), f = $('#flow'); if (!below) return;
   const list = (S.stickers || []).filter(stkOnPage);
-  below.innerHTML = list.filter(s => s.layer === 'below').map(stkHtml).join('');
-  above.innerHTML = list.filter(s => s.layer !== 'below').map(stkHtml).join('');
+  below.innerHTML = list.filter(s => !s.bind && stkLayerOf(s) === 'below').map(stkHtml).join('');
+  above.innerHTML = list.filter(s => !s.bind && stkLayerOf(s) === 'above').map(stkHtml).join('');
+  /* 글 안 칸: 묶은 것(층마다) + 안 묶은 글씨 뒤 */
+  [['b-below', s => s.bind && stkLayerOf(s) === 'below'], ['b-mid', s => s.bind && stkLayerOf(s) === 'mid'], ['free', s => !s.bind && stkLayerOf(s) === 'mid'], ['b-above', s => s.bind && stkLayerOf(s) === 'above']].forEach(([k, fn]) => {
+    let c = f.querySelector(`:scope > .stk-layer.in.${k}`); const ml = list.filter(fn);
+    if (!ml.length) { if (c) c.remove(); return; }
+    if (!c) { c = h('div', { class: `stk-layer in ${k}`, 'aria-hidden': 'true' }); f.append(c); }
+    c.innerHTML = ml.map(stkHtml).join(''); });
+  syncFreeXf();
 }
-function placeSticker(st) { const el = $(`.stk[data-id="${st.id}"]`); if (!el) return renderStickers();
-  Object.assign(el.style, { left: f1(st.x - st.w / 2) + 'px', top: f1(st.y - st.h / 2) + 'px', width: f1(st.w) + 'px', height: f1(st.h) + 'px', transform: `rotate(${f1(st.r || 0)}deg)` });
-  if (st.t === 'shape') el.innerHTML = stkSvg(st); }
+function placeSticker(st) { const el = $(`.stk[data-id="${st.id}"]`); if (!el) return renderStickers(); const o = inFlow(st) ? midOff() : { x: 0, y: 0 };
+  Object.assign(el.style, { left: f1(st.x - st.w / 2 - o.x) + 'px', top: f1(st.y - st.h / 2 - o.y) + 'px', width: f1(st.w) + 'px', height: f1(st.h) + 'px', transform: `rotate(${f1(st.r || 0)}deg)` });
+  if (st.t === 'shape' || st.t === 'tape' || inFlow(st)) el.innerHTML = stkInner(st, inFlow(st)); }
 
 /* 저장: 캔버스에 직접 그린다 (그림은 SVG → 이미지, 글자는 fillText) */
 async function drawStickers(cx, layer, SC) {
-  const list = (S.stickers || []).filter(s => stkOnPage(s) && (layer === 'below' ? s.layer === 'below' : s.layer !== 'below'));
+  const list = (S.stickers || []).filter(s => stkOnPage(s) && !inFlow(s) && stkLayerOf(s) === layer);
   for (const st of list) {
     const m = stkModel(st), w = st.w * SC, hh = st.h * SC;
     for (const t of m.texts) { try { await document.fonts.load(`${t.w || 400} ${t.s * 4}px ${t.f}`, t.t); } catch (_) {} }
@@ -1535,36 +1643,87 @@ async function drawStickers(cx, layer, SC) {
   }
 }
 /* 스티커가 쓰는 이미지 id (정리 · 백업에서 지우지 않도록) */
-function stkRefs(st) { return (st && st.stickers || []).flatMap(s => s.t === 'img' ? [s.o.id] : s.t === 'player' ? [s.o.art] : []).filter(Boolean); }
+function stkRefs(st) { return (st && st.stickers || []).flatMap(s => s.t === 'img' ? [s.o.id, s.o.src] : s.t === 'player' ? [s.o.art] : []).filter(Boolean); }
 
 /* ═══════════ 템플릿 · 카드 (2-C) ═══════════
-   - 판 템플릿(S.tpl): 판 배경 위에 한 겹 덮는 화면 · 기기 틀. 발췌는 글자리(slot)에 들어간다
-   - 카드(S.card): 발췌 본문 전체에만 씌우는 틀. 배치 모드에서 글과 같이 움직인다
-   그림은 v2 시안의 167×223 썸네일 좌표 그대로. 글자는 texts로 따로 두어 저장 때 캔버스 fillText로 그린다 */
+   - 판 템플릿(S.tpl)과 카드(S.card)는 같은 틀 그림을 쓴다. 둘 다 글(#flow) 안에 들어가 배치 모드에서 글과 함께 옮기고 · 키우고 · 돌린다
+   - 늘어나는 틀(카드 · 사진 보기 · 타임라인 · 피드)은 판 크기에 맞춰 px로 다시 그리고, 높이 "본문에 맞게"면 글을 감싼다
+   - 기기 틀(플레이어 · 디카 · 휴대폰)은 v2 시안의 167×223 그림 그대로 비율을 지켜 키운다
+   - 글자는 SVG가 아닌 HTML로 얹어 저장 때도 웹 글꼴이 그대로 나온다 */
 const TPL_BLUE = '#2F7FD8';
-const TPL_DEFS = p => `<defs>
-<linearGradient id="${p}cb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6E7E9"/><stop offset=".08" stop-color="#CFD1D4"/><stop offset=".55" stop-color="#B7BABE"/><stop offset="1" stop-color="#9DA0A5"/></linearGradient>
+const TF = "'Noto Sans KR', sans-serif";
+const HEART = 'M12 20C5 15.3 3.2 9.8 6.9 7.3c2.3-1.5 4.2-.3 5.1 1.6.9-1.9 2.8-3.1 5.1-1.6C20.8 9.8 19 15.3 12 20z';
+/* 24×24 아이콘 (크기를 맞춰 그린다) */
+const IC24 = {
+  heart: `<path d="${HEART}"/>`,
+  bubble: '<path d="M20.5 11.5a8.5 8.5 0 0 1-12.3 7.6L3.5 20.5l1.4-4.4A8.5 8.5 0 1 1 20.5 11.5z"/>',
+  send: '<path d="M21.5 3 10.5 13.5M21.5 3l-7 18-4-7.5-7.5-4z"/>',
+  mark: '<path d="M6 3h12v18l-6-4.6L6 21z"/>',
+  reply: '<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>',
+  repost: '<path d="M17 2.5l3.5 3.5L17 9.5M3.5 11V9.5A3.5 3.5 0 0 1 7 6h13.5M7 21.5 3.5 18 7 14.5M20.5 13v1.5A3.5 3.5 0 0 1 17 18H3.5"/>',
+  share: '<path d="M12 3v13M7 8l5-5 5 5M4 21h16"/>',
+};
+const ic = (k, x, y, s, c, sw = 1.9) => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${f1(s / 24)})" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${IC24[k]}</g>`;
+const DEV_DEFS = p => `<linearGradient id="${p}cb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6E7E9"/><stop offset=".08" stop-color="#CFD1D4"/><stop offset=".55" stop-color="#B7BABE"/><stop offset="1" stop-color="#9DA0A5"/></linearGradient>
 <linearGradient id="${p}cbz" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".10"/><stop offset=".06" stop-color="#000" stop-opacity="0"/><stop offset=".94" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".14"/></linearGradient>
 <pattern id="${p}brush" width="3" height="1.2" patternUnits="userSpaceOnUse"><rect width="3" height=".5" fill="#FFF" opacity=".10"/></pattern>
 <radialGradient id="${p}dial" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#F3F4F5"/><stop offset=".55" stop-color="#C5C7CB"/><stop offset="1" stop-color="#8E9196"/></radialGradient>
 <radialGradient id="${p}btn" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#F0F1F2"/><stop offset="1" stop-color="#A9ACB1"/></radialGradient>
 <linearGradient id="${p}gl2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF" stop-opacity=".35"/><stop offset=".4" stop-color="#FFF" stop-opacity="0"/></linearGradient>
-<linearGradient id="${p}ig" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#F6C76B"/><stop offset=".5" stop-color="#E86A7E"/><stop offset="1" stop-color="#8A6BE0"/></linearGradient>
-<filter id="${p}sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="2.4" stdDeviation="3.2" flood-color="#000" flood-opacity=".16"/></filter></defs>`;
-const TF = "'Noto Sans KR', sans-serif";
-const HEART = 'M12 20C5 15.3 3.2 9.8 6.9 7.3c2.3-1.5 4.2-.3 5.1 1.6.9-1.9 2.8-3.1 5.1-1.6C20.8 9.8 19 15.3 12 20z';
-/* 각 템플릿: slot(글자리) · crop(카드로 쓸 때 잘라 쓰는 범위) · ink(글자리 글색) · svg(p, o) · over(p) · texts(o) */
-const TPL = {
-  card: { name: '카드', slot: [32, 54, 103, 110], crop: [22, 44, 123, 130],
-    svg: (p, o) => `<rect x="22" y="44" width="123" height="130" rx="8" fill="${o.cardC || '#F8F8F6'}" filter="url(#${p}sh)"/>` },
-  photo: { name: '사진 보기', slot: [28, 62, 111, 104], crop: [12, 40, 143, 150],
-    svg: p => `<g filter="url(#${p}sh)"><rect x="12" y="40" width="143" height="150" fill="#FFF"/></g><rect x="12" y="40" width="143" height="18" fill="#F6F6F6"/><path d="M12 58h143" stroke="#D6D6D6" stroke-width=".6"/>
-<path d="M21.5 45l-3.5 3.5 3.5 3.5" fill="none" stroke="${TPL_BLUE}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="12" y="174" width="143" height="16" fill="#F6F6F6"/><path d="M12 174h143" stroke="#D6D6D6" stroke-width=".6"/>
-<g fill="none" stroke="${TPL_BLUE}" stroke-linecap="round" stroke-linejoin="round"><path d="M25 177.8v5M23 179.6l2-1.8 2 1.8M22 181v4h6v-4" stroke-width=".8"/><path transform="translate(79 177.4) scale(.38)" d="${HEART}" stroke-width="2"/><path d="M137.5 179h6M139.5 179v-1h2v1M138.2 179l.5 6.5h3.6l.5-6.5M140.3 180.5v3.5M141.7 180.5v3.5" stroke-width=".7"/></g>`,
-    texts: o => [{ x: 83.5, y: 48, t: o.tx.day, s: 5.5, w: 700, f: TF, c: '#1A1A1A', a: 'middle' }, { x: 83.5, y: 54, t: o.tx.time, s: 4.2, f: TF, c: '#555555', a: 'middle' }, { x: 148, y: 51, t: '편집', s: 5.5, f: TF, c: TPL_BLUE, a: 'end' }] },
-  player: { name: '플레이어', slot: [35, 34, 97, 97], crop: [0, 0, 167, 223], ink: 'light', full: '#161616',
-    svg: () => `<rect width="167" height="223" fill="#161616"/><path d="M13 9l4 4 4-4" fill="none" stroke="#FFF" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<linearGradient id="${p}ig" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#F6C76B"/><stop offset=".5" stop-color="#E86A7E"/><stop offset="1" stop-color="#8A6BE0"/></linearGradient>`;
+const shFilter = (id, dx, dy, sd, col, op) => `<filter id="${id}" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="${f1(dx)}" dy="${f1(dy)}" stdDeviation="${f1(sd)}" flood-color="${col}" flood-opacity="${f1(op)}"/></filter>`;
+/* 프사: 이미지가 있으면 동그랗게, 없으면 기본 실루엣 */
+function avatarSvg(p, cx, cy, r) { const src = S.tpl.av && IMG[S.tpl.av];
+  return src ? `<clipPath id="${p}av"><circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r)}"/></clipPath><image href="${src}" xlink:href="${src}" x="${f1(cx - r)}" y="${f1(cy - r)}" width="${f1(2 * r)}" height="${f1(2 * r)}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${p}av)"/>`
+    : `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r)}" fill="#C9D6E8"/><circle cx="${f1(cx)}" cy="${f1(cy - r * .25)}" r="${f1(r * .38)}" fill="#8FA7C9"/><path d="M${f1(cx - r * .68)} ${f1(cy + r * .58)}c${f1(r * .3)}-${f1(r * .5)} ${f1(r * 1.06)}-${f1(r * .5)} ${f1(r * 1.36)} 0" fill="#8FA7C9"/>`; }
+
+/* ── 틀 종류 ── 늘어나는 틀: hdr/ftr(u 단위, u = 틀 너비/143) · padL(왼쪽 글 시작) */
+const FRAMES = {
+  card: { name: '카드', flex: true, hdr: () => 0, ftr: () => 0 },
+  photo: { name: '사진 보기', flex: true, hdr: u => 18 * u, ftr: u => 16 * u },
+  tl: { name: '타임라인', flex: true, hdr: u => 26 * u, ftr: u => 22 * u, padL: u => 28 * u },
+  feed: { name: '피드', flex: true, hdr: u => 20 * u, ftr: (u, o) => (14 + 8 + 7 + (o.cmOn ? (o.cm || []).filter(c => c.t).length * 6.4 : 0) + 7) * u },
+  player: { name: '플레이어', dev: true, slot: [27, 26, 113, 113], crop: [0, 0, 167, 223], ink: 'light' },
+  cam: { name: '디카', dev: true, slot: [17, 82, 88, 70], crop: [7, 61, 155, 102] },
+  phone: { name: '휴대폰', dev: true, slot: [37, 32, 93, 168], crop: [27, 8, 113, 207] },
+};
+const TPL_ORDER = ['card', 'photo', 'player', 'cam', 'phone', 'tl', 'feed'];
+const CARD_ORDER = ['card', 'photo', 'player', 'cam', 'phone'];
+
+/* 늘어나는 틀 그리기: W×H px. o = 옵션(색 등), sh = 그림자 {dx,dy,sd,col,op} */
+function flexSvg(kind, W, H, o, p, sh) {
+  const u = W / 143, out = { body: '', texts: [] }, T = (x, y, t, s, w, c, a) => t && out.texts.push({ x, y, t, s, w, c, a });
+  const shId = p + 'sh', shf = sh ? shFilter(shId, sh.dx, sh.dy, sh.sd, sh.col, sh.op) : '', F = sh ? ` filter="url(#${shId})"` : '';
+  if (kind === 'card') { out.body = `<defs>${shf}</defs><rect width="${f1(W)}" height="${f1(H)}" rx="${f1(o.rad ?? Math.max(8, 8 * u))}" fill="${o.cardC || '#F8F8F6'}"${F}/>`; return out; }
+  if (kind === 'photo') {
+    out.body = `<defs>${shf}</defs><rect width="${f1(W)}" height="${f1(H)}" fill="#FFF"${F}/><rect width="${f1(W)}" height="${f1(18 * u)}" fill="#F6F6F6"/><path d="M0 ${f1(18 * u)}H${f1(W)}" stroke="#D6D6D6" stroke-width="${f1(.6 * u)}"/>
+<path d="M${f1(9.5 * u)} ${f1(5 * u)}l${f1(-3.5 * u)} ${f1(3.5 * u)} ${f1(3.5 * u)} ${f1(3.5 * u)}" fill="none" stroke="${TPL_BLUE}" stroke-width="${f1(1.3 * u)}" stroke-linecap="round" stroke-linejoin="round"/>
+<rect y="${f1(H - 16 * u)}" width="${f1(W)}" height="${f1(16 * u)}" fill="#F6F6F6"/><path d="M0 ${f1(H - 16 * u)}H${f1(W)}" stroke="#D6D6D6" stroke-width="${f1(.6 * u)}"/>
+${ic('share', 9 * u, H - 12.4 * u, 8.6 * u, TPL_BLUE, 1.7)}${ic('heart', W / 2 - 4.3 * u, H - 12.4 * u, 8.6 * u, TPL_BLUE, 1.7)}<g transform="translate(${f1(W - 17.6 * u)} ${f1(H - 12.4 * u)}) scale(${f1(8.6 * u / 24)})" fill="none" stroke="${TPL_BLUE}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M9.5 6V4h5v2M6 6l1 15h10l1-15M10 10v7M14 10v7"/></g>`;
+    T(W / 2, 8 * u, o.tx.day, 5.5 * u, 700, '#1A1A1A', 'middle'); T(W / 2, 14 * u, o.tx.time, 4.2 * u, 400, '#555555', 'middle'); T(W - 7 * u, 11 * u, '편집', 5.5 * u, 400, TPL_BLUE, 'end'); return out; }
+  if (kind === 'tl') {
+    const ay = H - 11 * u, n = [o.tx.n1, o.tx.n2, o.tx.n3];
+    out.body = `<defs>${shf}</defs><rect width="${f1(W)}" height="${f1(H)}" rx="${f1(6 * u)}" fill="#FFF"${F}/>${avatarSvg(p, 14 * u, 16 * u, 8 * u)}
+${ic('reply', 28 * u, ay - 4 * u, 8 * u, '#8A8A84', 1.8)}${ic('repost', 56 * u, ay - 4 * u, 8 * u, '#8A8A84', 1.8)}${ic('heart', 84 * u, ay - 4 * u, 8 * u, '#8A8A84', 1.8)}${ic('share', 113 * u, ay - 4 * u, 8 * u, '#8A8A84', 1.8)}`;
+    T(28 * u, 15.5 * u, o.tx.name, 5.6 * u, 700, '#1A1A1A'); T(28 * u + Math.max(4, [...(o.tx.name || '')].length * 5.9 + 2) * u, 15.5 * u, o.tx.uid, 5 * u, 400, '#8A8A84');
+    [37, 65, 93].forEach((x, i) => T(x * u, ay + 1.8 * u, n[i], 4.6 * u, 400, '#8A8A84')); return out; }
+  if (kind === 'feed') {
+    const ft = FRAMES.feed.ftr(u, o), y0 = H - ft, cms = o.cmOn ? (o.cm || []).filter(c => c.t) : [];
+    out.body = `<defs>${shf}${DEV_DEFS(p)}</defs><rect width="${f1(W)}" height="${f1(H)}" rx="${f1(4 * u)}" fill="#FFF"${F}/>
+<circle cx="${f1(10 * u)}" cy="${f1(10 * u)}" r="${f1(5.6 * u)}" fill="none" stroke="url(#${p}ig)" stroke-width="${f1(1.2 * u)}"/>${avatarSvg(p, 10 * u, 10 * u, 4 * u)}
+<g fill="#1A1A1A"><circle cx="${f1(W - 14 * u)}" cy="${f1(10 * u)}" r="${f1(.8 * u)}"/><circle cx="${f1(W - 11 * u)}" cy="${f1(10 * u)}" r="${f1(.8 * u)}"/><circle cx="${f1(W - 8 * u)}" cy="${f1(10 * u)}" r="${f1(.8 * u)}"/></g>
+<rect y="${f1(20 * u)}" width="${f1(W)}" height="${f1(y0 - 20 * u)}" fill="${o.feedC || '#FFFFFF'}"/>
+${ic('heart', 4 * u, y0 + 3 * u, 9 * u, '#1A1A1A')}${ic('bubble', 16 * u, y0 + 3 * u, 9 * u, '#1A1A1A')}${ic('send', 28 * u, y0 + 3 * u, 9 * u, '#1A1A1A')}${ic('mark', W - 13 * u, y0 + 3 * u, 9 * u, '#1A1A1A')}`;
+    T(18 * u, 12 * u, o.tx.fid, 5 * u, 700, '#1A1A1A');
+    T(4.5 * u, y0 + 19.5 * u, o.tx.likes, 4.6 * u, 700, '#1A1A1A');
+    let y = y0 + 26.5 * u; if (o.tx.fid || o.tx.cap) { T(4.5 * u, y, o.tx.fid, 4.4 * u, 700, '#1A1A1A'); T(4.5 * u + Math.max(3, [...(o.tx.fid || '')].length * 2.6 + 2) * u, y, o.tx.cap, 4.4 * u, 400, '#1A1A1A'); }
+    cms.forEach(c => { y += 6.4 * u; T(4.5 * u, y, c.n, 4.4 * u, 700, '#1A1A1A'); T(4.5 * u + Math.max(3, [...(c.n || '')].length * 2.6 + 2) * u, y, c.t, 4.4 * u, 400, '#1A1A1A'); });
+    return out; }
+  return out;
+}
+/* 기기 틀: v2 시안 167×223 좌표 그대로 */
+const DEV_SVG = {
+  player: () => `<rect width="167" height="223" fill="#161616"/><path d="M13 9l4 4 4-4" fill="none" stroke="#FFF" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="146" cy="11" r=".9" fill="#FFF"/><circle cx="150" cy="11" r=".9" fill="#FFF"/><circle cx="154" cy="11" r=".9" fill="#FFF"/>
 <rect x="27" y="26" width="113" height="113" rx="2" fill="#232323"/>
 <path d="M146 150.5c-1-1-2.8-.5-2.8 1.1 0 1.8 2.8 3.6 2.8 3.6s2.8-1.8 2.8-3.6c0-1.6-1.8-2.1-2.8-1.1z" fill="#FFF"/>
@@ -1574,10 +1733,8 @@ const TPL = {
 <path d="M115 180v10M106 180v10l8-5z" fill="#FFF" stroke="#FFF" stroke-width="1.2" stroke-linejoin="round"/>
 <path d="M138 183v-1.5a1.5 1.5 0 0 1 1.5-1.5h6l-1.5-1.5M147 187v1.5a1.5 1.5 0 0 1-1.5 1.5h-6l1.5 1.5" fill="none" stroke="#FFF" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="20" y="205" width="5" height="6" rx=".6" fill="none" stroke="#FFF" stroke-width=".8"/><path d="M140 205h7M142 208h5M140 211h7" stroke="#FFF" stroke-width=".8" stroke-linecap="round"/>`,
-    texts: () => [{ x: 22, y: 172, t: '0:00', s: 4.6, f: TF, c: '#BDBDBD' }, { x: 145, y: 172, t: '-3:14', s: 4.6, f: TF, c: '#BDBDBD', a: 'end' }] },
-  cam: { name: '디카', slot: [19, 84, 84, 66], crop: [7, 61, 155, 102],
-    svg: p => `<rect x="108" y="61" width="20" height="6" rx="2.5" fill="#BEC0C4" stroke="#8E9196" stroke-width=".5"/><rect x="134" y="62" width="11" height="5" rx="2" fill="#C9CBCE" stroke="#8E9196" stroke-width=".5"/>
-<g filter="url(#${p}sh)"><rect x="7" y="65" width="153" height="98" rx="11" fill="url(#${p}cb)"/></g><rect x="7" y="65" width="153" height="98" rx="11" fill="url(#${p}brush)"/><rect x="7" y="65" width="153" height="98" rx="11" fill="url(#${p}cbz)"/>
+  cam: (p, F) => `<rect x="108" y="61" width="20" height="6" rx="2.5" fill="#BEC0C4" stroke="#8E9196" stroke-width=".5"/><rect x="134" y="62" width="11" height="5" rx="2" fill="#C9CBCE" stroke="#8E9196" stroke-width=".5"/>
+<g${F}><rect x="7" y="65" width="153" height="98" rx="11" fill="url(#${p}cb)"/></g><rect x="7" y="65" width="153" height="98" rx="11" fill="url(#${p}brush)"/><rect x="7" y="65" width="153" height="98" rx="11" fill="url(#${p}cbz)"/>
 <rect x="7.5" y="65.5" width="152" height="97" rx="10.5" fill="none" stroke="#FFF" stroke-opacity=".65" stroke-width=".8"/><rect x="7" y="65" width="153" height="98" rx="11" fill="none" stroke="#7F8287" stroke-opacity=".55" stroke-width=".6"/>
 <rect x="158" y="80" width="4" height="10" rx="1.5" fill="#A4A7AB"/><rect x="13" y="76" width="96" height="80" rx="4" fill="#A7AAAF"/><rect x="13.5" y="76.5" width="95" height="79" rx="3.5" fill="none" stroke="#FFF" stroke-opacity=".45" stroke-width=".6"/>
 <rect x="17" y="82" width="88" height="70" rx="1.5" fill="#FAFAF9"/>
@@ -1592,109 +1749,266 @@ const TPL = {
 <circle cx="122" cy="146" r="4.6" fill="url(#${p}btn)" stroke="#8E9196" stroke-width=".5"/><circle cx="148" cy="148" r="4.6" fill="url(#${p}btn)" stroke="#8E9196" stroke-width=".5"/>
 <path d="M120.2 144.4h2.6l1 1v2.4h-3.6zM146.4 146.5l1.6 1.5 1.6-1.5" fill="none" stroke="#5F6267" stroke-width=".5"/>
 <g fill="#7E8186">${[128, 130.4, 132.8, 135.2].map(x => `<circle cx="${x}" cy="156" r=".55"/><circle cx="${x}" cy="158.2" r=".55"/>`).join('')}</g>`,
-    over: p => `<rect x="17" y="82" width="88" height="70" fill="url(#${p}gl2)"/><rect x="17" y="82" width="88" height="70" fill="none" stroke="#1C1D1F" stroke-width="1.2"/>`,
-    texts: () => [{ x: 120.5, y: 76, t: 'W', s: 4, f: TF, c: '#55585D' }, { x: 144, y: 76, t: 'T', s: 4, f: TF, c: '#55585D' }, { x: 122, y: 104.4, t: 'MENU', s: 2.9, f: TF, c: '#5F6267', a: 'middle' }, { x: 138, y: 121.6, t: 'FUNC', s: 2.6, f: TF, c: '#5F6267', a: 'middle' }, { x: 138, y: 124.4, t: 'SET', s: 2.6, f: TF, c: '#5F6267', a: 'middle' }] },
-  phone: { name: '휴대폰', slot: [37, 34, 93, 158], crop: [27, 8, 113, 207],
-    svg: (p, o) => { const B = { black: ['#1C1C1E', '#3A3A3C'], silver: ['#D7D8DA', '#B4B6B9'], white: ['#F4F4F2', '#D9D9D6'] }[o.bezel] || ['#1C1C1E', '#3A3A3C'];
-      return `<g fill="${B[0]}"><rect x="27" y="46" width="2" height="12" rx="1"/><rect x="27" y="64" width="2" height="20" rx="1"/><rect x="27" y="88" width="2" height="20" rx="1"/><rect x="138" y="70" width="2" height="30" rx="1"/></g>
-<g filter="url(#${p}sh)"><rect x="29" y="8" width="109" height="207" rx="15" fill="${B[0]}" stroke="${B[1]}"/></g>
+  phone: (p, F, o) => { const B = { black: ['#1C1C1E', '#3A3A3C'], silver: ['#D7D8DA', '#B4B6B9'], white: ['#F4F4F2', '#D9D9D6'] }[o.bezel] || ['#1C1C1E', '#3A3A3C'];
+    return `<g fill="${B[0]}"><rect x="27" y="46" width="2" height="12" rx="1"/><rect x="27" y="64" width="2" height="20" rx="1"/><rect x="27" y="88" width="2" height="20" rx="1"/><rect x="138" y="70" width="2" height="30" rx="1"/></g>
+<g${F}><rect x="29" y="8" width="109" height="207" rx="15" fill="${B[0]}" stroke="${B[1]}"/></g>
 <rect x="32.5" y="11.5" width="102" height="200" rx="11.5" fill="#FFF"/><rect x="68.5" y="16.5" width="30" height="9" rx="4.5" fill="#000"/>
 <g transform="translate(112 18.5) scale(.7)"><rect x="0" y="4.5" width="1.4" height="2.2" rx=".4" fill="#111"/><rect x="2" y="3.3" width="1.4" height="3.4" rx=".4" fill="#111"/><rect x="4" y="2" width="1.4" height="4.7" rx=".4" fill="#111"/><rect x="6" y=".6" width="1.4" height="6.1" rx=".4" fill="#111"/><rect x="9.3" y=".9" width="7.2" height="5.2" rx="1.6" fill="none" stroke="#111" stroke-opacity=".45" stroke-width=".7"/><rect x="10.3" y="1.9" width="5.2" height="3.2" rx=".9" fill="#111"/></g>
 <rect x="64.5" y="205" width="38" height="2.6" rx="1.3" fill="#111"/>`; },
-    texts: () => [{ x: 46.5, y: 23, t: '9:41', s: 4.8, w: 700, f: TF, c: '#111111' }] },
-  tl: { name: '타임라인', slot: [40, 70, 106, 82], crop: [12, 44, 143, 140], align: 'left',
-    svg: p => `<g filter="url(#${p}sh)"><rect x="12" y="44" width="143" height="140" rx="6" fill="#FFF"/></g>
-<circle cx="26" cy="60" r="8" fill="#C9D6E8"/><circle cx="26" cy="58" r="3" fill="#8FA7C9"/><path d="M20.6 64.6c1.5-3 9.3-3 10.8 0" fill="#8FA7C9"/>
-<g fill="none" stroke="#8A8A84" stroke-width=".8" stroke-linecap="round" stroke-linejoin="round"><path d="M41 165h6a2 2 0 0 1 2 2v2.5a2 2 0 0 1-2 2h-3l-2 1.6V171.5"/><path d="M69 166.5l2-2 2 2M71 164.5v5a1.5 1.5 0 0 0 1.5 1.5h3M78.5 170l-2 2-2-2M76.5 172v-5a1.5 1.5 0 0 0-1.5-1.5h-3"/><path transform="translate(97 163) scale(.42)" d="${HEART}" stroke-width="1.9"/><path d="M126 171.5h6M129 171.5v-6.5M126.6 167.4l2.4-2.4 2.4 2.4"/></g>`,
-    texts: o => [{ x: 40, y: 58, t: o.tx.name, s: 5.6, w: 700, f: TF, c: '#1A1A1A' }, { x: 40 + Math.max(4, [...(o.tx.name || '')].length * 5.8 + 2), y: 58, t: o.tx.uid, s: 5, f: TF, c: '#8A8A84' },
-      { x: 51, y: 170, t: o.tx.n1, s: 4.6, f: TF, c: '#8A8A84' }, { x: 81, y: 170, t: o.tx.n2, s: 4.6, f: TF, c: '#8A8A84' }, { x: 109, y: 170, t: o.tx.n3, s: 4.6, f: TF, c: '#8A8A84' }] },
-  feed: { name: '피드', slot: [24, 56, 119, 119], crop: [14, 26, 139, 186],
-    svg: (p, o) => `<g filter="url(#${p}sh)"><rect x="14" y="26" width="139" height="186" rx="4" fill="#FFF"/></g>
-<circle cx="24" cy="36" r="5.6" fill="none" stroke="url(#${p}ig)" stroke-width="1.2"/><circle cx="24" cy="36" r="4" fill="#C9D6E8"/><g fill="#1A1A1A"><circle cx="139" cy="36" r=".8"/><circle cx="142" cy="36" r=".8"/><circle cx="145" cy="36" r=".8"/></g>
-<rect x="14" y="46" width="139" height="139" fill="${o.feedC || '#F3E9DD'}"/>
-<g fill="none" stroke="#1A1A1A" stroke-width=".95" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(18 189) scale(.4)" d="${HEART}" stroke-width="2.3"/><path d="M33 193.5a4 4 0 1 1 1.6 3.2l-2 .6.6-1.8a4 4 0 0 1-.2-2"/><path d="M46 190.5l8.5 0-4.8 7.6-1-3.4zM46 190.5l3.7 4.2"/><path d="M144 190h5v9l-2.5-2-2.5 2z"/></g>`,
-    texts: o => [{ x: 32, y: 38, t: o.tx.fid, s: 5, w: 700, f: TF, c: '#1A1A1A' }, { x: 18, y: 205, t: o.tx.likes, s: 4.6, w: 700, f: TF, c: '#1A1A1A' }, { x: 18, y: 210.5, t: (o.tx.fid || '') + '  ' + (o.tx.cap || ''), s: 4.4, f: TF, c: '#1A1A1A' }] },
 };
-const TPL_ORDER = ['card', 'photo', 'player', 'cam', 'phone', 'tl', 'feed'];
-const tplOn = () => S.tpl && TPL[S.tpl.id];
-/* 판 크기 W×H에 썸네일 좌표를 가운데 맞춤 */
-function tplGeom(W, H) { const K = Math.min(W / 167, H / 223); return { K, ox: (W - 167 * K) / 2, oy: (H - 223 * K) / 2 }; }
+const DEV_OVER = { cam: p => `<rect x="17" y="82" width="88" height="70" fill="url(#${p}gl2)"/><rect x="17" y="82" width="88" height="70" fill="none" stroke="#1C1D1F" stroke-width="1.2"/>` };
+const DEV_TEXTS = { player: () => [[22, 172, '0:00', 4.6, 400, '#BDBDBD'], [145, 172, '-3:14', 4.6, 400, '#BDBDBD', 'end']],
+  cam: () => [[120.5, 76, 'W', 4, 400, '#55585D'], [144, 76, 'T', 4, 400, '#55585D'], [122, 104.4, 'MENU', 2.9, 400, '#5F6267', 'middle'], [138, 121.6, 'FUNC', 2.6, 400, '#5F6267', 'middle'], [138, 124.4, 'SET', 2.6, 400, '#5F6267', 'middle']],
+  phone: () => [[46.5, 23, '9:41', 4.8, 700, '#111111']] };
+function devSvg(kind, k, o, p, sh) { const [cx0, cy0] = FRAMES[kind].crop, shId = p + 'sh';
+  const F = sh ? ` filter="url(#${shId})"` : '', shf = sh ? shFilter(shId, sh.dx / k, sh.dy / k, sh.sd / k, sh.col, sh.op) : '';
+  const tr = `translate(${f1(-cx0 * k)} ${f1(-cy0 * k)}) scale(${f1(k)})`;
+  return { body: `<defs>${DEV_DEFS(p)}${shf}</defs><g transform="${tr}"${kind === 'player' ? F : ''}>${DEV_SVG[kind](p, kind === 'player' ? '' : F, o)}</g>`, over: DEV_OVER[kind] ? `<defs>${DEV_DEFS(p + 'o')}</defs><g transform="${tr}">${DEV_OVER[kind](p + 'o')}</g>` : '',
+    texts: (DEV_TEXTS[kind] ? DEV_TEXTS[kind]() : []).map(([x, y, t, s, w, c, a]) => ({ x: (x - cx0) * k, y: (y - cy0) * k, t, s: s * k, w, c, a })) }; }
+
+/* ── 두 겹(판 템플릿 → 카드)의 자리 계산 ── */
+const FRAME_G = { tpl: { m: 24, pad: 16, w: 1, h: 'auto' }, card: { m: 28, pad: 24, w: 1, h: 'auto' } };
+const tplOn = () => S.tpl && FRAMES[S.tpl.id] ? S.tpl : null;
+const cardOn = () => S.card && FRAMES[S.card.kind] ? S.card : null;
 function tplBoardH() { return Math.round(S.board.width * (RATIO[S.board.ratio] || 1.25)); }
-function tplSlot() { const tp = tplOn(); if (!tp) return null; const W = S.board.width, H = tplBoardH(), g = tplGeom(W, H), [sx, sy, sw, sh] = tp.slot;
-  return { x: g.ox + sx * g.K, y: g.oy + sy * g.K, w: sw * g.K, h: sh * g.K, W, H }; }
-const tplTexts = (tp, o) => (tp.texts ? tp.texts(o) : []).filter(t => t.t);
-/* 화면: 판 위 SVG 두 겹 (틀 · 유리 반사) */
-function renderTpl() {
-  const back = $('#tplBack'), over = $('#tplOver'); if (!back) return;
-  const tp = tplOn(); if (!tp) { back.innerHTML = over.innerHTML = ''; return; }
-  const W = S.board.width, H = tplBoardH(), g = tplGeom(W, H), op = S.tpl.op ?? 1;
-  const wrap = (inner, txt) => `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${TPL_DEFS('tp')}<g transform="translate(${f1(g.ox)} ${f1(g.oy)}) scale(${f1(g.K)})" opacity="${op}">${inner}${txt ? tplTexts(tp, S.tpl).map(textSvg).join('') : ''}</g></svg>`;
-  back.innerHTML = (tp.full ? `<div style="position:absolute;inset:0;background:${tp.full};opacity:${op}"></div>` : '') + wrap(tp.svg('tp', S.tpl), true);
-  over.innerHTML = tp.over ? wrap(tp.over('tp')) : '';
+function frameSpecs() { const out = [];
+  if (tplOn()) out.push({ who: 'tpl', kind: S.tpl.id, g: { ...FRAME_G.tpl, ...(S.tpl.g || {}) }, o: S.tpl, sh: null });
+  if (cardOn()) out.push({ who: 'card', kind: S.card.kind, g: { ...FRAME_G.card, ...(S.card.g || {}) }, o: { ...S.tpl, cardC: S.card.c, rad: 10 }, sh: cardShadow(S.card) });
+  return out; }
+function frameLayout() {
+  const W = S.board.width, H = tplBoardH(); let R = { x: 0, y: 0, w: W, h: H, fixed: false };
+  const plan = [];
+  for (const sp of frameSpecs()) { const F = FRAMES[sp.kind], g = sp.g, m = Math.max(0, g.m), tr = sp.who === 'card' && typeof aniOf === 'function' && aniOf().tail !== 'none' && !FRAMES[sp.kind].dev ? 2 * Math.min(44, R.w * .12) : 0, aw = Math.max(40, R.w - 2 * m - tr), ah = Math.max(40, R.h - 2 * m), pad = Math.max(0, g.pad);
+    if (F.dev) { const [, , cw, chh] = F.crop, [sx, sy, sw, sh] = F.slot, [cx0, cy0] = F.crop; let k = aw * g.w / cw; if (chh * k > ah) k = ah / chh;
+      const X = R.x + (R.w - cw * k) / 2, Y = R.y + (R.h - chh * k) / 2, pin = Math.min(pad, sw * k / 4);
+      plan.push({ sp, X, Y, Wf: cw * k, Hf: chh * k, k, fixed: true });
+      R = { x: X + (sx - cx0) * k + pin, y: Y + (sy - cy0) * k + pin, w: sw * k - 2 * pin, h: sh * k - 2 * pin, fixed: true }; continue; }
+    const Wf = aw * g.w, u = Wf / 143, hd = F.hdr(u, sp.o), ft = F.ftr(u, sp.o), pl = F.padL ? Math.max(pad * .6, F.padL(u)) : pad, X = R.x + (R.w - Wf) / 2;
+    if (g.h === 'auto') { plan.push({ sp, X, Wf, u, auto: true, hd, ft, pad, m });
+      R = { x: X + pl, y: R.y + m + hd + pad, w: Wf - pl - pad, h: ah - hd - ft - 2 * pad, fixed: R.fixed }; }
+    else { const Hf = ah * Math.min(1, Math.max(.2, +g.h || 1)), Y = R.y + (R.h - Hf) / 2; plan.push({ sp, X, Y, Wf, Hf, u, fixed: true });
+      R = { x: X + pl, y: Y + hd + pad, w: Wf - pl - pad, h: Hf - hd - ft - 2 * pad, fixed: true }; } }
+  return { plan, R, W, H };
 }
-/* 카드 틀: 판(또는 템플릿 글자리) 안에 90%로 맞춰 놓고, 그 글자리에 글을 넣는다 */
-const cardOn = () => S.card && S.card.kind && S.card.kind !== 'none';
-function cardGeom() { if (!cardOn()) return null; const W = S.board.width, H = tplBoardH(), ts = tplSlot(), R = ts || { x: 0, y: 0, w: W, h: H }, c = S.card;
-  if (c.kind === 'card') { const ix = Math.max(10, R.w * .08); return { card: true, x: R.x + ix, y: R.y + R.h * .08, w: R.w - ix * 2, h: R.h * .84, slot: { x: R.x + ix + 24, y: R.y + R.h * .08 + 26, w: R.w - ix * 2 - 48, h: R.h * .84 - 52 } }; }
-  const tp = TPL[c.kind]; if (!tp) return null; const [sx, sy, sw, sh] = tp.slot, [cx0, cy0, cw, chh] = tp.crop, k = Math.min(R.w * .9 / cw, R.h * .9 / chh);
-  const fx = R.x + (R.w - cw * k) / 2, fy = R.y + (R.h - chh * k) / 2;
-  return { k, x: fx, y: fy, w: cw * k, h: chh * k, slot: { x: fx + (sx - cx0 + 3) * k, y: fy + (sy - cy0) * k, w: (sw - 6) * k, h: sh * k } }; }
-/* 글이 실제로 들어갈 칸 (없으면 null = 판 전체에 여백만) */
-function textSlot() { const W = S.board.width, H = tplBoardH(), g = cardGeom(); if (g) return { ...g.slot, W, H }; return tplSlot(); }
-/* 글자리에 맞추기: 넘치면 글씨를 줄인다 */
+let FL = null;   // 마지막 계산 (renderBoard마다)
+function textSlot() { FL = frameLayout(); return FL.plan.length ? { ...FL.R, W: FL.W, H: FL.H } : null; }
+function tplSlot() { return textSlot(); }
+/* 글자리에 맞추기: 높이가 정해진 틀에서 넘치면 글씨를 줄인다 */
 function fitTpl() {
   const f = $('#flow'); ['--f-size', '--ttl-size', '--sub-size', '--n-size'].forEach(k => f.style.removeProperty(k));
-  const sl = textSlot(); if (!sl || S.tpl.fit !== 'shrink' || (S.card && S.card.kind === 'card' && !tplOn())) return;
-  const st = S.style, T = S.title; let k = 1;
-  for (let i = 0; i < 24 && f.offsetHeight > sl.H + 1 && k > .4; i++) { k -= .03;
+  if (!FL || !FL.plan.length || !FL.R.fixed || (S.tpl.fit || 'shrink') !== 'shrink') return;
+  const st = S.style, T = S.title, lim = FL.R.h; let k = 1; const ch = () => { const c = contentBox(); return c.h; };
+  for (let i = 0; i < 26 && ch() > lim + 1 && k > .4; i++) { k -= .03;
     f.style.setProperty('--f-size', f1(st.size * k) + 'px'); f.style.setProperty('--ttl-size', f1(T.size * k) + 'px'); f.style.setProperty('--sub-size', f1(T.subSize * k) + 'px'); f.style.setProperty('--n-size', f1(S.noteStyle.size * k) + 'px'); }
 }
-/* 저장: 틀(back)은 글 아래, 유리 반사(over)는 글 위 */
-async function drawTpl(cx, layer, SC) {
-  const tp = tplOn(); if (!tp) return; const W = S.board.width, H = $('#board').offsetHeight, g = tplGeom(W, tplBoardH()), op = S.tpl.op ?? 1;
-  const inner = layer === 'back' ? tp.svg('tp', S.tpl) : tp.over ? tp.over('tp') : ''; if (!inner && !(layer === 'back' && tp.full)) return;
-  cx.save(); cx.globalAlpha = op;
-  if (layer === 'back' && tp.full) { cx.fillStyle = tp.full; cx.fillRect(0, 0, W * SC, H * SC); }
-  if (inner) { const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${W} ${H}" width="${Math.round(W * SC)}" height="${Math.round(H * SC)}">${TPL_DEFS('tp')}<g transform="translate(${f1(g.ox)} ${f1(g.oy)}) scale(${f1(g.K)})">${inner}</g></svg>`;
-    try { const im = await loadImgEl('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)); cx.drawImage(im, 0, 0, W * SC, H * SC); } catch (e) { console.warn('tpl', e); } }
-  if (layer === 'back') { cx.translate(g.ox * SC, g.oy * SC); cx.scale(g.K * SC, g.K * SC);
-    for (const t of tplTexts(tp, S.tpl)) { try { await document.fonts.load(`${t.w || 400} 20px ${t.f}`, t.t); } catch (_) {} cx.font = `${t.w || 400} ${t.s}px ${t.f}`; cx.fillStyle = t.c; cx.textAlign = t.a === 'middle' ? 'center' : t.a === 'end' ? 'right' : 'left'; cx.fillText(t.t, t.x, t.y); } }
-  cx.restore();
+/* 틀 그리기: 안쪽(카드)부터 글을 감싸며 바깥(템플릿)으로 */
+function renderFrames() {
+  const f = $('#flow'); $$('.frame-el', f).forEach(e => e.remove());
+  const back = $('#tplBack'); if (back) back.innerHTML = '';
+  if (!FL || !FL.plan.length) return;
+  const fb = rawBox(f), cb = txtBlocks().length ? contentBox() : { x: FL.R.x, y: FL.R.y, w: FL.R.w, h: FL.R.h };
+  let box = { y: cb.y, h: cb.h };
+  for (let i = FL.plan.length - 1; i >= 0; i--) { const P = FL.plan[i], { sp } = P;
+    if (P.auto) { P.Y = box.y - P.pad - P.hd; P.Hf = box.h + 2 * P.pad + P.hd + P.ft; }
+    drawFrame(f, fb, P, i); box = { y: P.Y - (P.m || 0), h: P.Hf + 2 * (P.m || 0) }; }
+  /* 플레이어 템플릿: 판 전체를 어둡게 채움(배경 대신) */
+  if (S.tpl.id === 'player' && S.tpl.fill !== false && back) back.innerHTML = `<div style="position:absolute;inset:0;background:#161616;opacity:${S.tpl.op ?? 1}"></div>`;
 }
-
-/* ── 카드: 발췌 본문 전체에 씌우는 틀 (글 안쪽에 넣어 배치 변형을 같이 받는다) ── */
-const hexA2 = (hx, a) => { const [r, g, b] = hex2rgb(hx); return `rgba(${r},${g},${b},${a})`; };
-/* v2 카드 꾸미기 시안 기본값(진하기 45% · 135° · 10px) = 7px 7px 18px rgba(0,0,0,.20) */
-function cardShadow(c) { if (!c.sh) return null; const t = (c.ang - 90) * Math.PI / 180; return { dx: Math.cos(t) * c.dist, dy: Math.sin(t) * c.dist, blur: c.dist * 1.8, col: hexA2(c.sc || '#000000', (c.a ?? .45) * .45) }; }
-function renderCard() {
-  const f = $('#flow'); $$('.card-frame', f).forEach(e => e.remove());
-  const c = S.card, g = cardGeom(); if (!g || !txtBlocks().length) return;
-  const fb = rawBox(f), sh = cardShadow(c), el = h('div', { class: 'card-frame', 'aria-hidden': 'true' });
-  if (g.card) { const cb = contentBox();   /* v2 카드: 글을 감싸고 안쪽 여백 26 · 24 */
-    Object.assign(el.style, { left: f1(cb.x - fb.x - 24) + 'px', top: f1(cb.y - fb.y - 26) + 'px', width: f1(cb.w + 48) + 'px', height: f1(cb.h + 52) + 'px', borderRadius: '10px', background: c.c || '#FBFBF9', boxShadow: sh ? `${f1(sh.dx)}px ${f1(sh.dy)}px ${f1(sh.blur)}px ${sh.col}` : 'none' }); f.prepend(el); return; }
-  const tp = TPL[c.kind], [cx0, cy0, cw, chh] = tp.crop, k = g.k;
-  Object.assign(el.style, { left: f1(g.x - fb.x) + 'px', top: f1(g.y - fb.y) + 'px', width: f1(g.w) + 'px', height: f1(g.h) + 'px' });
-  const p = 'cf' + c.kind, filt = sh ? `<filter id="${p}ds" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="${f1(sh.dx / k)}" dy="${f1(sh.dy / k)}" stdDeviation="${f1(sh.blur / 2 / k)}" flood-color="${c.sc || '#000'}" flood-opacity="${f1((c.a ?? .45) * .45)}"/></filter>` : '';
-  const body = tp.svg(p, S.tpl).replace(new RegExp(` filter="url\\(#${p}sh\\)"`, 'g'), '');
-  el.innerHTML = `<svg viewBox="${cx0} ${cy0} ${cw} ${chh}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">${TPL_DEFS(p)}<defs>${filt}</defs><g${sh ? ` filter="url(#${p}ds)"` : ''}>${body}${tp.over ? tp.over(p) : ''}${tplTexts(tp, S.tpl).map(textSvg).join('')}</g></svg>`;
+const textHtml = t => `<span class="fr-tx" style="left:${f1(t.x)}px;top:${f1(t.y - t.s * .86)}px;font-size:${f1(t.s)}px;font-weight:${t.w || 400};color:${t.c};${t.a === 'middle' ? 'transform:translateX(-50%);' : t.a === 'end' ? 'transform:translateX(-100%);' : ''}">${esc(t.t)}</span>`;
+function drawFrame(f, fb, P, i) {
+  const { sp } = P, F = FRAMES[sp.kind], p = 'fr' + i + sp.kind; let E = 40; const op = sp.who === 'tpl' ? (S.tpl.op ?? 1) : 1;
+  const sh = sp.sh || (sp.who === 'tpl' && sp.kind !== 'player' ? { dx: 0, dy: 2.4 * P.Wf / 143, sd: 3.2 * P.Wf / 143, col: '#000000', op: .16 } : null);
+  const d = F.dev ? devSvg(sp.kind, P.k, sp.o, p, sh) : flexSvg(sp.kind, P.Wf, P.Hf, sp.o, p, sh);
+  /* 카드 귀 · 꼬리 · 띠: 카드 SVG 안에 같이(뒤 → 카드 → 띠 · 덮는 귀) */
+  const A = sp.who === 'card' && (sp.kind === 'card' || sp.kind === 'photo') && typeof cardAnimal === 'function' ? cardAnimal(P.Wf, P.Hf, sp.o.rad ?? 10, sp.o.cardC || '#FBFBF9', p) : null;
+  if (A) { d.body = A.back + d.body + A.front; E = Math.max(E, A.bleed); }
+  const x = P.X - fb.x, y = P.Y - fb.y;
+  const svgOf = inner => `<svg class="fr-svg" viewBox="${-E} ${-E} ${f1(P.Wf + 2 * E)} ${f1(P.Hf + 2 * E)}" style="left:${-E}px;top:${-E}px;width:${f1(P.Wf + 2 * E)}px;height:${f1(P.Hf + 2 * E)}px" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">${inner}</svg>`;
+  const el = h('div', { class: 'frame-el fr-back', 'data-who': sp.who, 'aria-hidden': 'true', style: { left: f1(x) + 'px', top: f1(y) + 'px', width: f1(P.Wf) + 'px', height: f1(P.Hf) + 'px', opacity: op }, html: svgOf(d.body) + d.texts.map(textHtml).join('') });
   f.prepend(el);
+  if (d.over) f.append(h('div', { class: 'frame-el fr-over', 'aria-hidden': 'true', style: { left: f1(x) + 'px', top: f1(y) + 'px', width: f1(P.Wf) + 'px', height: f1(P.Hf) + 'px', opacity: op }, html: svgOf(d.over) }));
 }
-/* 카드 · 템플릿 칸 색에 맞춰 글색을 정한다: 'light'(어두운 칸) · 'dark'(밝은 칸) · null(판 그대로) */
+function frameBoxes() { return $$('#flow > .fr-back').map(rawBox); }
+/* 예전 함수 이름 유지 */
+function renderTpl() {}
+function renderCard() { renderFrames(); }
+async function drawTpl(cx, layer, SC) { if (layer !== 'back' || S.tpl.id !== 'player' || S.tpl.fill === false || !tplOn()) return; cx.save(); cx.globalAlpha = S.tpl.op ?? 1; cx.fillStyle = '#161616'; cx.fillRect(0, 0, cx.canvas.width, cx.canvas.height); cx.restore(); }
+
+/* 카드 그림자: v2 카드 꾸미기 시안 기본값(진하기 45% · 135° · 10px) = 7px 7px 18px rgba(0,0,0,.20) */
+function cardShadow(c) { if (!c.sh) return null; const t = (c.ang - 90) * Math.PI / 180; return { dx: Math.cos(t) * c.dist, dy: Math.sin(t) * c.dist, sd: c.dist * .9, col: c.sc || '#000000', op: (c.a ?? .45) * .45 }; }
+/* 칸 색에 맞춰 글색: 'light'(어두운 칸) · 'dark'(밝은 칸) · null */
 function slotInk() {
-  const c = S.card; if (c && c.kind && c.kind !== 'none') return c.kind === 'player' ? 'light' : c.kind === 'card' ? (lum(c.c || '#FFFFFF') < .2 ? 'light' : 'dark') : c.kind === 'feed' ? (lum(S.tpl.feedC || '#F3E9DD') < .2 ? 'light' : 'dark') : 'dark';
-  const tp = tplOn(); if (!tp) return null; if (tp.ink === 'light') return 'light';
-  if (S.tpl.id === 'card') return lum(S.tpl.cardC || '#F8F8F6') < .2 ? 'light' : 'dark'; if (S.tpl.id === 'feed') return lum(S.tpl.feedC || '#F3E9DD') < .2 ? 'light' : 'dark'; return 'dark';
+  const c = cardOn(); if (c) return c.kind === 'player' ? 'light' : c.kind === 'card' ? (lum(c.c || '#FFFFFF') < .2 ? 'light' : 'dark') : 'dark';
+  const t = tplOn(); if (!t) return null; if (t.id === 'player') return 'light';
+  if (t.id === 'card') return lum(t.cardC || '#F8F8F6') < .2 ? 'light' : 'dark'; if (t.id === 'feed') return lum(t.feedC || '#FFFFFF') < .2 ? 'light' : 'dark'; return 'dark';
 }
 function applySlotInk() { const f = $('#flow'), m = slotInk(), K = ['--c-dia', '--c-narr', '--c-trans', '--c-ttl', '--c-sub', '--c-line'];
   K.forEach(k => f.style.removeProperty(k)); if (!m) return;
   const V = m === 'light' ? ['#F2F2F0', 'rgba(242,242,240,.78)', 'rgba(242,242,240,.6)', '#F2F2F0', 'rgba(242,242,240,.7)', 'rgba(242,242,240,.3)'] : ['#1A1A1A', '#5C5650', '#8A847D', '#1A1A1A', '#5C5650', 'rgba(138,132,125,.45)'];
-  K.forEach((k, i) => { if (!(m === 'dark' && (k === '--c-dia' || k === '--c-ttl') && lum(S.colors.dia || '#000000') < .2 && S.colors.dia)) f.style.setProperty(k, V[i]); }); }
+  K.forEach((k, i) => f.style.setProperty(k, V[i])); }
+
+/* ═══════════ 카드 동물 귀 · 꼬리 · 띠 (꾸미기 › 카드) ═══════════
+   S.card.ani 설정으로 카드 SVG 안에 같이 그린다. 카드와 같이 움직이고 커지고, 저장도 카드 그림으로 같이 굳는다.
+   좌표: 시안 카드 너비 190 기준 → 실제 카드 너비에 맞춰 늘림. 귀는 윗변, 꼬리는 오른쪽 아래. */
+const ANI_DEF = { ear: 'none', earV: '', ear2: 'none', ear2V: '', pos: 'right', dx: 0, esz: 1, pg: 6, inner: false, line: true,
+  tail: 'none', tdir: 'down', tsz: 1, tip: true, tipC: 'auto', cm: 'card', c: '#3A3A3E', band: 'none', bm: 'own', bc: '#1A1A1A' };
+/* 동물 → 세부 옵션 */
+const ANI_EARS = [['dog', '강아지', [['fold', '접은 귀'], ['dober', '도베르만']]], ['bear', '곰'], ['cat', '고양이'], ['fox', '여우'], ['wolf', '늑대'],
+  ['rabbit', '토끼', [['up', '쫑긋'], ['one', '한쪽 접힘'], ['arc', '북극 토끼']]], ['tiger', '호랑이']];
+const ANI_TAILS = [['dog', '강아지'], ['cat', '고양이'], ['rabbit', '토끼'], ['bear', '곰'], ['fox', '여우'], ['wolf', '늑대'], ['tiger', '호랑이'], ['leopard', '설표']];
+const ANI_DIR = { cat: 1, fox: 1, wolf: 1, tiger: 1, leopard: 1 }, ANI_TIP = { cat: 1, fox: 1, wolf: 1, tiger: 1, leopard: 1 };
+const earType = (a, v) => a === 'dog' ? (v === 'dober' ? 'dober' : 'dogFold') : a === 'rabbit' ? (v === 'one' ? 'rabbitOne' : v === 'arc' ? 'rabbitArc' : 'rabbit') : a;
+
+const aHex = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#888888';
+function aMix(a, b, t) { const p = x => [1, 3, 5].map(i => parseInt(aHex(x).slice(i, i + 2), 16)), A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); }
+function aLum(c) { const n = parseInt(aHex(c).slice(1), 16); return ((n >> 16) * .299 + ((n >> 8) & 255) * .587 + (n & 255) * .114) / 255; }
+const aShade = (c, t) => aLum(c) < .3 ? aMix(c, '#FFFFFF', t) : aMix(c, '#000000', t);
+const aStripe = c => aLum(c) < .35 ? '#0E0E10' : aMix(c, '#000000', .62);
+/* 경로 위 점 뽑기(꼬리 털 · 줄무늬용): 숨은 SVG 경로로 잰다 */
+let _aPath = null;
+function aSamp(d, n) {
+  if (!_aPath) { const sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.setAttribute('width', '0'); sv.setAttribute('height', '0'); sv.style.cssText = 'position:absolute;left:-9px;top:-9px;visibility:hidden';
+    _aPath = document.createElementNS('http://www.w3.org/2000/svg', 'path'); sv.append(_aPath); document.body.append(sv); }
+  _aPath.setAttribute('d', d); const L = _aPath.getTotalLength(), out = [];
+  for (let i = 0; i <= n; i++) { const l = L * i / n, a = _aPath.getPointAtLength(l), b = _aPath.getPointAtLength(Math.min(L, l + .6)), c = _aPath.getPointAtLength(Math.max(0, l - .6));
+    out.push({ x: a.x, y: a.y, t: i / n, ang: Math.atan2(b.y - c.y, b.x - c.x) }); }
+  return out;
+}
+const f2 = v => (+v).toFixed(1);
+const RAB = 'M-12 6 C-13 -20 -12 -40 -8 -50 C-5 -58 6 -58 8 -48 C11 -34 11 -14 11 6Z';
+const EARP = {
+  cat: { d: 'M-16 6 C-17 -8 -16 -20 -12 -29 C-10 -33 -7 -33 -5 -30 C3 -21 10 -9 15 6Z', in: 'M-10 2 C-10 -8 -9.5 -15 -8 -21 C-3 -14 1 -7 4 1' },
+  fox: { d: 'M-19 6 C-21 -12 -19 -29 -14 -41 C-12 -45 -9 -45 -7 -42 C3 -28 11 -12 17 6Z', in: 'M-12 2 C-13 -10 -12 -20 -10 -29 C-4 -20 1 -10 5 1', tip: 'M-14 -41 C-12 -45 -9 -45 -7 -42 C-6.2 -40 -5.4 -38.5 -4.6 -37 C-8.5 -35.5 -12.5 -35 -16 -35.5 C-15.4 -37.5 -14.8 -39.3 -14 -41Z' },
+  wolf: { d: 'M-17 6 C-18 -11 -15 -27 -10 -37 C-8 -41 -5 -41 -4 -37 C3 -24 9 -10 15 6Z', in: 'M-10 2 C-10 -9 -9 -18 -7 -26 C-3 -18 1 -9 5 1' },
+  dober: { d: 'M-11 6 C-12 -16 -11 -35 -8 -45 C-7 -49 -4 -49 -3.5 -45 C2 -30 7 -12 10 6Z', in: 'M-6 2 C-6 -12 -6 -24 -5.5 -33 C-2 -22 1 -10 3 1' },
+  bear: { d: 'M-14 4 C-18 -8 -10 -21 0 -21 C10 -21 18 -8 14 4Z', in: 'M-7 2 C-8 -5 -4 -11 0 -11 C4 -11 8 -5 7 2' },
+  rabbit: { d: RAB, in: 'M-5 2 C-5 -18 -4 -34 -2 -44' },
+};
+/* 레퍼런스(바둑이 귀)를 따라 딴 접은 귀 */
+const DOGF = 'M12.0 -16.0 C10.9 -16.7 7.6 -17.6 5.2 -17.5 C2.8 -17.4 0.2 -16.1 -2.4 -15.2 C-4.9 -14.4 -6.8 -13.9 -9.9 -12.6 C-13.1 -11.3 -18.1 -8.9 -21.3 -7.3 C-24.4 -5.7 -26.8 -4.2 -28.8 -2.8 C-30.8 -1.4 -32.2 -0.9 -33.4 1.0 C-34.5 2.9 -35.3 6.1 -35.6 8.6 C-35.9 11.1 -35.8 13.9 -35.2 16.1 C-34.7 18.4 -33.7 20.5 -32.6 22.2 C-31.5 23.8 -30.5 24.9 -28.8 26.0 C-27.2 27.0 -24.9 28.2 -22.8 28.6 C-20.6 29.0 -18.4 28.8 -16.0 28.2 C-13.6 27.7 -10.9 26.6 -8.4 25.2 C-5.9 23.8 -3.1 22.2 -0.9 19.9 C1.4 17.6 3.6 14.5 5.2 11.6 C6.8 8.7 8.0 5.5 9.0 2.5 C9.9 -0.5 10.4 -3.9 10.9 -6.6 C11.4 -9.2 11.8 -11.8 12.0 -13.4 C12.2 -14.9 13.1 -15.3 12.0 -16.0Z';
+const EAR_FRONT = { dogFold: 1 };
+
+function earSvg(type, side, C, o, s, tipC, front, uid) {
+  if (!!EAR_FRONT[type] !== front) return '';
+  const m = side > 0 ? 'scale(-1,1)' : '', I = o.inner, ln = `fill="none" stroke="${aShade(C, .42)}" stroke-width="1.6" stroke-linecap="round"`;
+  let g = '';
+  if (type === 'dogFold') g = `<g transform="translate(-1,0) scale(.72)"><path d="${DOGF}" fill="${C}"${o.line ? ` stroke="${aMix(C, '#000000', .45)}" stroke-width="2.2" stroke-linejoin="round"` : ''}/></g>`;
+  else if (type === 'rabbitOne') g = side < 0 ? `<path d="${RAB}" fill="${C}"/>` + (I ? `<path d="${EARP.rabbit.in}" ${ln}/>` : '')
+    : `<path d="M11 6 C11 -10 11 -24 8 -32 C5 -40 -4 -44 -14 -42 C-26 -40 -34 -32 -34 -22 C-34 -14 -28 -10 -22 -13 C-17 -16 -14 -21 -12 -26 C-12 -12 -12 -2 -12 6Z" fill="${C}"/><path d="M-12 -26 C-7 -32 1 -35 8 -33" ${ln}/>` + (I ? `<path d="M-1 2 C-1 -8 -1 -16 0 -22" ${ln}/>` : '');
+  else if (type === 'rabbitArc') g = `<clipPath id="${uid}"><path d="${RAB}"/></clipPath><path d="${RAB}" fill="${C}"/><g clip-path="url(#${uid})"><path d="M-20 -40 C-8 -36 6 -37 20 -42 L20 -70 L-20 -70Z" fill="${tipC}"/></g>` + (I ? `<path d="M-5 2 C-5 -16 -4 -28 -3 -34" ${ln}/>` : '');
+  else if (type === 'tiger') { const inn = aMix(C, '#FFFFFF', aLum(C) < .5 ? .62 : .55), rim = aLum(C) < .35 ? '#0E0E10' : aMix(C, '#000000', .55);
+    g = `<g transform="scale(1.22)"><path d="M-21 7 C-24 -10 -14 -30 1 -30 C16 -30 24 -10 21 7Z" fill="${rim}"/><path d="M-17.5 7 C-20 -7 -12 -26 1 -26 C14 -26 20 -7 17.5 7Z" fill="${C}"/><ellipse cx="2.5" cy="-8" rx="8.5" ry="11" fill="${inn}"/></g>`; }
+  else { const e = EARP[type]; if (!e) return ''; g = `<path d="${e.d}" fill="${C}"/>` + (e.tip ? `<path d="${e.tip}" fill="${tipC}"/>` : '') + (I ? `<path d="${e.in}" ${ln}/>` : ''); }
+  if (/^rabbit/.test(type)) g = `<g transform="scale(1.28,1)">${g}</g>`;
+  return `<g transform="scale(${f2(s * 100) / 100}) ${m}">${g}</g>`;
+}
+function fluffy(d, n, rf, C, tipC, tipFrom) { let g = ''; aSamp(d, n).forEach(p => { const r = rf(p.t), c = tipC && p.t >= tipFrom ? tipC : C, nx = Math.cos(p.ang + 1.57), ny = Math.sin(p.ang + 1.57), k = Math.sin(p.t * 37) * .3;
+  g += `<circle cx="${f2(p.x)}" cy="${f2(p.y)}" r="${f2(r)}" fill="${c}"/><circle cx="${f2(p.x + nx * r * .72)}" cy="${f2(p.y + ny * r * .72)}" r="${f2(r * (.42 + k * .2))}" fill="${c}"/><circle cx="${f2(p.x - nx * r * .72)}" cy="${f2(p.y - ny * r * .72)}" r="${f2(r * (.42 - k * .2))}" fill="${c}"/>`; }); return g; }
+function ringed(d, w, C, dk, tipC, leopard, uid) {
+  let marks = ''; aSamp(d, 80).forEach((p, i) => { const nx = Math.cos(p.ang + 1.57), ny = Math.sin(p.ang + 1.57), tx = Math.cos(p.ang), ty = Math.sin(p.ang);
+    if (tipC && p.t > .86) { marks += `<circle cx="${f2(p.x)}" cy="${f2(p.y)}" r="${f2(w * .6)}" fill="${tipC}"/>`; return; }
+    if (p.t < .07) return;
+    if (!leopard && i % 7 === 0) { const th = w * (i % 14 ? .32 : .24), bend = w * .28;
+      marks += `<path d="M${f2(p.x + nx * w)} ${f2(p.y + ny * w)} Q${f2(p.x + tx * bend)} ${f2(p.y + ty * bend)} ${f2(p.x - nx * w)} ${f2(p.y - ny * w)}" fill="none" stroke="${dk}" stroke-width="${f2(th)}"/>`; }
+    if (leopard && i % 6 === 0) { const o = ((i / 6) % 2 ? 1 : -1) * w * .2, x = p.x + nx * o, y = p.y + ny * o;
+      marks += `<circle cx="${f2(x)}" cy="${f2(y)}" r="${f2(w * .19)}" fill="none" stroke="${dk}" stroke-width="1.7" stroke-dasharray="2.4 1.5"/><circle cx="${f2(p.x - nx * o * 1.6 + tx * 4)}" cy="${f2(p.y - ny * o * 1.6 + ty * 4)}" r="1.3" fill="${dk}"/>`; } });
+  return `<mask id="${uid}"><path d="${d}" fill="none" stroke="#fff" stroke-width="${w}" stroke-linecap="round"/></mask><path d="${d}" fill="none" stroke="${C}" stroke-width="${w}" stroke-linecap="round"/><g mask="url(#${uid})">${marks}</g>`;
+}
+const TAILP = {
+  cat: { up: 'M0 -4 C30 2 36 -22 24 -38 C16 -50 26 -62 36 -57', down: 'M0 -4 C22 -2 32 10 30 28 C29 38 36 44 44 40' },
+  fox: { up: 'M0 -6 C20 2 44 -2 58 -24', down: 'M0 -8 C20 -4 38 10 44 36' },
+  wolf: { up: 'M0 -8 C24 -4 46 -18 56 -52', down: 'M0 -10 C20 -6 36 14 40 56' },
+  tiger: { up: 'M0 -6 C26 -2 44 -14 42 -40 C41 -52 48 -60 57 -58', down: 'M0 -8 C22 -6 38 6 38 26 C38 40 46 48 56 46' },
+  leopard: { up: 'M0 -8 C30 -4 54 -18 50 -46 C48 -62 58 -70 66 -64', down: 'M0 -10 C26 -8 46 6 46 30 C46 46 56 54 66 50' },
+};
+function tailSvg(t, C, s, dir, tipC, uid) {
+  const dk = aStripe(C), P = TAILP[t] && TAILP[t][dir]; let g = '';
+  switch (t) {
+    case 'dog': g = `<path d="M0 0 C18 -2 30 -14 28 -34 C27 -42 19 -41 19 -33 C19 -19 10 -11 0 -9Z" fill="${C}"/>`; break;
+    case 'cat': g = `<path d="${P}" fill="none" stroke="${C}" stroke-width="7" stroke-linecap="round"/>` + (tipC ? aSamp(P, 40).filter(p => p.t > .82).map(p => `<circle cx="${f2(p.x)}" cy="${f2(p.y)}" r="3.5" fill="${tipC}"/>`).join('') : ''); break;
+    case 'rabbit': g = `<g transform="translate(12,-6)">${[[0, 0, 11], [8, -6, 6.5], [9, 4, 6.5], [0, -10, 6], [-2, 9, 6], [-7, -5, 6]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${C}"/>`).join('')}</g>`; break;
+    case 'bear': g = `<circle cx="10" cy="-6" r="10" fill="${C}"/>`; break;
+    case 'fox': g = fluffy(P, 18, t => 5 + 10 * Math.sin(Math.PI * (.12 + .78 * t)), C, tipC, .78); break;
+    case 'wolf': g = fluffy(P, 22, t => 5 + 8.5 * Math.sin(Math.PI * (.13 + .8 * t)), C, tipC, .82); break;
+    case 'tiger': g = ringed(P, 18, C, dk, tipC, false, uid); break;
+    case 'leopard': g = ringed(P, 21, C, dk, tipC, true, uid); break;
+  }
+  return `<g transform="scale(${f2(s * 100) / 100})">${g}</g>`;
+}
+const ANI_TIPDEF = { cat: '#1A1A1A', fox: '#FFF8EE', wolf: '#1A1A1A', tiger: '#141416', leopard: '#141416', rabbitArc: '#1A1A1A' };
+const ANI_GAP = { dogFold: 30, tiger: 28, rabbit: 24, rabbitOne: 24, rabbitArc: 24 }, ANI_EW = { dogFold: 36, tiger: 40, rabbit: 34, rabbitOne: 40, rabbitArc: 34 };
+const aniOf = () => Object.assign({}, ANI_DEF, (S.card && S.card.ani) || {});
+const aniOn = a => a.ear !== 'none' || a.tail !== 'none' || a.band !== 'none';
+/* 귀 · 꼬리 기본 색: 카드 색 따라가기면 카드 색(흰 카드는 아주 살짝 어둡게) */
+function aniColor(a, cardC) { if (a.cm === 'own') return aHex(a.c); const c = aHex(cardC); return aLum(c) > .95 ? aMix(c, '#000000', .06) : c; }
+/* 카드 W×H(px) 기준으로 뒤(꼬리 · 귀) / 위(띠 · 앞으로 덮는 귀) SVG 조각 */
+function cardAnimal(W, H, rad, cardC, pre) {
+  const a = aniOf(); if (!aniOn(a)) return null;
+  const U = Math.pow(W / 190, .55), C = aniColor(a, cardC); let n = 0; const uid = () => `${pre}a${n++}`;
+  const tipFor = k => (!a.tip && k !== 'rabbitArc') ? null : a.tipC === 'auto' ? (k === 'fox' && aLum(C) < .3 ? '#1A1A1A' : ['wolf', 'tiger', 'leopard', 'cat'].includes(k) && aLum(C) < .3 ? '#0B0B0C' : ANI_TIPDEF[k]) : a.tipC;
+  let back = '', front = '', band = '';
+  const pairs = [[a.ear, a.earV], [a.ear2, a.ear2V]].filter(([e]) => e && e !== 'none').map(([e, v]) => earType(e, v));
+  if (pairs.length) {
+    const k = (pairs.length === 2 ? .82 : 1) * a.esz, gp = e => (ANI_GAP[e] || 22) * k, pw = e => 2 * gp(e) + (ANI_EW[e] || 30) * k;
+    const total = pairs.reduce((s, e) => s + pw(e), 0) + (pairs.length === 2 ? a.pg : 0), Wl = W / U;
+    let cx = { left: 18 + total / 2, center: Wl / 2, right: Wl - 18 - total / 2 }[a.pos] + a.dx; cx = Math.max(total / 2, Math.min(Wl - total / 2, cx));
+    pairs.forEach((e, i) => { const c = pairs.length === 2 ? (i ? cx + total / 2 - pw(e) / 2 : cx - total / 2 + pw(e) / 2) : cx, gap = gp(e), tc = tipFor(e) || '#1A1A1A';
+      [[-1, c - gap], [1, c + gap]].forEach(([sd, x]) => { const t = `translate(${f2(x * U)},${f2(3 * U)}) scale(${f2(U * 100) / 100})`;
+        const bk = earSvg(e, sd, C, a, k, tc, false, uid()), fr = earSvg(e, sd, C, a, k, tc, true, uid());
+        if (bk) back += `<g transform="${t}">${bk}</g>`; if (fr) front += `<g transform="${t}">${fr}</g>`; }); });
+  }
+  if (a.tail !== 'none') { const dir = ANI_DIR[a.tail] ? a.tdir : 'up';
+    back = `<g transform="translate(${f2(W - 6 * U)},${f2(H - 34 * U)}) scale(${f2(U * 100) / 100})">${tailSvg(a.tail, C, a.tsz * 1.1, dir, ANI_TIP[a.tail] ? tipFor(a.tail) : null, uid())}</g>` + back; }
+  if (a.band !== 'none') { const bc = a.bm === 'ear' ? C : aHex(a.bc), bh = Math.min(16 * U, ((S.card.g && S.card.g.pad) ?? 24) * .55), id = uid();
+    band = `<clipPath id="${id}"><rect width="${f2(W)}" height="${f2(H)}" rx="${f2(rad)}"/></clipPath><g clip-path="url(#${id})">${a.band !== 'bottom' ? `<rect width="${f2(W)}" height="${f2(bh)}" fill="${bc}"/>` : ''}${a.band !== 'top' ? `<rect y="${f2(H - bh)}" width="${f2(W)}" height="${f2(bh)}" fill="${bc}"/>` : ''}</g>`; }
+  return { back, front: band + front, bleed: Math.ceil(80 * U * Math.max(1, a.esz, a.tsz)) };
+}
+
+/* ── 카드 시트의 귀 · 꼬리 · 띠 줄 ── */
+function aniSheetRows(B) {
+  const a = aniOf(), up = (k, v, live) => { set('card.ani', Object.assign(aniOf(), { [k]: v }), { merge: !!live }); if (!live) setTimeout(reopen, 0); };
+  const upMany = o => { set('card.ani', Object.assign(aniOf(), o)); setTimeout(reopen, 0); };
+  const earRow = (key, vkey, label) => { const cur = a[key], def = ANI_EARS.find(x => x[0] === cur);
+    B.append(row(label, chipsEl([['none', '없음'], ...ANI_EARS.map(([v, n]) => [v, n])], cur, v => { const d = ANI_EARS.find(x => x[0] === v); upMany({ [key]: v, [vkey]: d && d[2] ? d[2][0][0] : '' }); })));
+    if (def && def[2]) B.append(row('', chipsEl(def[2], a[vkey] || def[2][0][0], v => up(vkey, v)))); };
+  const rng = (k, min, max, step, fmt) => rngS(a[k], min, max, step, v => up(k, v, true), fmt);
+  B.append(h('div', { class: 'divider' }), h('div', { class: 'sec-t' }, '귀 · 꼬리 · 띠'));
+  earRow('ear', 'earV', '귀');
+  if (a.ear !== 'none') {
+    B.append(row('위치', chipsEl([['left', '왼쪽'], ['center', '가운데'], ['right', '오른쪽']], a.pos, v => upMany({ pos: v, dx: 0 }))),
+      row('좌우 이동', rng('dx', -60, 60, 1, v => (v > 0 ? '+' : '') + v)), row('귀 크기', rng('esz', .6, 1.5, .05, pct)),
+      row('귀 안쪽 선', chipsEl([[false, '없음'], [true, '있음']], !!a.inner, v => up('inner', v))));
+    if (earType(a.ear, a.earV) === 'dogFold' || earType(a.ear2, a.ear2V) === 'dogFold') B.append(row('덮는 귀 테두리', chipsEl([[true, '있음'], [false, '없음']], a.line !== false, v => up('line', v))));
+    const more = h('details', { class: 'fold' + (a.ear2 !== 'none' ? '' : '') }, h('summary', null, a.ear2 !== 'none' ? '귀 한 쌍 더 · 켜짐' : '귀 한 쌍 더 (나란히)'));
+    if (a.ear2 !== 'none') more.open = true;
+    const inner = h('div'); const keep = B; B = inner; earRow('ear2', 'ear2V', '두 번째 귀');
+    if (a.ear2 !== 'none') inner.append(row('두 쌍 사이', rng('pg', -10, 60, 1, px)));
+    B = keep; more.append(inner); B.append(more);
+  }
+  B.append(row('꼬리', chipsEl([['none', '없음'], ...ANI_TAILS], a.tail, v => up('tail', v))));
+  if (a.tail !== 'none') {
+    if (ANI_DIR[a.tail]) B.append(row('꼬리 모양', chipsEl([['down', '처진 꼬리'], ['up', '서 있는 꼬리']], a.tdir, v => up('tdir', v))));
+    B.append(row('꼬리 크기', rng('tsz', .6, 1.5, .05, pct)));
+  }
+  const tipUse = ANI_TIP[a.tail] || earType(a.ear, a.earV) === 'rabbitArc' || earType(a.ear2, a.ear2V) === 'rabbitArc' || earType(a.ear, a.earV) === 'fox';
+  if (tipUse) { B.append(row('끝 색', chipsEl([[true, '켜기'], [false, '끄기']], a.tip !== false, v => up('tip', v))));
+    if (a.tip !== false) B.append(row('', swRowS(a.tipC === 'auto' ? null : a.tipC, [['#1A1A1A', '검정'], ['#FFFFFF', '흰색'], ['#5A3A22', '갈색'], ['#E98AA3', '분홍']], (v, live) => up('tipC', v || 'auto', live), '자동'))); }
+  if (a.ear !== 'none' || a.tail !== 'none') {
+    B.append(row('귀 · 꼬리 색', chipsEl([['card', '카드 색 따라가기'], ['own', '따로 정하기']], a.cm, v => up('cm', v))));
+    if (a.cm === 'own') B.append(row('', swRowS(a.c, [['#1A1A1A', '검정'], ['#4A4A4E', '먹색'], ['#6B4E3D', '갈색'], ['#C8A27A', '베이지'], ['#E07B39', '여우'], ['#E8A13A', '호랑이'], ['#9A9AA2', '회색'], ['#F4F1EA', '아이보리']], (v, live) => up('c', v || '#3A3A3E', live))));
+  }
+  B.append(row('카드 띠', chipsEl([['none', '없음'], ['top', '위'], ['bottom', '아래'], ['both', '둘 다']], a.band, v => up('band', v))));
+  if (a.band !== 'none') { B.append(row('띠 색', chipsEl([['own', '따로'], ['ear', '귀 색 따라가기']], a.bm, v => up('bm', v))));
+    if (a.bm === 'own') B.append(row('', swRowS(a.bc, [['#1A1A1A', '검정'], ['#E98AA3', '분홍'], ['#7BA3C9', '하늘'], ['#C9A44C', '금'], ['#8FB996', '민트']], (v, live) => up('bc', v || '#1A1A1A', live)))); }
+}
 
 /* ═══════════ 아이콘 ═══════════ */
 const SV = (d, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${d}</svg>`;
 const IC = {
   crescent: '<svg viewBox="0 0 26 26" aria-hidden="true"><path d="M17.6 3.2A10.2 10.2 0 1 0 22.8 18.6 8.4 8.4 0 0 1 17.6 3.2Z" fill="currentColor"/></svg>',
   full: '<svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="10.2" fill="currentColor"/></svg>',
+  half: '<svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 2.8A10.2 10.2 0 0 0 13 23.2Z" fill="currentColor"/></svg>',
+  sunF: '<svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="5" fill="currentColor"/><path d="M13 2.4v2.8M13 20.8v2.8M2.4 13h2.8M20.8 13h2.8M5.5 5.5l2 2M18.5 18.5l2 2M5.5 20.5l2-2M18.5 7.5l2-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   chicken: '<svg viewBox="0 0 26 26" aria-hidden="true"><g fill="currentColor"><circle cx="8.1" cy="3.9" r="1.35"/><circle cx="9.7" cy="3.3" r="1.45"/><circle cx="11.3" cy="3.9" r="1.3"/><circle cx="9.6" cy="6.9" r="2.9"/><path d="M7 6.2 4.4 7.3 7 8.4Z"/><ellipse cx="7.6" cy="9.8" rx=".85" ry="1.35"/><path d="M7.8 8.6C8 11 8.3 12.6 8.6 13.8 9.6 18.2 12.8 19.8 15.6 19.8 19.6 19.8 22.4 17 22.2 13.2L24.6 7.4 22.9 8.6 23.4 4.4 21.4 6.8 21 3 19.6 9.6C18.4 10.8 16.6 11.2 14.6 11 13.2 10.8 12.4 9.6 12.4 7.6Z"/></g><path d="M13 19.4 12.2 23.4M12.2 23.4 10.4 23.8M12.2 23.4 13.6 24M16.6 19.6 17 23.4M17 23.4 15.4 24M17 23.4 18.6 23.9" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" fill="none"/></svg>',
   half: '<svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 2.8a10.2 10.2 0 0 1 0 20.4Z" fill="currentColor"/><circle cx="13" cy="13" r="9.4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
   sun: SV('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>'),
@@ -1711,6 +2025,7 @@ const IC = {
   board: SV('<rect x="6" y="3.5" width="12" height="17" rx="1.5"/><path d="M9 7.5h6M9 11h6M9 14.5h4"/>'),
   bubble: SV('<path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H11l-4 3v-3H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5Z"/>'),
   fmt: SV('<path d="M4 20h16"/><path d="M7.5 16.5 17 7l2.5 2.5L10 19H7.5Z"/><path d="M14.5 9.5l2.5 2.5"/>'),
+  preset: SV('<path d="M12 3.6l2.5 5.2 5.6.8-4.1 3.9 1 5.6-5-2.7-5 2.7 1-5.6-4.1-3.9 5.6-.8Z"/>'),
   note: SV('<path d="M6 4h9l3 3v13H6Z"/><path d="M9 11h6M9 14.5h6M9 8h3"/>'),
   reply: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 6.5h14v9H11l-4 3v-3H5Z"/></svg>',
   rt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4L4 7l3 3"/><path d="M4 7h11a3 3 0 0 1 3 3v2"/><path d="M17 20l3-3-3-3"/><path d="M20 17H9a3 3 0 0 1-3-3v-2"/></svg>',
@@ -2010,7 +2325,7 @@ function updatePager() {
   $('#pgInfo').textContent = `${PAGE.cur + 1} / ${PAGE.count}`;
   $('#pgPrev').disabled = PAGE.cur <= 0; $('#pgNext').disabled = PAGE.cur >= PAGE.count - 1;
 }
-function goPage(d) { const n = Math.max(0, Math.min(PAGE.count - 1, PAGE.cur + d)); if (n === PAGE.cur) return; PAGE.cur = n; if (typeof hideTalk === 'function') hideTalk(); renderBoard(); scheduleBg(); }
+function goPage(d) { const n = Math.max(0, Math.min(PAGE.count - 1, PAGE.cur + d)); if (n === PAGE.cur) return; usePage(n); if (LY.on) LY.sel = null; if (typeof hideTalk === 'function') hideTalk(); renderBoard(); scheduleBg(); }
 
 /* ═══════════ [메시지] ═══════════
    대사 말풍선과 따로: 인물 없이 휴대폰 메시지 · 알림처럼 보여 준다 */
@@ -2235,19 +2550,19 @@ function clearNoteSel() { SEL_NOTE = null; $$('.note-box.sel', flowEl()).forEach
 
 /* ═══════════ 시트 틀 ═══════════ */
 const SHEET = { cur: null, tab: {} };
-const SHEET_TITLE = { fmt: '서식', sms: '메시지', mdhelp: '입력 문법', library: '보관함', saveAsk: '저장', hr: '구분선', font: '글꼴', title: '제목', align: '정렬', color: '색', bg: '배경', board: '판', bubble: '말풍선', note: '주석 · 출처', settings: '설정', save: '저장' };
+const SHEET_TITLE = { preset: '프리셋', fmt: '서식', sms: '메시지', mdhelp: '입력 문법', library: '보관함', saveAsk: '저장', hr: '구분선', font: '글꼴', title: '제목', align: '정렬', color: '색', bg: '배경', board: '판', bubble: '말풍선', note: '주석 · 출처', settings: '설정', save: '저장' };
 function openSheet(name, keep) {
   const body = $('#sheetBody'), sc = keep ? body.scrollTop : 0;
-  SHEET.cur = name; $('#sheetTitle').textContent = SHEET_TITLE[name] || '';
+  SHEET.cur = name; $('#sheetTitle').textContent = SHEET_TITLE[name] || ''; if (typeof moonFace === 'function') moonFace();
   body.innerHTML = ''; $('#sheetHeadR').innerHTML = '';
-  $('#sheet').classList.toggle('tall', ['bubble', 'save', 'settings', 'library', 'mdhelp', 'sms'].includes(name));
+  $('#sheet').classList.toggle('tall', ['bubble', 'save', 'settings', 'library', 'mdhelp', 'sms', 'preset'].includes(name));
   SHEETS[name](body, $('#sheetHeadR'));
   $('#sheet').hidden = false; document.body.classList.add('sheet-open');
   $$('#dock button').forEach(b => b.classList.toggle('on', b.dataset.sheet === name));
   if (keep) body.scrollTop = sc;
   $('#fmtBar').hidden = true;
 }
-function closeSheet() { if (typeof clearNoteSel === 'function') clearNoteSel(); SHEET.cur = null; $('#sheet').hidden = true; document.body.classList.remove('sheet-open'); $$('#dock button').forEach(b => b.classList.remove('on')); }
+function closeSheet() { if (typeof clearNoteSel === 'function') clearNoteSel(); const wasSet = SHEET.cur === 'settings'; SHEET.cur = null; if (wasSet && typeof moonFace === 'function') setTimeout(moonFace, 0); $('#sheet').hidden = true; document.body.classList.remove('sheet-open'); $$('#dock button').forEach(b => b.classList.remove('on')); }
 const reopen = () => SHEET.cur && openSheet(SHEET.cur, true);
 
 /* ═══════════ 부품 ═══════════ */
@@ -2476,7 +2791,8 @@ function pageControls(B) {
     row('장 번호', tog('pages.num.on')));
   if (P.num.on) B.append(row('모양', h('div', { class: 'chips' }, [['frac', '1 / 3'], ['pad', '01'], ['dots', '● ○ ○'], ['dash', '01 — 03']].map(([v, l]) => h('button', { class: 'chip' + (P.num.style === v ? ' on' : ''), onclick: () => { set('pages.num.style', v); reopen(); } }, l)))),
     row('위치', seg('pages.num.pos', [['bc', '아래 가운데'], ['br', '아래 오른쪽'], ['tr', '위 오른쪽']])));
-  B.append(h('p', { class: 'hint' }, '제목은 첫 장에만 나와요. 꾸미기는 모든 장에 똑같이 적용돼요.'));
+  B.append(row('장마다 따로 꾸미기', tog('pages.sep', { after: () => { if (S.pages.sep) { S.pageDeco = {}; pdSync(); toast('이제 장마다 배경 · 색 · 템플릿 · 카드 · 배치를 따로 정해요'); } else { S.pageDeco = {}; toast('모든 장이 지금 장 꾸미기로 같아졌어요'); } persist(); scheduleBg(); setTimeout(reopen, 0); } })),
+    h('p', { class: 'hint' }, S.pages.sep ? `지금 ${PAGE.cur + 1}장을 꾸미는 중이에요. 판 아래 ‹ › 로 장을 넘겨 각각 꾸며요. 글꼴 · 글씨 크기는 모든 장이 같아요.` : '제목은 첫 장에만 나와요. 꾸미기는 모든 장에 똑같이 적용돼요. 켜면 장마다 따로 꾸며요.'));
 }
 SHEETS.board = (B) => {
   B.append(h('div', { class: 'sec-t' }, '비율', h('small', null, '고른 비율을 한 번 더 누르면 가로·세로가 바뀌어요')), chipsEl([['1:1', '1:1'], ['4:5', `${ratioLabel('4:5')} 피드`], ['3:4', ratioLabel('3:4')], ['3:2', ratioLabel('3:2')], ['9:16', `${ratioLabel('9:16')} ${S.board.flip ? '가로' : '스토리'}`], ['auto', '자동 (글 길이)']], S.board.ratio, v => {
@@ -2866,11 +3182,12 @@ function stkOpt(t) { const st = SHEET.tab.stkEdit && stkById(SHEET.tab.stkEdit);
   const D = S.ui.stkOpt || (S.ui.stkOpt = {}); if (!D[t]) D[t] = JSON.parse(JSON.stringify(STK_DEF[t])); return { o: D[t], st: null }; }
 /* 옵션 바꾸기: 편집 중이면 판에 바로 반영 */
 function stkChange(st, fn, keep) { if (st) checkpoint(true); fn();
-  if (st && st.t !== 'shape') { const m = stkModel(st); st.h = st.w * m.vh / m.vw; }
+  if (st && st.t !== 'shape' && st.t !== 'tape') { const m = stkModel(st); st.h = st.w * m.vh / m.vw; }
   persist(); if (st) renderStickers(); if (!keep) return reopen();
   if (st) drawLySel(); const pv = $('#sheetBody .stk-prev'); if (pv && PV) pv.replaceWith(stkPrev(PV.t, PV.o)); }
 let PV = null;
-function stkPrev(t, o, ar) { PV = { t, o }; const m = stkModel({ id: 'pv' + t, t, o, w: 160, h: 160 * (ar || 1) }, 160, 160 * (ar || 1));
+function stkPrev(t, o, ar) { PV = { t, o }; return favPress(stkPrev0(t, o, ar), t, o); }
+function stkPrev0(t, o, ar) { const m = stkModel({ id: 'pv' + t, t, o, w: 160, h: 160 * (ar || 1) }, 160, 160 * (ar || 1));
   return h('div', { class: 'stk-prev' }, h('div', { class: 'stk-prev-in', style: { aspectRatio: `${m.vw} / ${m.vh}`, filter: stkShadowCss(t === 'bubble' ? 0 : m.sh || 0) }, html: stkSvg({ id: 'pv' + t, t, o, w: 160, h: 160 * (ar || 1) }, 160, 160 * (ar || 1)) })); }
 function swRowS(cur, list, fn, none) {
   const wrap = h('div', { class: 'sw-row' }), U = v => (v || '').toUpperCase();
@@ -2883,6 +3200,60 @@ function swRowS(cur, list, fn, none) {
 function rngS(val, min, max, step, fn, fmt = v => v) { const out = h('span', { class: 'v' }, fmt(val)), inp = h('input', { type: 'range', min, max, step, value: val });
   inp.addEventListener('input', () => { out.textContent = fmt(+inp.value); fn(+inp.value); }); return h('div', { class: 'sl' }, inp, out); }
 function txtS(val, ph, fn, o = {}) { const el = h('input', { class: 'txt', placeholder: ph, value: val || '', maxlength: o.max || null, inputmode: o.mode || null }); el.addEventListener('input', () => fn(el.value, el)); return el; }
+/* ── 길게 누르기 · 작은 메뉴 ── */
+function longPress(el, onLong, ms = 450) { let tm = 0, x0 = 0, y0 = 0, fired = false;
+  el.addEventListener('pointerdown', e => { fired = false; x0 = e.clientX; y0 = e.clientY; clearTimeout(tm); tm = setTimeout(() => { fired = true; if (navigator.vibrate) navigator.vibrate(12); onLong(e); }, ms); });
+  el.addEventListener('pointermove', e => { if (Math.hypot(e.clientX - x0, e.clientY - y0) > 8) clearTimeout(tm); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => el.addEventListener(t, () => clearTimeout(tm)));
+  el.addEventListener('click', e => { if (fired) { e.stopImmediatePropagation(); e.preventDefault(); fired = false; } }, true);
+  el.addEventListener('contextmenu', e => { e.preventDefault(); clearTimeout(tm); onLong(e); }); return el; }
+function popMenu(anchor, items) { $$('.pop-menu').forEach(m => m.remove());
+  const m = h('div', { class: 'pop-menu glass', role: 'menu' }, items.map(([l, fn, cls]) => h('button', { role: 'menuitem', class: cls || '', onclick: e => { e.stopPropagation(); m.remove(); fn(); } }, l)));
+  document.body.append(m); const r = anchor.getBoundingClientRect(), mw = m.offsetWidth, mh = m.offsetHeight;
+  m.style.left = Math.max(8, Math.min(innerWidth - mw - 8, r.left + r.width / 2 - mw / 2)) + 'px'; m.style.top = (r.top - mh - 8 < 8 ? r.bottom + 8 : r.top - mh - 8) + 'px';
+  setTimeout(() => document.addEventListener('pointerdown', function off(ev) { if (!m.contains(ev.target)) { m.remove(); document.removeEventListener('pointerdown', off, true); } }, true), 0); }
+const stkKey = (t, o) => JSON.stringify([t, o]);
+function isFav(t, o) { const k = stkKey(t, o); return (S.ui.favStk || []).some(r => stkKey(r.t, r.o) === k); }
+function toggleFav(t, o, layer) { const F = S.ui.favStk || (S.ui.favStk = []), k = stkKey(t, o), i = F.findIndex(r => stkKey(r.t, r.o) === k);
+  if (i >= 0) { F.splice(i, 1); toast('즐겨찾기에서 뺐어요'); } else { F.unshift({ t, o: JSON.parse(JSON.stringify(o)), layer }); toast('★ 즐겨찾기에 넣었어요'); } persist(); reopen(); }
+/* 길게 누르면 즐겨찾기 넣기 · 빼기 */
+const favPress = (el, t, o) => longPress(el, () => toggleFav(t, o));
+/* 내 스티커 · ★ 즐겨찾기 · 최근 (모든 탭 맨 위) */
+function stkTopRows(B) {
+  const thumb = r => stkSvg({ id: 'th' + uid(), t: r.t, o: r.o, w: 60, h: 60 }, 60, 60);
+  /* 내 스티커 */
+  const mine = h('div', { class: 'stk-strip' }, h('button', { class: 'stk-cell add', onclick: addMyPng }, h('b', null, '＋'), h('span', null, 'PNG 등록')));
+  (S.ui.myStk || []).forEach(m => { if (!IMG[m.id]) return; const o = { id: m.id, ar: m.ar, src: m.src };
+    const c = h('button', { class: 'stk-cell chk', title: m.name || '내 스티커', 'aria-label': m.name || '내 스티커', onclick: () => addSticker('img', o), html: `<img src="${IMG[m.id]}" alt="">` });
+    longPress(c, () => popMenu(c, [[isFav('img', o) ? '★ 빼기' : '★ 즐겨찾기', () => toggleFav('img', o)],
+      ['이름 바꾸기', () => { const n = prompt('내 스티커 이름', m.name || ''); if (n != null) { m.name = n.trim().slice(0, 20); persist(); reopen(); } }],
+      ['지우기', () => { S.ui.myStk = S.ui.myStk.filter(x => x !== m); S.ui.favStk = (S.ui.favStk || []).filter(r => !(r.t === 'img' && r.o.id === m.id)); _gcDirty = true; persist(); reopen(); toast('내 스티커에서 지웠어요'); }, 'danger']]));
+    mine.append(c); });
+  B.append(h('div', { class: 'sec-t' }, '내 스티커', h('small', null, '등록한 PNG는 계속 써요 · 길게 눌러 이름 · 지우기')), mine);
+  /* 즐겨찾기: 길게 눌러 끌면 순서 바꾸기 */
+  const F = S.ui.favStk || [], favRow = h('div', { class: 'stk-strip fav' });
+  F.forEach((r, i) => { const c = h('button', { class: 'stk-cell' + (r.t === 'img' ? ' chk' : ''), 'data-i': i, onclick: () => addSticker(r.t, r.o, r.layer), html: (r.t === 'img' && IMG[r.o.id] ? `<img src="${IMG[r.o.id]}" alt="">` : thumb(r)) + '<em class="fav-star">★</em>' });
+    favDrag(c, favRow, r); favRow.append(c); });
+  if (!F.length) favRow.append(h('p', { class: 'hint', style: { margin: '6px 2px' } }, '스티커나 미리보기를 길게 누르면 여기에 넣어요'));
+  B.append(h('div', { class: 'sec-t' }, '★ 즐겨찾기', h('small', null, '길게 눌러 추가 · 끌어서 순서 바꾸기')), favRow);
+  /* 최근 */
+  const R = S.ui.recentStk || []; if (R.length) { const rec = h('div', { class: 'stk-strip' });
+    R.forEach(r => rec.append(favPress(h('button', { class: 'stk-cell' + (r.t === 'img' ? ' chk' : ''), onclick: () => addSticker(r.t, r.o, r.layer), html: r.t === 'img' && IMG[r.o.id] ? `<img src="${IMG[r.o.id]}" alt="">` : thumb(r) }), r.t, r.o)));
+    B.append(h('div', { class: 'sec-t' }, '최근', h('small', null, '마지막 설정 · 놓는 위치까지 기억해요')), rec); }
+  B.append(h('div', { class: 'divider' }));
+}
+/* 즐겨찾기 칸: 길게 누른 뒤 끌면 순서 바꾸기, 그냥 떼면 메뉴 */
+function favDrag(c, row, r) { let tm = 0, drag = false, moved = false, x0 = 0, y0 = 0, pid = null;
+  c.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; moved = false; pid = e.pointerId; clearTimeout(tm); tm = setTimeout(() => { drag = true; c.classList.add('lift'); try { c.setPointerCapture(pid); } catch (_) {} if (navigator.vibrate) navigator.vibrate(12); }, 420); });
+  c.addEventListener('pointermove', e => { if (!drag) { if (Math.hypot(e.clientX - x0, e.clientY - y0) > 8) clearTimeout(tm); return; }
+    e.preventDefault(); moved = true; const cells = [...row.querySelectorAll('.stk-cell')], k = cells.indexOf(c);
+    for (const o of cells) { if (o === c) continue; const b = o.getBoundingClientRect(); if (e.clientX > b.left && e.clientX < b.right) { const j = cells.indexOf(o); j > k ? o.after(c) : o.before(c); break; } } });
+  const end = () => { clearTimeout(tm); if (!drag) return; drag = false; c.classList.remove('lift');
+    if (moved) { const order = [...row.querySelectorAll('.stk-cell')].map(x => S.ui.favStk[+x.dataset.i]); S.ui.favStk = order; persist(); setTimeout(reopen, 0); }
+    else popMenu(c, [['★ 빼기', () => toggleFav(r.t, r.o)]]); };
+  c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
+  c.addEventListener('click', e => { if (moved || c.classList.contains('lift')) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  c.addEventListener('contextmenu', e => e.preventDefault()); }
 const goBtn = (st, add) => h('button', { class: 'btn-primary stk-go', onclick: () => st ? closeSheet() : add() }, st ? '완료' : '판에 붙이기');
 
 SHEETS.sticker = (B, R) => {
@@ -2890,14 +3261,7 @@ SHEETS.sticker = (B, R) => {
   if (ed) R.append(h('button', { class: 'btn-sm', onclick: () => { SHEET.tab.stkEdit = null; reopen(); } }, '새로 만들기'));
   const [tb, cur] = tabs('stk', [['make', '만들기'], ['deco', '장식'], ['clip', '클립 · 테이프'], ['player', '플레이어'], ['pager', '삐삐']], 'make');
   tb.classList.add('stk-tabs'); B.append(tb);
-  if (!ed) {   /* 내 스티커(PNG) · 최근 */
-    const strip = h('div', { class: 'stk-strip' });
-    strip.append(h('button', { class: 'stk-cell add', onclick: addMyPng }, h('b', null, '＋'), h('span', null, 'PNG 등록')));
-    (S.ui.myStk || []).forEach(m => { if (!IMG[m.id]) return; strip.append(h('div', { class: 'stk-cell', role: 'button', tabindex: 0, onclick: () => addSticker('img', { id: m.id, ar: m.ar }), html: `<img src="${IMG[m.id]}" alt="">` },
-      h('button', { class: 'stk-x', 'aria-label': '내 스티커에서 지우기', onclick: e => { e.stopPropagation(); S.ui.myStk = S.ui.myStk.filter(x => x.id !== m.id); _gcDirty = true; persist(); reopen(); } }, '×'))); });
-    (S.ui.recentStk || []).forEach(r => strip.append(h('button', { class: 'stk-cell', title: '최근', onclick: () => addSticker(r.t, r.o), html: stkSvg({ id: 'rc' + uid(), t: r.t, o: r.o, w: 60, h: 60 }, 60, 60) })));
-    B.append(h('div', { class: 'sec-t' }, '내 스티커 · 최근', h('small', null, '투명 PNG는 계속 다시 쓸 수 있어요')), strip);
-  }
+  if (!ed) stkTopRows(B);
   if (cur === 'make') {
     const { o, st } = stkOpt('bubble'), C = fn => stkChange(st, fn);
     B.append(stkPrev('bubble', o),
@@ -2916,10 +3280,10 @@ SHEETS.sticker = (B, R) => {
     B.append(chipsEl([['basic', '기본'], ['pixel', '픽셀'], ['xmas', '크리스마스']], cat, v => { SHEET.tab.stkDeco = v; reopen(); }));
     if (cat === 'basic') { const g = h('div', { class: 'stk-grid' });
       [['pin'], ['phones'], ['sparks'], ['finger'], ['patch'], ['button'], ['button', '#3E4E73', '단추 · 남색'], ['sparks', '#B08A33', '반짝이 · 금']].forEach(([k, c, n]) => { const o = { k, ...(c ? { c } : {}) };
-        g.append(h('button', { class: 'stk-cell', onclick: () => addSticker('deco', o), html: stkSvg({ id: 'g', t: 'deco', o }) + `<small>${n || DECO[k].name}</small>` })); });
+        g.append(favPress(h('button', { class: 'stk-cell', onclick: () => addSticker('deco', o), html: stkSvg({ id: 'g', t: 'deco', o }) + `<small>${n || DECO[k].name}</small>` + (isFav('deco', o) ? '<em class="fav-star">★</em>' : '') }), 'deco', o)); });
       B.append(g); }
     if (cat === 'pixel') { const g = h('div', { class: 'stk-grid' });
-      ['chick', 'hen'].forEach(k => g.append(h('button', { class: 'stk-cell', onclick: () => addSticker('pixel', { k }), html: stkSvg({ id: 'g', t: 'pixel', o: { k } }) + `<small>${PIXELS[k].name}</small>` })));
+      ['chick', 'hen'].forEach(k => g.append(favPress(h('button', { class: 'stk-cell', onclick: () => addSticker('pixel', { k }), html: stkSvg({ id: 'g', t: 'pixel', o: { k } }) + `<small>${PIXELS[k].name}</small>` + (isFav('pixel', { k }) ? '<em class="fav-star">★</em>' : '') }), 'pixel', { k })));
       B.append(g, h('p', { class: 'hint' }, '도트 병아리 · 닭이에요. 크게 키워도 또렷해요.')); }
     if (cat === 'xmas') { const { o, st } = stkOpt('script'), C = fn => stkChange(st, fn);
       B.append(stkPrev('script', o), chipsEl(['Merry Christmas', 'Happy Holidays', 'Let it snow'].map(t => [t, t]), o.txt, v => C(() => o.txt = v)),
@@ -2929,7 +3293,7 @@ SHEETS.sticker = (B, R) => {
         row('그림자', tog2(!!o.sh, v => C(() => o.sh = v), '그림자')), goBtn(st, () => addSticker('script', o))); }
   }
   if (cur === 'clip') {
-    const g = h('div', { class: 'stk-grid' }); ['#9AA3AD', '#C9A44C', '#E36F6F', '#5B7FB8'].forEach(c => g.append(h('button', { class: 'stk-cell', onclick: () => addSticker('clip', { c }), html: stkSvg({ id: 'g', t: 'clip', o: { c } }) })));
+    const g = h('div', { class: 'stk-grid' }); ['#9AA3AD', '#C9A44C', '#E36F6F', '#5B7FB8'].forEach(c => g.append(favPress(h('button', { class: 'stk-cell', onclick: () => addSticker('clip', { c }), html: stkSvg({ id: 'g', t: 'clip', o: { c } }) + (isFav('clip', { c }) ? '<em class="fav-star">★</em>' : '') }), 'clip', { c })));
     const { o, st } = stkOpt('tape'), C = fn => stkChange(st, fn);
     B.append(h('div', { class: 'sec-t' }, '클립', h('small', null, '상자 모서리에 꽂아요')), g, h('div', { class: 'sec-t' }, '테이프'), stkPrev('tape', o),
       row('무늬', chipsEl([['solid', '단색'], ['check', '체크'], ['dots', '도트'], ['stripe', '줄무늬']], o.pat, v => C(() => o.pat = v))),
@@ -2942,7 +3306,7 @@ SHEETS.sticker = (B, R) => {
     const { o, st } = stkOpt('player'), C = fn => stkChange(st, fn);
     const FS = [['noto-sans', 'Noto Sans'], ['noto-serif', 'Noto Serif'], ['gowun-dodum', '고운돋움'], ['en-dotgothic', 'DotGothic'], ['nanum-pen', '손글씨 펜'], ['en-playfair', 'Playfair']];
     B.append(stkPrev('player', o),
-      row('앨범', h('button', { class: 'btn-sm', onclick: async () => { const f = await pickFile(); if (!f) return; const url = await readImage(f, 600); stkChange(st, () => o.art = putImage(url)); } }, o.art ? '이미지 바꾸기' : '이미지 넣기'), ...(o.art ? [h('button', { class: 'btn-sm', onclick: () => C(() => o.art = null) }, '빼기')] : [])),
+      row('앨범', h('button', { class: 'btn-sm', onclick: async () => { const f = await pickFile(); if (!f) return; const url = await readImage(f, 1400); openCrop(url, { shape: 'square', ratio: '1:1', lock: true }, out => stkChange(st, () => o.art = putImage(out))); } }, o.art ? '이미지 바꾸기 · 자르기' : '이미지 넣기 · 자르기'), ...(o.art ? [h('button', { class: 'btn-sm', onclick: () => C(() => o.art = null) }, '빼기')] : [])),
       row('제목', txtS(o.t, '노래 제목', v => stkChange(st, () => o.t = v, true))), row('가수', txtS(o.a, '가수 이름', v => stkChange(st, () => o.a = v, true))),
       row('제목 글꼴', chipsEl(FS, o.tf, v => C(() => o.tf = v))), row('가수 글꼴', chipsEl(FS, o.af, v => C(() => o.af = v))),
       row('모양', h('div', { class: 'mseg' }, [['wide', '가로형'], ['tall', '세로형']].map(([v, l]) => h('button', { class: o.shape === v ? 'on' : '', onclick: () => C(() => o.shape = v) }, l)))),
@@ -2961,11 +3325,16 @@ SHEETS.sticker = (B, R) => {
       row('진동 표시', tog2(!!o.vib, v => C(() => o.vib = v), '진동 표시')), goBtn(st, () => addSticker('pager', o)));
   }
 };
+/* 내 스티커: 올린 뒤 자르기 화면에서 모양대로 잘라 투명 PNG로 */
 async function addMyPng() {
   const f = await pickFile('image/png,image/*'); if (!f) return;
-  const url = await readImage(f, 900, 'image/png'), im = await loadImgEl(url), id = putImage(url), ar = im.naturalHeight / im.naturalWidth;
-  (S.ui.myStk || (S.ui.myStk = [])).unshift({ id, ar }); persist(); addSticker('img', { id, ar });
+  const url = await readImage(f, 1600, 'image/png');
+  openCrop(url, { shape: 'free', ratio: 'free' }, (out, info) => { const id = putImage(out), src = putImage(url);
+    (S.ui.myStk || (S.ui.myStk = [])).unshift({ id, ar: info.ar }); persist(); addSticker('img', { id, ar: info.ar, src }); });
 }
+/* 붙인 내 스티커 다시 자르기 (원본이 있으면 원본에서) */
+function recropSticker(st) { const src = IMG[st.o.src] || IMG[st.o.id]; if (!src) return toast('원본 이미지가 없어요');
+  openCrop(src, { shape: st.o.shape || 'free', ratio: 'free' }, (out, info) => { checkpoint(); st.o.id = putImage(out); st.o.ar = info.ar; st.o.shape = info.shape; st.h = st.w * info.ar; persist(); renderStickers(); drawLySel(); }); }
 
 SHEETS.shape = (B, R) => {
   const { o, st } = stkOpt('shape'), C = fn => stkChange(st, fn);
@@ -2986,63 +3355,94 @@ SHEETS.shape = (B, R) => {
 };
 
 SHEETS.layers = (B) => {
-  B.append(h('p', { class: 'hint' }, '위에 있을수록 앞에 보여요. 판 배경 → 글씨 뒤 → 글씨 → 글씨 위 순서로 쌓여요.'));
-  const list = (S.stickers || []).filter(stkOnPage);
+  const fr = hasFrame(), Ls = layerList();
+  B.append(h('p', { class: 'hint' }, fr ? '위에 있을수록 앞에 보여요. 판 배경 → 카드 뒤 → 카드(템플릿) → 글씨 뒤 · 카드 위 → 글씨 → 글씨 위' : '위에 있을수록 앞에 보여요. 판 배경 → 글씨 뒤 → 글씨 → 글씨 위'));
+  const list = (S.stickers || []).filter(stkOnPage), lay = s => { const l = stkLayerOf(s); return fr ? l : (l === 'mid' ? 'below' : l); };
   const item = (thumb, name, sub, on, onTap, btns) => h('div', { class: 'ly-row' + (on ? ' on' : ''), role: 'button', tabindex: 0, onclick: e => { if (!e.target.closest('button')) onTap(); } },
     h('span', { class: 'ly-th', html: thumb }), h('span', { class: 'ly-nm' }, h('b', null, name), h('small', null, sub)), ...btns);
   const mv = (st, d) => h('button', { class: 'btn-sm', 'aria-label': d > 0 ? '앞으로' : '뒤로', onclick: () => {
-    checkpoint(); const same = S.stickers.filter(x => (x.layer === 'below') === (st.layer === 'below') && stkOnPage(x)), i = same.indexOf(st), o = same[i + d];
+    checkpoint(); const L = lay(st), same = S.stickers.filter(x => stkOnPage(x) && lay(x) === L), i = same.indexOf(st), o = same[i + d];
     if (o) { const a = S.stickers.indexOf(st), b = S.stickers.indexOf(o); [S.stickers[a], S.stickers[b]] = [S.stickers[b], S.stickers[a]]; }
-    else { st.layer = d > 0 ? 'above' : 'below'; S.stickers = S.stickers.filter(x => x !== st); d > 0 ? S.stickers.unshift(st) : S.stickers.push(st); toast(d > 0 ? '글씨 위로 옮겼어요' : '글씨 뒤로 옮겼어요'); }
+    else { const n = Ls[Ls.indexOf(L) - d]; if (n) { setStkLayer(st, n); S.stickers = S.stickers.filter(x => x !== st); d > 0 ? S.stickers.unshift(st) : S.stickers.push(st); toast(layerName(n) + '(으)로 옮겼어요'); } }
     afterLy(true); } }, d > 0 ? '↑' : '↓');
   const sel = s => LY.on && LY.sel && LY.sel.t === 'stk' && LY.sel.id === s.id;
-  const grp = (title, arr) => { if (!arr.length) return; B.append(h('div', { class: 'sec-t' }, title)); arr.slice().reverse().forEach(st => B.append(item(stkSvg(st), stkName(st), title, sel(st), () => { LY.sel = { t: 'stk', id: st.id }; drawLySel(); reopen(); }, [mv(st, 1), mv(st, -1)]))); };
-  grp('글씨 위', list.filter(s => s.layer !== 'below'));
+  const grp = (L, title) => { const arr = list.filter(s => lay(s) === L); if (!arr.length) return; B.append(h('div', { class: 'sec-t' }, title)); arr.slice().reverse().forEach(st => B.append(item(stkSvg(st), st.t === 'img' ? ((S.ui.myStk || []).find(m => m.id === st.o.id) || {}).name || '내 스티커' : stkName(st), title + (st.bind ? ' · 글과 묶음' : ''), sel(st), () => { LY.sel = { t: 'stk', id: st.id }; drawLySel(); reopen(); }, [mv(st, 1), mv(st, -1)]))); };
+  grp('above', '글씨 위');
   B.append(h('div', { class: 'sec-t' }, '글씨'), item('<b style="font-size:13px">Aa</b>', '발췌 글', S.layout.mode === 'all' ? '전체가 함께 움직여요' : '문단마다 옮겨요', LY.sel && LY.sel.t === 'grp', () => { LY.sel = S.layout.mode === 'all' ? { t: 'grp' } : null; drawLySel(); }, []));
-  grp('글씨 뒤', list.filter(s => s.layer === 'below'));
+  if (fr) { grp('mid', '글씨 뒤 · 카드 위'); B.append(h('div', { class: 'sec-t' }, '카드 · 템플릿'), item('<b style="font-size:11px">▭</b>', [tplOn() && FRAMES[S.tpl.id].name, cardOn() && FRAMES[S.card.kind].name].filter(Boolean).join(' + '), '글과 함께 움직여요', false, () => { LY.sel = { t: 'grp' }; drawLySel(); }, [])); grp('below', '카드 뒤'); }
+  else grp('below', '글씨 뒤');
   if (!list.length) B.append(h('p', { class: 'hint' }, '이 장에는 아직 스티커가 없어요.'));
 };
 
 
 /* ═══════════ 템플릿 (배경 › 템플릿) · 카드 시트 (2-C) ═══════════ */
 Object.assign(SHEET_TITLE, { card: '카드 꾸미기' });
-function tplThumb(id) { const tp = TPL[id], p = 'th' + id;
-  if (!tp) return `<svg viewBox="0 0 167 223"><path d="M40 70l87 87M127 70l-87 87" stroke="currentColor" stroke-opacity=".25" stroke-width="3" stroke-linecap="round"/></svg>`;
-  const [sx, sy, sw, sh] = tp.slot, lc = tp.ink === 'light' ? 'rgba(255,255,255,.8)' : 'rgba(26,26,26,.5)';
-  const lines = [62, 92, 80, 48, 86].map((w, i) => `<rect x="${f1(sx + sw * (1 - w / 100) / 2)}" y="${f1(sy + sh / 2 - 16 + i * 7)}" width="${f1(sw * w / 100)}" height="3.2" rx="1.6" fill="${lc}"/>`).join('');
-  return `<svg viewBox="0 0 167 223" xmlns="http://www.w3.org/2000/svg">${TPL_DEFS(p)}${tp.svg(p, S.tpl)}${tplTexts(tp, S.tpl).map(textSvg).join('')}${lines}${tp.over ? tp.over(p) : ''}</svg>`; }
+function tplThumb(id) {
+  if (!FRAMES[id]) return `<svg viewBox="0 0 167 223"><path d="M50 80l67 67M117 80l-67 67" stroke="currentColor" stroke-opacity=".25" stroke-width="4" stroke-linecap="round"/></svg>`;
+  const F = FRAMES[id], p = 'th' + id, o = S.tpl; let W, H, d, slot;
+  if (F.dev) { const [, , cw, chh] = F.crop, k = 1, [sx, sy, sw, sh] = F.slot, [cx0, cy0] = F.crop; W = cw; H = chh; d = devSvg(id, k, o, p, null); slot = [sx - cx0, sy - cy0, sw, sh]; }
+  else { W = 143; H = { card: 130, photo: 150, tl: 120, feed: 170 }[id]; const u = 1, hd = F.hdr(u, o), ft = F.ftr(u, o), pl = F.padL ? F.padL(u) : 12; d = flexSvg(id, W, H, o, p, null); slot = [pl, hd + 10, W - pl - 12, H - hd - ft - 20]; }
+  const lc = id === 'player' ? 'rgba(255,255,255,.8)' : 'rgba(26,26,26,.5)', [sx, sy, sw, sh] = slot;
+  const lines = [62, 92, 80, 48, 86].map((w, i) => `<rect x="${f1(sx + sw * (1 - w / 100) / 2)}" y="${f1(sy + sh / 2 - 15 + i * 7)}" width="${f1(sw * w / 100)}" height="3.2" rx="1.6" fill="${lc}"/>`).join('');
+  const txt = d.texts.map(t => `<text x="${f1(t.x)}" y="${f1(t.y)}" font-size="${f1(t.s)}" font-weight="${t.w || 400}" fill="${t.c}" text-anchor="${t.a || 'start'}" font-family="Noto Sans KR,sans-serif">${esc(t.t)}</text>`).join('');
+  const pad = 8; return `<svg viewBox="${-pad} ${-pad} ${W + pad * 2} ${H + pad * 2}" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">${d.body}${txt}${lines}${d.over || ''}</svg>`; }
+/* 틀 크기 · 여백 줄 (판 템플릿 · 카드 공용) */
+function frameSizeRows(B, who) { const base = who + '.g.', g = S[who].g || {}, dev = FRAMES[who === 'tpl' ? S.tpl.id : S.card.kind]?.dev;
+  B.append(row('바깥 여백', slider(base + 'm', 0, 90, 1, px)), h('p', { class: 'hint' }, '판 가장자리(카드는 바깥 틀)와 틀 사이'),
+    row('글 여백', slider(base + 'pad', 0, 60, 1, px)),
+    row('너비', slider(base + 'w', .4, 1, .01, pct)));
+  if (dev) return B.append(h('p', { class: 'hint' }, '기기 모양(플레이어 · 디카 · 휴대폰)은 비율이 정해져 있어 너비로 크기를 정해요. 글이 길면 글씨가 줄어요.'));
+  B.append(row('높이', chipsEl([['auto', '본문에 맞게'], ['fix', '직접']], g.h === 'auto' ? 'auto' : 'fix', v => { set(base + 'h', v === 'auto' ? 'auto' : .8); setTimeout(reopen, 0); })));
+  if (g.h !== 'auto') B.append(row('', slider(base + 'h', .2, 1, .01, pct)), h('p', { class: 'hint' }, '높이를 정하면 글이 넘칠 때 글씨를 줄여요.'));
+}
 function tplSheet(B) {
   const T = S.tpl, upd = (k, v) => { set('tpl.' + k, v); setTimeout(reopen, 0); };
-  B.append(h('div', { class: 'tpl-grid' }, ['none', ...TPL_ORDER].map(id => h('button', { class: 'tpl-th' + (T.id === id ? ' on' : ''), onclick: () => upd('id', id) }, h('i', { html: tplThumb(id) }), id === 'none' ? '없음' : TPL[id].name))));
-  B.append(h('p', { class: 'hint' }, '템플릿은 지금 판 배경 위에 한 겹 덮여요. 발췌는 화면 칸(글자리)에 들어가요.' + (RATIO[S.board.ratio] ? '' : ' 판 비율이 자동이면 4:5로 그려요.')));
+  B.append(h('div', { class: 'tpl-grid' }, ['none', ...TPL_ORDER].map(id => h('button', { class: 'tpl-th' + (T.id === id ? ' on' : ''), onclick: () => upd('id', id) }, h('i', { html: tplThumb(id) }), id === 'none' ? '없음' : FRAMES[id].name))));
+  B.append(h('p', { class: 'hint' }, '템플릿은 지금 판 배경 위에 덮여요. 배치 모드에서 글과 함께 옮기고 키울 수 있어요.' + (RATIO[S.board.ratio] ? '' : ' 판 비율이 자동이면 4:5로 그려요.')));
   if (!tplOn()) return;
   const tx = (k, ph, max = 24) => { const el = h('input', { class: 'txt', placeholder: ph, value: T.tx[k] || '', maxlength: max }); el.addEventListener('input', () => set('tpl.tx.' + k, el.value, { merge: true })); return el; };
   if (T.id === 'phone') B.append(row('테두리', chipsEl([['black', '블랙'], ['silver', '실버'], ['white', '화이트']], T.bezel, v => upd('bezel', v))));
+  if (T.id === 'player') B.append(row('판 채우기', tog('tpl.fill')), h('p', { class: 'hint' }, '켜면 판 전체를 어둡게 채워요(판 배경 대신).'));
   if (T.id === 'card') B.append(row('카드 색', swRowS(T.cardC, [['#F8F8F6', '흰색'], ['#F6F1E7', '크림'], ['#1C1C1E', '검정'], ['#DCE6F2', '하늘']], (v, live) => { set('tpl.cardC', v || '#F8F8F6', { merge: live }); if (!live) setTimeout(reopen, 0); })));
-  if (T.id === 'feed') B.append(row('사진 칸', swRowS(T.feedC, [['#F3E9DD', '베이지'], ['#E2EEF8', '하늘'], ['#FBE3E8', '분홍'], ['#FFFFFF', '흰색']], (v, live) => { set('tpl.feedC', v || '#F3E9DD', { merge: live }); if (!live) setTimeout(reopen, 0); })));
+  if (T.id === 'feed') B.append(row('사진 칸', swRowS(T.feedC, [['#FFFFFF', '흰색'], ['#F3E9DD', '베이지'], ['#E2EEF8', '하늘'], ['#FBE3E8', '분홍']], (v, live) => { set('tpl.feedC', v || '#FFFFFF', { merge: live }); if (!live) setTimeout(reopen, 0); })));
   if (T.id === 'photo') B.append(row('날짜', tx('day', '오늘', 12)), row('시간', tx('time', '오후 8:15', 12)));
+  if (T.id === 'tl' || T.id === 'feed') B.append(row('프사', h('button', { class: 'btn-sm', onclick: async () => { const f = await pickFile(); if (!f) return; const url = await readImage(f, 1200); openCrop(url, { shape: 'circle', ratio: '1:1', lock: true }, out => { set('tpl.av', putImage(out)); setTimeout(reopen, 0); }); } }, T.av ? '사진 바꾸기' : '사진 넣기'), ...(T.av ? [h('button', { class: 'btn-sm', onclick: () => upd('av', null) }, '빼기')] : [])));
   if (T.id === 'tl') B.append(row('이름', tx('name', '이름', 12)), row('아이디', tx('uid', '@아이디 · 시간', 20)), row('반응 수', tx('n1', '답글', 5), tx('n2', '재게시', 5), tx('n3', '좋아요', 6)));
-  if (T.id === 'feed') B.append(row('아이디', tx('fid', 'moon.log', 16)), row('좋아요 줄', tx('likes', '좋아요 128개', 16)), row('글 한 줄', tx('cap', '사진 아래 한 줄', 24)));
+  if (T.id === 'feed') {
+    B.append(row('아이디', tx('fid', 'moon.log', 16)), row('좋아요 줄', tx('likes', '좋아요 128개', 16)), row('글 한 줄', tx('cap', '사진 아래 한 줄', 30)));
+    const det = h('details', { class: 'fold' }); det.open = !!SHEET.tab.cmOpen; det.addEventListener('toggle', () => SHEET.tab.cmOpen = det.open);
+    det.append(h('summary', null, '댓글 넣기 ' + (T.cmOn ? `· ${(T.cm || []).filter(c => c.t).length}개` : '· 꺼짐')), row('댓글 보이기', tog('tpl.cmOn')));
+    (T.cm || []).forEach((c, i) => { const n = h('input', { class: 'txt', placeholder: '아이디', value: c.n || '', maxlength: 16 }), t = h('input', { class: 'txt', placeholder: '댓글', value: c.t || '', maxlength: 40 });
+      n.addEventListener('input', () => set(`tpl.cm.${i}.n`, n.value, { merge: true })); t.addEventListener('input', () => set(`tpl.cm.${i}.t`, t.value, { merge: true }));
+      det.append(h('div', { class: 'cm-row' }, n, t, h('button', { class: 'btn-sm', 'aria-label': '댓글 지우기', onclick: () => { const a = T.cm.slice(); a.splice(i, 1); set('tpl.cm', a.length ? a : [{ n: '', t: '' }]); setTimeout(reopen, 0); } }, '×'))); });
+    if ((T.cm || []).length < 5) det.append(h('button', { class: 'btn-sm', style: { margin: '4px 0 10px' }, onclick: () => { set('tpl.cm', [...(T.cm || []), { n: '', t: '' }]); SHEET.tab.cmOpen = true; setTimeout(reopen, 0); } }, '+ 댓글 추가'));
+    B.append(det); }
+  B.append(h('div', { class: 'divider' }), h('div', { class: 'sec-t' }, '틀 크기 · 여백'));
+  frameSizeRows(B, 'tpl');
   B.append(row('글자리', chipsEl([['shrink', '넘치면 줄이기'], ['pages', '넘치면 여러 장']], T.fit, v => { set('tpl.fit', v); if (v === 'pages' && S.pages.mode !== 'auto') set('pages.mode', 'auto', { merge: true }); setTimeout(reopen, 0); })),
-    h('p', { class: 'hint' }, T.fit === 'shrink' ? '글이 칸보다 길면 글씨를 조금씩 줄여 맞춰요.' : '글자리 높이에 맞춰 장을 나눠요 (판 › 긴 글 나누기 › 자동).'),
     row('틀 불투명도', slider('tpl.op', .3, 1, .05, pct)));
 }
 SHEETS.card = (B) => {
   const c = S.card, up = (k, v, live) => { set('card.' + k, v, { merge: !!live }); if (!live) setTimeout(reopen, 0); };
   B.append(h('p', { class: 'hint' }, '발췌 본문 전체에 씌워요. 배치 모드에서 글을 옮기거나 키우면 카드도 같이 움직여요.'),
     row('모양', chipsEl([['none', '없음'], ['card', '카드'], ['photo', '사진 보기'], ['player', '플레이어'], ['cam', '디카'], ['phone', '휴대폰']], c.kind, v => up('kind', v))));
-  if (c.kind === 'none') return;
+  if (!cardOn()) return;
   if (c.kind === 'card') B.append(row('카드 색', swRowS(c.c, [['#FBFBF9', '흰색'], ['#1A1A1A', '검정'], ['#DCE6F2', '하늘']], (v, live) => up('c', v || '#FBFBF9', live))));
   if (c.kind === 'phone') B.append(row('테두리', chipsEl([['black', '블랙'], ['silver', '실버'], ['white', '화이트']], S.tpl.bezel, v => { set('tpl.bezel', v); setTimeout(reopen, 0); })));
   B.append(h('div', { class: 'divider' }), row('그림자', tog('card.sh', { after: () => setTimeout(reopen, 0) })));
-  if (!c.sh) return;
-  const dial = () => { const t = (c.ang - 90) * Math.PI / 180, x = 12 + Math.cos(t) * 7, y = 12 + Math.sin(t) * 7; return `<svg class="dial" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-opacity=".25"/><path d="M12 12L${f1(x)} ${f1(y)}" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="${f1(x)}" cy="${f1(y)}" r="2" fill="currentColor"/></svg>`; };
-  const dw = h('span', { style: { display: 'flex' }, html: dial() });
-  B.append(row('진하기', slider('card.a', .05, 1, .01, pct)),
-    row('기울기', dw, rngS(c.ang, 0, 359, 1, v => { set('card.ang', v, { merge: true }); dw.innerHTML = dial(); }, v => v + '°')),
-    row('거리', slider('card.dist', 0, 30, 1, px)),
-    row('색', swRowS(c.sc, [['#000000', '검정'], ['#5B4636', '갈색'], ['#3E5C8C', '남색'], ['#B08A33', '금']], (v, live) => up('sc', v || '#000000', live))));
+  if (c.sh) { const dial = () => { const t = (c.ang - 90) * Math.PI / 180, x = 12 + Math.cos(t) * 7, y = 12 + Math.sin(t) * 7; return `<svg class="dial" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-opacity=".25"/><path d="M12 12L${f1(x)} ${f1(y)}" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="${f1(x)}" cy="${f1(y)}" r="2" fill="currentColor"/></svg>`; };
+    const dw = h('span', { style: { display: 'flex' }, html: dial() });
+    B.append(row('진하기', slider('card.a', .05, 1, .01, pct)), row('기울기', dw, rngS(c.ang, 0, 359, 1, v => { set('card.ang', v, { merge: true }); dw.innerHTML = dial(); }, v => v + '°')),
+      row('거리', slider('card.dist', 0, 30, 1, px)), row('색', swRowS(c.sc, [['#000000', '검정'], ['#5B4636', '갈색'], ['#3E5C8C', '남색'], ['#B08A33', '금']], (v, live) => up('sc', v || '#000000', live)))); }
+  if (c.kind === 'card' || c.kind === 'photo') aniSheetRows(B);
+  B.append(h('div', { class: 'divider' }), h('div', { class: 'sec-t' }, '카드 크기 · 여백')); frameSizeRows(B, 'card');
 };
+SHEETS.frame = (B) => {
+  if (!tplOn() && !cardOn()) return B.append(h('p', { class: 'hint' }, '템플릿(배경 › 템플릿)이나 카드를 켜면 여기서 크기와 여백을 정해요.'));
+  if (tplOn()) { B.append(h('div', { class: 'sec-t' }, '템플릿 · ' + FRAMES[S.tpl.id].name)); frameSizeRows(B, 'tpl'); }
+  if (cardOn()) { if (tplOn()) B.append(h('div', { class: 'divider' })); B.append(h('div', { class: 'sec-t' }, '카드 · ' + FRAMES[S.card.kind].name)); frameSizeRows(B, 'card'); }
+};
+Object.assign(SHEET_TITLE, { frame: '틀 크기 · 여백' });
 
 /* ═══════════ 색 고르기 창 (기본 색상창 대신) ═══════════ */
 const PK = { h: 0, s: 0, v: 0, init: null, live: null, done: null };
@@ -3096,6 +3496,100 @@ function bindPicker() {
   $('#pkOk').onclick = () => pkClose(true); $('#pkCancel').onclick = () => pkClose(false); $('#pkClose').onclick = () => pkClose(false);
   $('#picker').addEventListener('click', e => { if (e.target.id === 'picker') pkClose(true); });
 }
+
+/* ═══════════ 이미지 자르기 (v2 시안 "이미지 자르기") ═══════════
+   openCrop(url, { shape, ratio, lock, border }, done(dataUrl, info))
+   - 모양 8: 자유 사각 · 원 · 네모 · 둥근네모 · 별 · 하트 · 달 · 구름 / 비율: 자유 · 1:1 · 3:4 · 4:3 · 16:9
+   - 끌어서 옮기기 · 두 손가락 확대 · 확대 막대 · 90° 회전 · 좌우 반전 / 테두리: 없음 · 흰 테두리 · 그림자
+   - 결과는 투명 배경 PNG (모양 밖은 투명) */
+const CROP_SHAPES = {
+  free: { name: '자유 사각형', ic: '<rect x="4" y="5" width="16" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2"/>' },
+  circle: { name: '원', ic: '<circle cx="12" cy="12" r="8" fill="currentColor"/>', path: 'M50 0A50 50 0 1 1 50 100A50 50 0 1 1 50 0Z' },
+  square: { name: '네모', ic: '<rect x="4.5" y="4.5" width="15" height="15" fill="currentColor"/>' },
+  round: { name: '둥근네모', ic: '<rect x="4.5" y="4.5" width="15" height="15" rx="4.5" fill="currentColor"/>', path: 'M18 0H82A18 18 0 0 1 100 18V82A18 18 0 0 1 82 100H18A18 18 0 0 1 0 82V18A18 18 0 0 1 18 0Z' },
+  star: { name: '별', ic: '<path d="M12 3.5l2.6 5.5 6 .7-4.4 4.1 1.2 5.9L12 16.8 6.6 19.7l1.2-5.9L3.4 9.7l6-.7z" fill="currentColor"/>',
+    path: 'M50 2L62.6 34.8 97.6 36.6 70.4 58.8 79.4 92.6 50 73.6 20.6 92.6 29.6 58.8 2.4 36.6 37.4 34.8Z' },
+  heart: { name: '하트', ic: '<path d="M12 20C5 15.3 3.2 9.8 6.9 7.3c2.3-1.5 4.2-.3 5.1 1.6.9-1.9 2.8-3.1 5.1-1.6C20.8 9.8 19 15.3 12 20z" fill="currentColor"/>',
+    path: 'M50 96C12 72-2 46 2 26 6 6 34-2 50 22 66-2 94 6 98 26 102 46 88 72 50 96Z' },
+  moon: { name: '달', ic: '<path transform="translate(24 0) scale(-1 1)" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/>',
+    path: 'M40 0A50 50 0 1 0 100 62 40 40 0 0 1 40 0Z' },
+  cloud: { name: '구름', ic: '<path d="M7 18a4 4 0 0 1-.6-8 5.5 5.5 0 0 1 10.6-1A4.5 4.5 0 0 1 17 18z" fill="currentColor"/>',
+    path: 'M22 90A22 22 0 0 1 14 47 34 34 0 0 1 78 34 28 28 0 0 1 80 90Z' },
+};
+const CROP_RATIOS = [['free', '자유'], ['1:1', '1:1'], ['3:4', '3:4'], ['4:3', '4:3'], ['16:9', '16:9']];
+let CR = null;
+function openCrop(url, opts = {}, done) {
+  loadImgEl(url).then(img => {
+    CR = { img, url, done, shape: opts.shape || 'free', ratio: opts.ratio || (opts.shape && opts.shape !== 'free' && opts.shape !== 'square' ? '1:1' : 'free'), lock: !!opts.lock, border: opts.border || 'none', rot: 0, flip: false, z: 1, ox: 0, oy: 0 };
+    let v = $('#cropView'); if (!v) { v = h('section', { id: 'cropView', class: 'crop-view', role: 'dialog', 'aria-label': '이미지 자르기' }); document.body.append(v); }
+    v.hidden = false; document.body.classList.add('crop-open'); drawCropUi();
+  }).catch(() => toast('이미지를 열 수 없어요'));
+}
+function cropFrame() { const S0 = CR.stage || 340, m = 26, ar = CR.ratio === 'free' ? (CR.rot % 180 ? CR.img.naturalWidth / CR.img.naturalHeight : CR.img.naturalHeight / CR.img.naturalWidth) : (() => { const [a, b] = CR.ratio.split(':').map(Number); return b / a; })();
+  let w = S0 - 2 * m, hh = w * ar; if (hh > S0 - 2 * m) { hh = S0 - 2 * m; w = hh / ar; } return { x: (S0 - w) / 2, y: (S0 - hh) / 2, w, h: hh }; }
+/* 이미지가 틀을 다 덮는 최소 배율 × 확대 */
+function cropScale() { const f = cropFrame(), r90 = CR.rot % 180 !== 0, iw = r90 ? CR.img.naturalHeight : CR.img.naturalWidth, ih = r90 ? CR.img.naturalWidth : CR.img.naturalHeight; return Math.max(f.w / iw, f.h / ih) * CR.z; }
+function cropDrawImage(ctx, cx, cy, s) { ctx.save(); ctx.translate(cx, cy); ctx.rotate(CR.rot * Math.PI / 180); ctx.scale(CR.flip ? -s : s, s); ctx.drawImage(CR.img, -CR.img.naturalWidth / 2, -CR.img.naturalHeight / 2); ctx.restore(); }
+function cropPath(f) { const sh = CROP_SHAPES[CR.shape]; return sh && sh.path ? sh.path : null; }
+function drawCropStage() {
+  const cv = $('#cropCv'); if (!cv) return; const S0 = CR.stage, d = Math.min(3, devicePixelRatio || 1); cv.width = S0 * d; cv.height = S0 * d;
+  const x = cv.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.fillStyle = '#2A2A2C'; x.fillRect(0, 0, S0, S0);
+  cropDrawImage(x, S0 / 2 + CR.ox, S0 / 2 + CR.oy, cropScale());
+  const f = cropFrame(), p = cropPath(f), ov = $('#cropOv');
+  const shapeD = p ? `<path transform="translate(${f1(f.x)} ${f1(f.y)}) scale(${f1(f.w / 100)} ${f1(f.h / 100)})" d="${p}"/>` : `<rect x="${f1(f.x)}" y="${f1(f.y)}" width="${f1(f.w)}" height="${f1(f.h)}"/>`;
+  ov.innerHTML = `<defs><mask id="crm"><rect width="${S0}" height="${S0}" fill="#fff"/><g fill="#000">${shapeD}</g></mask></defs><rect width="${S0}" height="${S0}" fill="rgba(20,20,20,.52)" mask="url(#crm)"/>
+<g fill="none" stroke="#FFF" stroke-width="2" vector-effect="non-scaling-stroke">${shapeD}</g>
+<path stroke="rgba(255,255,255,.45)" d="M${f1(f.x + f.w / 3)} ${f1(f.y)}V${f1(f.y + f.h)}M${f1(f.x + f.w * 2 / 3)} ${f1(f.y)}V${f1(f.y + f.h)}M${f1(f.x)} ${f1(f.y + f.h / 3)}H${f1(f.x + f.w)}M${f1(f.x)} ${f1(f.y + f.h * 2 / 3)}H${f1(f.x + f.w)}"/>
+${p ? `<rect x="${f1(f.x)}" y="${f1(f.y)}" width="${f1(f.w)}" height="${f1(f.h)}" fill="none" stroke="rgba(255,255,255,.7)" stroke-dasharray="4 4"/>` : ''}
+<path stroke="#FFF" stroke-width="3.5" stroke-linecap="round" fill="none" d="M${f1(f.x)} ${f1(f.y + 16)}V${f1(f.y)}H${f1(f.x + 16)}M${f1(f.x + f.w - 16)} ${f1(f.y)}H${f1(f.x + f.w)}V${f1(f.y + 16)}M${f1(f.x + f.w)} ${f1(f.y + f.h - 16)}V${f1(f.y + f.h)}H${f1(f.x + f.w - 16)}M${f1(f.x + 16)} ${f1(f.y + f.h)}H${f1(f.x)}V${f1(f.y + f.h - 16)}"/>`;
+}
+function drawCropUi() {
+  const v = $('#cropView'); v.innerHTML = '';
+  const S0 = Math.min(358, innerWidth - 32); CR.stage = S0;
+  const head = h('header', { class: 'crop-head' }, h('button', { class: 'link-btn', onclick: closeCrop }, '취소'), h('h1', null, '이미지 자르기'), h('button', { class: 'crop-ok', onclick: finishCrop }, '완료'));
+  const stage = h('div', { class: 'crop-stage', style: { width: S0 + 'px', height: S0 + 'px' } }, h('canvas', { id: 'cropCv', style: { width: S0 + 'px', height: S0 + 'px' } }),
+    (() => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.id = 'cropOv'; s.setAttribute('viewBox', `0 0 ${S0} ${S0}`); s.setAttribute('aria-hidden', 'true'); return s; })(),
+    h('span', { class: 'crop-tip' }, '끌어서 옮기기 · 두 손가락으로 확대'));
+  const shapes = h('div', { class: 'crop-shapes' }, Object.entries(CROP_SHAPES).map(([k, s]) => h('button', { class: CR.shape === k ? 'on' : '', 'aria-label': s.name, 'aria-pressed': String(CR.shape === k), onclick: () => { if (CR.lock && k !== CR.shape && !['circle'].includes(CR.shape)) {} CR.shape = k; if (!CR.lock && !['free', 'square'].includes(k) && CR.ratio === 'free') CR.ratio = '1:1'; drawCropUi(); }, html: `<svg viewBox="0 0 24 24" aria-hidden="true">${s.ic}</svg>` })));
+  const ratios = h('div', { class: 'crop-ratios' }, CROP_RATIOS.map(([k, l]) => h('button', { class: CR.ratio === k ? 'on' : '', disabled: CR.lock && k !== CR.ratio, onclick: () => { CR.ratio = k; CR.ox = CR.oy = 0; drawCropUi(); } }, l)));
+  const zoom = h('input', { type: 'range', min: 1, max: 4, step: .01, value: CR.z, 'aria-label': '확대' }); zoom.addEventListener('input', () => { CR.z = +zoom.value; clampCrop(); drawCropStage(); });
+  const tools = h('div', { class: 'crop-tools' },
+    h('button', { class: 'crop-ib', 'aria-label': '90도 회전', onclick: () => { CR.rot = (CR.rot + 90) % 360; CR.ox = CR.oy = 0; drawCropUi(); }, html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/></svg>' }),
+    h('button', { class: 'crop-ib', 'aria-label': '좌우 반전', onclick: () => { CR.flip = !CR.flip; CR.ox = -CR.ox; drawCropStage(); }, html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3v18"/><path d="M9 6L3 18h6z"/><path d="M15 6l6 12h-6z" stroke-dasharray="2 2"/></svg>' }),
+    h('label', { class: 'crop-zoom' }, h('span', null, '확대'), zoom));
+  const border = h('div', { class: 'mseg' }, [['none', '없음'], ['white', '흰 테두리'], ['shadow', '그림자']].map(([k, l]) => h('button', { class: CR.border === k ? 'on' : '', onclick: () => { CR.border = k; drawCropUi(); } }, l)));
+  v.append(head, stage, h('div', { class: 'crop-sec' }, h('span', null, '모양'), shapes), h('div', { class: 'crop-sec' }, h('span', null, '비율'), ratios), tools, h('div', { class: 'crop-row' }, h('span', null, '테두리'), border));
+  bindCropStage(stage); drawCropStage();
+}
+/* 이미지가 틀 밖으로 비지 않게 */
+function clampCrop() { const f = cropFrame(), s = cropScale(), r90 = CR.rot % 180 !== 0, iw = (r90 ? CR.img.naturalHeight : CR.img.naturalWidth) * s, ih = (r90 ? CR.img.naturalWidth : CR.img.naturalHeight) * s, S0 = CR.stage;
+  const mx = Math.max(0, (iw - f.w) / 2), my = Math.max(0, (ih - f.h) / 2), fcx = f.x + f.w / 2 - S0 / 2, fcy = f.y + f.h / 2 - S0 / 2;
+  CR.ox = Math.min(fcx + mx, Math.max(fcx - mx, CR.ox)); CR.oy = Math.min(fcy + my, Math.max(fcy - my, CR.oy)); }
+function bindCropStage(el) {
+  const P = new Map(); let g = null;
+  el.addEventListener('pointerdown', e => { el.setPointerCapture(e.pointerId); P.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (P.size === 2) { const [a, b] = [...P.values()]; g = { pinch: true, d: Math.hypot(a.x - b.x, a.y - b.y), z: CR.z }; } else g = { x: e.clientX, y: e.clientY, ox: CR.ox, oy: CR.oy }; });
+  el.addEventListener('pointermove', e => { if (!P.has(e.pointerId) || !g) return; P.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (g.pinch && P.size === 2) { const [a, b] = [...P.values()]; CR.z = Math.max(1, Math.min(4, g.z * Math.hypot(a.x - b.x, a.y - b.y) / g.d)); const zi = $('.crop-zoom input'); if (zi) zi.value = CR.z; }
+    else if (!g.pinch) { CR.ox = g.ox + e.clientX - g.x; CR.oy = g.oy + e.clientY - g.y; }
+    clampCrop(); drawCropStage(); });
+  const up = e => { P.delete(e.pointerId); if (P.size < 2 && g && g.pinch) g = null; if (!P.size) g = null; };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  el.addEventListener('wheel', e => { e.preventDefault(); CR.z = Math.max(1, Math.min(4, CR.z * (e.deltaY < 0 ? 1.06 : .94))); clampCrop(); drawCropStage(); const zi = $('.crop-zoom input'); if (zi) zi.value = CR.z; }, { passive: false });
+}
+function finishCrop() {
+  const f = cropFrame(), s = cropScale(), q = Math.max(1, Math.min(4, 1 / s, 1400 / Math.max(f.w, f.h))), b = CR.border === 'white' ? Math.max(f.w, f.h) * .035 : CR.border === 'shadow' ? Math.max(f.w, f.h) * .06 : 0;
+  const cv = document.createElement('canvas'); cv.width = Math.round((f.w + 2 * b) * q); cv.height = Math.round((f.h + 2 * b) * q);
+  const x = cv.getContext('2d'); x.scale(q, q); x.translate(b - f.x, b - f.y);
+  const p = cropPath(f), shape = () => { if (p) { const pp = new Path2D(); pp.addPath(new Path2D(p), new DOMMatrix([f.w / 100, 0, 0, f.h / 100, f.x, f.y])); return pp; } const pp = new Path2D(); pp.rect(f.x, f.y, f.w, f.h); return pp; };
+  const path = shape();
+  if (CR.border === 'white') { x.save(); x.lineJoin = 'round'; x.lineWidth = b * 2; x.strokeStyle = '#FFFFFF'; x.stroke(path); x.fillStyle = '#FFFFFF'; x.fill(path); x.restore(); }
+  if (CR.border === 'shadow') { x.save(); x.shadowColor = 'rgba(0,0,0,.28)'; x.shadowBlur = b * .9 * q; x.shadowOffsetY = b * .35 * q; x.fillStyle = '#FFFFFF'; x.fill(path); x.restore(); }
+  x.save(); x.clip(path); cropDrawImage(x, CR.stage / 2 + CR.ox, CR.stage / 2 + CR.oy, s); x.restore();
+  const out = cv.toDataURL('image/png'), done = CR.done, info = { ar: cv.height / cv.width, shape: CR.shape };
+  closeCrop(); if (done) done(out, info);
+}
+function closeCrop() { const v = $('#cropView'); if (v) { v.hidden = true; v.innerHTML = ''; } document.body.classList.remove('crop-open'); }
 
 /* ═══════════ 이미지 저장 (v1 정밀맞춤 파이프라인 이식) ═══════════
    html2canvas는 클론 문서에서 잰 좌표에 메인 문서 폰트로 글자를 다시 그린다.
@@ -3193,8 +3687,14 @@ function freezeTextLayout() {
   });
   if (!plans.length) return false;
   for (const { node, items } of plans) { const frag = document.createDocumentFragment();
+    /* 글자를 inline-block으로 굳히면 부모의 밑줄 · 취소선이 안 내려오고, 한글 기울임은 저장에서 빠질 수 있다 → 글자마다 직접 단다 */
+    const pe = node.parentElement, deco = [pe && pe.closest('u, ins') ? 'underline' : '', pe && pe.closest('s, del, strike') ? 'line-through' : ''].filter(Boolean).join(' ');
+    const cs = pe ? getComputedStyle(pe) : null, ital = cs && cs.fontStyle !== 'normal', ulOff = cs ? (parseFloat(cs.fontSize) || 12) * .18 : 2;
     for (const m of items) { if (m.needBr) { const br = document.createElement('br'); br.setAttribute('data-frozen', '1'); frag.appendChild(br); } if (m.skip) continue;
-      const s = document.createElement('span'); s.setAttribute('data-glyph', '1'); s.style.cssText = 'display:inline-block;width:' + m.adv + 'px;white-space:pre;letter-spacing:normal;word-spacing:normal;text-indent:0;vertical-align:baseline'; s.textContent = m.ch; frag.appendChild(s); }
+      const s = document.createElement('span'); s.setAttribute('data-glyph', '1'); s.style.cssText = 'display:inline-block;width:' + m.adv + 'px;white-space:pre;letter-spacing:normal;word-spacing:normal;text-indent:0;vertical-align:baseline';
+      if (deco) { s.style.textDecorationLine = deco; s.style.textDecorationThickness = '1px'; s.style.textUnderlineOffset = ulOff.toFixed(2) + 'px'; s.style.textDecorationColor = 'currentColor'; }
+      if (ital && /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF\u3040-\u30FF\u4E00-\u9FFF]/.test(m.ch)) { s.style.fontStyle = 'normal'; s.style.transform = 'skewX(-11deg)'; s.style.transformOrigin = '50% 85%'; }
+      s.textContent = m.ch; frag.appendChild(s); }
     if (node.parentNode) node.parentNode.replaceChild(frag, node); }
   boxes.forEach(([el, w]) => { if (w > 0) { el.style.boxSizing = 'border-box'; el.style.width = w + 'px'; el.style.flex = '0 0 auto'; el.style.maxWidth = 'none'; } });
   F().style.letterSpacing = 'normal'; F().style.wordSpacing = 'normal';
@@ -3220,7 +3720,7 @@ async function ensureFontsReady() {
 async function rasterizeSvgs(scale) {
   const k = Math.max(2, scale * 2);   // 넉넉히 키워 그린 뒤 넣어 가장자리를 매끈하게
   for (const svg of [...F().querySelectorAll('svg')]) {
-    const r = svg.getBoundingClientRect(), w = r.width, hh = r.height; if (!w || !hh) continue;
+    const r = svg.getBoundingClientRect(), inStk = svg.closest('.stk'), w = inStk ? inStk.offsetWidth : r.width, hh = inStk ? inStk.offsetHeight : r.height; if (!w || !hh) continue;
     const cl = svg.cloneNode(true); cl.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
     if (!cl.getAttribute('viewBox')) cl.setAttribute('viewBox', `0 0 ${w} ${hh}`);
     cl.setAttribute('width', Math.round(w * k)); cl.setAttribute('height', Math.round(hh * k)); cl.removeAttribute('style'); cl.removeAttribute('class');
@@ -3315,7 +3815,7 @@ async function exportImage(which = 'one') {
     view.scrollTop = 0;
     for (let n = 0; n < pages.length; n++) {
       if (pages.length > 1) btn.textContent = `저장 중 ${n + 1}/${pages.length}`;
-      PAGE.cur = pages[n]; renderBoard(); await raf2();
+      usePage(pages[n]); renderBoard(); if (S.pages.sep) await paintBg(); await raf2();
       document.body.classList.add('exporting'); board.style.transform = 'none'; F().setAttribute('contenteditable', 'false');
       const r = await captureBoard(h2c);
       results.push({ ...r, page: pages[n] });
@@ -3325,7 +3825,7 @@ async function exportImage(which = 'one') {
     console.error('export', err); toast('저장 실패 · ' + (err && err.message || err), 'err');
   } finally {
     document.body.classList.remove('exporting'); F().classList.remove('xf-off'); F().setAttribute('contenteditable', LY.on ? 'false' : 'true'); F().style.letterSpacing = ''; F().style.wordSpacing = '';
-    PAGE.cur = cur; renderBoard(); await paintBg();
+    usePage(cur); renderBoard(); await paintBg();
     btn.textContent = old; btn.disabled = false; EXPORTING = false;
   }
   if (!results.length) return;
@@ -3388,7 +3888,9 @@ function contentBox() { const bs = txtBlocks().map(rawBox); if (!bs.length) { co
   const x0 = Math.min(...bs.map(b => b.x)), y0 = Math.min(...bs.map(b => b.y)), x1 = Math.max(...bs.map(b => b.x + b.w)), y1 = Math.max(...bs.map(b => b.y + b.h));
   return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; }
 /* 전체 묶음의 기준점 = 글 덩어리 가운데 */
-function grpOrigin() { const c = contentBox(); return { x: c.x + c.w / 2, y: c.y + c.h / 2 }; }
+function grpBox() { const bs = [contentBox(), ...(typeof frameBoxes === 'function' ? frameBoxes() : [])];
+  const x0 = Math.min(...bs.map(b => b.x)), y0 = Math.min(...bs.map(b => b.y)), x1 = Math.max(...bs.map(b => b.x + b.w)), y1 = Math.max(...bs.map(b => b.y + b.h)); return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; }
+function grpOrigin() { const c = grpBox(); return { x: c.x + c.w / 2, y: c.y + c.h / 2 }; }
 function grpMap(p) { const T = S.layout.txt, O = LY.g || grpOrigin(), v = rot((p.x - O.x) * (T.s || 1), (p.y - O.y) * (T.s || 1), T.r || 0); return { x: O.x + (T.dx || 0) + v.x, y: O.y + (T.dy || 0) + v.y }; }
 function applyLayoutXf() {
   const f = $('#flow'); if (!f) return;
@@ -3397,15 +3899,18 @@ function applyLayoutXf() {
   f.style.transformOrigin = `${f1(O.x - fb.x)}px ${f1(O.y - fb.y)}px`;
   f.style.transform = xfCss(S.layout.txt);
   $$('[data-k]', f).forEach(el => { el.style.transform = xfCss(S.layout.para[el.dataset.k]); });
+  if (typeof syncFreeXf === 'function') syncFreeXf();
 }
 /* 지금 고른 것의 화면 모양: 가운데 · 크기 · 각도 (판 좌표) */
 function selGeo(sel = LY.sel) {
   if (!sel) return null; const T = S.layout.txt;
-  if (sel.t === 'grp') { const c = contentBox(), m = grpMap({ x: c.x + c.w / 2, y: c.y + c.h / 2 }); return { cx: m.x, cy: m.y, w: c.w * (T.s || 1), h: c.h * (T.s || 1), r: T.r || 0 }; }
+  if (sel.t === 'grp') { const c = grpBox(), m = grpMap({ x: c.x + c.w / 2, y: c.y + c.h / 2 }); return { cx: m.x, cy: m.y, w: c.w * (T.s || 1), h: c.h * (T.s || 1), r: T.r || 0 }; }
   if (sel.t === 'para') { const el = $(`#flow [data-k="${CSS.escape(sel.k)}"]`); if (!el) return null; const b = rawBox(el), P = S.layout.para[sel.k] || XF0;
     const m = grpMap({ x: b.x + b.w / 2 + (P.dx || 0), y: b.y + b.h / 2 + (P.dy || 0) }), k = (T.s || 1) * (P.s || 1); return { cx: m.x, cy: m.y, w: b.w * k, h: b.h * k, r: (T.r || 0) + (P.r || 0) }; }
   if (sel.t === 'note') { const el = $(`#flow .note-box[data-id="${sel.id}"]`); if (!el) return null; const b = rawBox(el), m = grpMap({ x: b.x + b.w / 2, y: b.y + b.h / 2 }); return { cx: m.x, cy: m.y, w: b.w * (T.s || 1), h: b.h * (T.s || 1), r: T.r || 0 }; }
-  const st = stkById(sel.id); return st ? { cx: st.x, cy: st.y, w: st.w, h: st.h, r: st.r || 0 } : null;
+  const st = stkById(sel.id); if (!st) return null;
+  if (st.bind) { const m = grpMap({ x: st.x, y: st.y }), k = T.s || 1; return { cx: m.x, cy: m.y, w: st.w * k, h: st.h * k, r: (T.r || 0) + (st.r || 0) }; }
+  return { cx: st.x, cy: st.y, w: st.w, h: st.h, r: st.r || 0 };
 }
 const stkById = id => (S.stickers || []).find(s => s.id === id);
 const aabb = g => { const a = Math.abs(g.r * Math.PI / 180), W = Math.abs(g.w * Math.cos(a)) + Math.abs(g.h * Math.sin(a)), H = Math.abs(g.w * Math.sin(a)) + Math.abs(g.h * Math.cos(a)); return { x0: g.cx - W / 2, x1: g.cx + W / 2, y0: g.cy - H / 2, y1: g.cy + H / 2, cx: g.cx, cy: g.cy }; };
@@ -3417,17 +3922,19 @@ function drawLySel() {
   if (!g) return;
   const k = 1 / BOARD_SCALE;
   Object.assign(box.style, { left: f1(g.cx - g.w / 2) + 'px', top: f1(g.cy - g.h / 2) + 'px', width: f1(g.w) + 'px', height: f1(g.h) + 'px', transform: `rotate(${f1(g.r)}deg)`, '--hk': k });
-  box.classList.toggle('grp', LY.sel.t === 'grp'); box.classList.toggle('free', LY.sel.t === 'stk' && (stkById(LY.sel.id) || {}).t === 'shape');
+  box.classList.toggle('grp', LY.sel.t === 'grp'); box.classList.toggle('free', LY.sel.t === 'stk' && ['shape', 'tape'].includes((stkById(LY.sel.id) || {}).t));
   box.querySelector('.ly-rs').hidden = box.querySelector('.ly-rt').hidden = LY.sel.t === 'note';
   /* 도구줄 */
   mini.innerHTML = ''; const B = (t, fn, cls) => mini.append(h('button', { class: cls || '', onclick: e => { e.stopPropagation(); fn(); } }, t)), SEP = () => mini.append(h('span', { class: 'sep' }));
   const s = LY.sel;
-  if (s.t === 'grp') { B('카드', () => openSheet('card')); SEP(); B('문단씩 옮기기', () => setLyMode('para')); if (!isIdent(S.layout.txt)) { SEP(); B('원래 자리', () => { checkpoint(); S.layout.txt = { ...XF0 }; afterLy(); }); } }
+  if (s.t === 'grp') { B('카드', () => openSheet('card')); B('틀 크기', () => openSheet('frame')); SEP(); B('문단씩 옮기기', () => setLyMode('para')); if (!isIdent(S.layout.txt)) { SEP(); B('원래 자리', () => { checkpoint(); S.layout.txt = { ...XF0 }; afterLy(); }); } }
   else if (s.t === 'para') { B('전체로 옮기기', () => setLyMode('all')); if (!isIdent(S.layout.para[s.k])) { SEP(); B('원래 자리', () => { checkpoint(); delete S.layout.para[s.k]; afterLy(); }); } }
   else if (s.t === 'note') { B('주석 고치기', () => { setLy(false); setView('preview'); if (typeof selectNote === 'function') selectNote(s.id); openSheet('note'); }); }
   else { const st = stkById(s.id); if (!st) return;
     if (['bubble', 'shape', 'tape', 'player', 'pager', 'script'].includes(st.t)) B('편집', () => editSticker(st));
-    B((st.layer === 'below' ? '글씨 뒤' : '글씨 위') + ' ▾', () => { checkpoint(); st.layer = st.layer === 'below' ? 'above' : 'below'; afterLy(true); toast('놓는 위치: ' + (st.layer === 'below' ? '글씨 뒤' : '글씨 위')); });
+    if (st.t === 'img') B('자르기', () => recropSticker(st));
+    B(layerName(stkLayerOf(st)) + ' ▾', () => { const Ls = layerList(), n = Ls[(Ls.indexOf(stkLayerOf(st)) + 1) % Ls.length]; checkpoint(); setStkLayer(st, n); afterLy(true); toast('놓는 위치: ' + layerName(n)); });
+    B(st.bind ? '묶음 풀기' : '글과 묶기', () => { checkpoint(); setStkBind(st, !st.bind); afterLy(true); toast(st.bind ? '글과 묶었어요. 글을 옮기면 같이 움직여요' : '묶음을 풀었어요. 글을 옮겨도 제자리에 있어요'); }, st.bind ? 'on' : '');
     SEP(); B('맨 앞', () => { checkpoint(); S.stickers = S.stickers.filter(x => x !== st).concat(st); afterLy(true); });
     B('복제', () => { checkpoint(); const c = JSON.parse(JSON.stringify(st)); c.id = 'k' + uid(); c.x += 14; c.y += 14; S.stickers.push(c); LY.sel = { t: 'stk', id: c.id }; afterLy(true); });
     B('삭제', () => { checkpoint(); S.stickers = S.stickers.filter(x => x !== st); LY.sel = null; afterLy(true); }, 'danger'); }
@@ -3444,6 +3951,7 @@ function setLy(on) {
   const f = $('#flow'); f.setAttribute('contenteditable', on ? 'false' : 'true');
   if (on) { if (typeof hideTalk === 'function') hideTalk(); if (typeof MULTI !== 'undefined' && MULTI) endMulti(); closeSheet(); getSelection().removeAllRanges(); $('#fmtBar').hidden = true; }
   else closeSheet();
+  $$('.seg-mode button').forEach(b => b.setAttribute('aria-selected', String(on ? b.dataset.view === 'layout' : b.dataset.view === VIEW))); moonFace();
   $$('#lyModeSeg button').forEach(b => b.classList.toggle('on', b.dataset.m === S.layout.mode));
   $('#lyBar [data-ly="snap"]').classList.toggle('on', S.layout.snap !== false);
   drawLySel();
@@ -3457,7 +3965,7 @@ function hitSel(e) {
     if (!$('#board').contains(el)) continue;
     const sk = el.closest('.stk'); if (sk) return { t: 'stk', id: sk.dataset.id };
     const nb = el.closest('.note-box'); if (nb) return { t: 'note', id: nb.dataset.id };
-    if (el.closest('.card-frame')) return { t: 'grp' };
+    if (el.closest('.frame-el')) return { t: 'grp' };
     const pk = el.closest('#flow [data-k]'); if (pk) { const top = pk.closest('#flow > .stack > [data-k], #flow > .ttl-block, #flow > .credit-block') || pk; return S.layout.mode === 'para' ? { t: 'para', k: top.dataset.k } : { t: 'grp' }; }
   }
   return null;
@@ -3476,6 +3984,7 @@ function lyMove(s, v0, dx, dy) {
   if (s.t === 'para' || s.t === 'note') { const l = rot(dx, dy, -(T.r || 0)), k = T.s || 1;
     if (s.t === 'para') return { ...v0, dx: v0.dx + l.x / k, dy: v0.dy + l.y / k };
     const f = $('#flow'); return { fx: v0.fx + l.x / k / f.offsetWidth, fy: v0.fy + l.y / k / f.offsetHeight }; }
+  if (s.t === 'stk' && (stkById(s.id) || {}).bind) { const l = rot(dx, dy, -(T.r || 0)), k = T.s || 1; return { ...v0, x: v0.x + l.x / k, y: v0.y + l.y / k }; }
   return { ...v0, x: v0.x + dx, y: v0.y + dy };
 }
 function lyScaleRot(s, v0, k, da) {
@@ -3536,7 +4045,8 @@ function bindLayout() {
   });
   handle('.ly-rs', (e, st) => {
     const s = LY.sel, sk = s.t === 'stk' && stkById(s.id);
-    if (sk && sk.t === 'shape') { const l = rot(e.clientX - st.c.x, e.clientY - st.c.y, -(st.v0.r || 0)); lySet(s, { ...st.v0, w: Math.max(8, Math.abs(l.x) * 2 / BOARD_SCALE), h: Math.max(6, Math.abs(l.y) * 2 / BOARD_SCALE) }); return; }
+    if (sk && (sk.t === 'shape' || sk.t === 'tape')) { const mid = !!sk.bind, T = S.layout.txt, k = (mid ? T.s || 1 : 1) * BOARD_SCALE, l = rot(e.clientX - st.c.x, e.clientY - st.c.y, -((st.v0.r || 0) + (mid ? T.r || 0 : 0)));
+      lySet(s, { ...st.v0, w: Math.max(8, Math.abs(l.x) * 2 / k), h: Math.max(6, Math.abs(l.y) * 2 / k) }); return; }
     lySet(s, lyScaleRot(s, st.v0, Math.hypot(e.clientX - st.c.x, e.clientY - st.c.y) / st.d0, 0)); });
   handle('.ly-rt', (e, st) => { let da = Math.atan2(e.clientY - st.c.y, e.clientX - st.c.x) * 180 / Math.PI - st.a0;
     if (S.layout.snap !== false) { const a = st.g.r + da; for (const t of [-180, -90, 0, 90, 180]) if (Math.abs(a - t) < 4) da = t - st.g.r; }
@@ -3560,12 +4070,26 @@ function bindLayout() {
   $('#stage').addEventListener('scroll', () => LY.on && drawLySel(), { passive: true });
 }
 
+/* ── 놓는 위치: 틀(템플릿 · 카드)이 있으면 3겹, 없으면 2겹 ── */
+const hasFrame = () => !!(typeof FL !== 'undefined' && FL && FL.plan && FL.plan.length);
+const layerList = () => hasFrame() ? ['above', 'mid', 'below'] : ['above', 'below'];
+const layerName = l => hasFrame() ? { above: '글씨 위', mid: '글씨 뒤 · 카드 위', below: '카드 뒤' }[l] : { above: '글씨 위', mid: '글씨 뒤', below: '글씨 뒤' }[l];
+/* 놓는 위치 바꾸기: 좌표는 묶음 여부만 따르므로 그대로 */
+function setStkLayer(st, n) { if (stkLayerOf(st) === n) return; st.layer = n;
+  const R = S.ui.recentStk || []; const r = R.find(x => stkKey(x.t, x.o) === stkKey(st.t, st.o)); if (r) r.layer = n; }
+/* 글과 묶기 ↔ 풀기: 판 좌표 ↔ 글 안 좌표 바꾸면서 보이는 자리는 그대로 */
+function setStkBind(st, on) { if (!!st.bind === on) return; const T = S.layout.txt; const was = st.bind ? 'mid' : '', n = on ? 'mid' : '';
+  if (was === 'mid') { const m = grpMap({ x: st.x, y: st.y }); st.x = m.x; st.y = m.y; st.w *= T.s || 1; st.h *= T.s || 1; st.r = (st.r || 0) + (T.r || 0); }
+  if (n === 'mid') { const O = LY.g || grpOrigin(), k = T.s || 1, v = rot(st.x - O.x - (T.dx || 0), st.y - O.y - (T.dy || 0), -(T.r || 0)); st.x = O.x + v.x / k; st.y = O.y + v.y / k; st.w /= k; st.h /= k; st.r = (st.r || 0) - (T.r || 0); }
+  st.bind = on || undefined; }
+
 /* ── 스티커 붙이기 · 편집 ── */
-function addSticker(t, o) {
+function addSticker(t, o, layer) {
   checkpoint(); const sz = stkDefaultSize(t, o), W = S.board.width, H = $('#board').offsetHeight;
-  const st = { id: 'k' + uid(), t, o: JSON.parse(JSON.stringify(o)), x: W / 2, y: Math.min(H * .45, H - sz.h / 2), w: sz.w, h: sz.h, r: 0, layer: t === 'shape' ? 'below' : 'above', page: PAGE.cur };
-  S.stickers.push(st);
-  const R = S.ui.recentStk || (S.ui.recentStk = []); const key = JSON.stringify([t, st.o]); const i = R.findIndex(x => JSON.stringify([x.t, x.o]) === key); if (i >= 0) R.splice(i, 1); R.unshift({ t, o: st.o }); R.length = Math.min(R.length, 10);
+  const st = { id: 'k' + uid(), t, o: JSON.parse(JSON.stringify(o)), x: W / 2, y: Math.min(H * .45, H - sz.h / 2), w: sz.w, h: sz.h, r: 0, layer: 'above', page: PAGE.cur };
+  const want = layer || (t === 'shape' ? 'below' : 'above');
+  S.stickers.push(st); if (want !== 'above') setStkLayer(st, layerList().includes(want) ? want : 'below');
+  const R = S.ui.recentStk || (S.ui.recentStk = []); const key = JSON.stringify([t, st.o]); const i = R.findIndex(x => JSON.stringify([x.t, x.o]) === key); if (i >= 0) R.splice(i, 1); R.unshift({ t, o: st.o, layer: st.layer }); R.length = Math.min(R.length, 10);
   persist(); renderStickers(); if (!LY.on) setLy(true); else closeSheet(); LY.sel = { t: 'stk', id: st.id }; drawLySel(); toast(stkName(st) + ' 붙였어요');
 }
 function editSticker(st) { SHEET.tab.stkEdit = st.id; if (st.t === 'shape') openSheet('shape'); else { SHEET.tab.stk = { bubble: 'make', tape: 'clip', player: 'player', pager: 'pager', script: 'deco' }[st.t] || 'make'; if (st.t === 'script') SHEET.tab.stkDeco = 'xmas'; openSheet('sticker'); } }
@@ -3580,7 +4104,7 @@ async function libLoad() {
   LIB.loaded = true;
 }
 function snapshotDoc() { const st = JSON.parse(JSON.stringify(S)); delete st.ui; return st; }
-function docRefs(st) { return [st.bg && st.bg.image && st.bg.image.id, ...(st.chars || []).flatMap(c => [c.av && c.av.img, c.av && c.av.src]), ...stkRefs(st)].filter(Boolean); }
+function docRefs(st) { return [st.bg && st.bg.image && st.bg.image.id, ...(st.chars || []).flatMap(c => [c.av && c.av.img, c.av && c.av.src]), ...stkRefs(st), st.tpl && st.tpl.av].filter(Boolean); }
 function cleanLine(t) { return t.replace(/^["“”'‘’「『*\s]+|["“”'’」』*\s]+$/g, ''); }
 function docTitle() {
   if (S.title.on && S.title.text.trim()) return S.title.text.trim().slice(0, 40);
@@ -3633,7 +4157,7 @@ async function openDoc(id) {
   await libSaveNow();
   const rec = LIB.list.find(d => d.id === id); if (!rec) return;
   const ui = S.ui; S = deepMerge(DEFAULT, JSON.parse(rec.json)); S.ui = ui; S.ui.docId = id;
-  HIST.undo = []; HIST.redo = []; PAGE.cur = 0; SEL_NOTE = null;
+  HIST.undo = []; HIST.redo = []; PAGE.cur = 0; SEL_NOTE = null; pdApply(0);
   afterRestore(); closeSheet(); setView(S.src.trim() ? 'preview' : 'input'); toast(`“${rec.title}” 열었어요`);
 }
 async function newDoc(ask) {
@@ -3702,16 +4226,17 @@ SHEETS.library = (B, R) => {
 /* 백업 */
 async function exportBackup() {
   await libSaveNow();
-  const refs = new Set([...LIB.list.flatMap(d => d.refs || []), ...docRefs(S), ...(S.ui.presets || []).flatMap(p => [p.av.img, p.av.src])].filter(Boolean));
+  const myStk = S.ui.myStk || [], favStk = S.ui.favStk || [];
+  const refs = new Set([...LIB.list.flatMap(d => d.refs || []), ...docRefs(S), ...(S.ui.presets || []).flatMap(p => [p.av.img, p.av.src]), ...myStk.flatMap(m => [m.id, m.src]), ...favStk.flatMap(r => stkRefs({ stickers: [r] })), ...(S.ui.looks || []).flatMap(p => lookRefs(p.look))].filter(Boolean));
   const images = {}; refs.forEach(k => { if (IMG[k]) images[k] = IMG[k]; });
-  const data = { app: 'darlog', v: 1, exported: Date.now(), docs: LIB.list, images, presets: S.ui.presets || [] };
+  const data = { app: 'darlog', v: 2, exported: Date.now(), docs: LIB.list, images, presets: S.ui.presets || [], myStk, favStk, looks: S.ui.looks || [] };
   const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
   const d = new Date(), p2 = n => String(n).padStart(2, '0'), name = `darlog_backup_${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}.json`;
   const file = new File([blob], name, { type: 'application/json' });
   let done = false;
   if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'DARLOG 백업' }); done = true; } catch (e) { if (e && e.name === 'AbortError') return; } }
   if (!done) { const url = URL.createObjectURL(blob), a = h('a', { href: url, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); }
-  S.ui.lastBackup = Date.now(); persist(); toast(`글 ${LIB.list.length}개를 백업했어요`); reopen();
+  S.ui.lastBackup = Date.now(); persist(); toast(`글 ${LIB.list.length}개${myStk.length ? ` · 내 스티커 ${myStk.length}개` : ''}를 백업했어요`); reopen();
 }
 async function importBackup() {
   const f = await pickFile('application/json,.json'); if (!f) return;
@@ -3726,7 +4251,143 @@ async function importBackup() {
     await idbTx('docs', 'readwrite', s => s.put(d)); LIB.list = LIB.list.filter(x => x.id !== d.id).concat(d); ex ? updated++ : added++;
   }
   const P = S.ui.presets || (S.ui.presets = []); for (const p of (data.presets || [])) if (!P.some(x => x.id === p.id)) P.push(p);
-  persist(); toast(`새 글 ${added}개 · 바뀐 글 ${updated}개를 불러왔어요`); reopen();
+  const M = S.ui.myStk || (S.ui.myStk = []); let ms = 0; for (const m of (data.myStk || [])) if (m && m.id && !M.some(x => x.id === m.id)) { M.push(m); ms++; }
+  const LKS = S.ui.looks || (S.ui.looks = []); for (const p of (data.looks || [])) if (p && !LKS.some(x => x.id === p.id)) LKS.push(p);
+  const FV = S.ui.favStk || (S.ui.favStk = []); for (const r of (data.favStk || [])) if (r && !FV.some(x => JSON.stringify([x.t, x.o]) === JSON.stringify([r.t, r.o]))) FV.push(r);
+  persist(); toast(`새 글 ${added}개 · 바뀐 글 ${updated}개${ms ? ` · 내 스티커 ${ms}개` : ''}를 불러왔어요`); reopen();
+}
+
+/* ═══════════ ★ 프리셋: 추천 조합 + 내 프리셋 (꾸미기 › 프리셋) ═══════════
+   프리셋 = 꾸미기 전체(글꼴 · 색 · 효과 · 판 · 배경 · 띠/테두리 · 제목 모양 · 주석 모양 · 구분선 · 말풍선 · 템플릿 · 카드).
+   글 · 제목 글자 · 주석 · 스티커 · 인물 · 배치는 넣지 않는다. 저장 위치 S.ui.looks (모두 초기화해도 남음) */
+const LOOK_KEYS = ['style', 'colors', 'fx', 'board', 'bg', 'deco', 'noteStyle', 'hr', 'bubble', 'sms', 'tpl', 'card'];
+const TITLE_TEXT = ['on', 'text', 'sub', 'html', 'subHtml'];
+const clone = o => JSON.parse(JSON.stringify(o));
+function lookPick() {
+  const L = {}; LOOK_KEYS.forEach(k => L[k] = clone(S[k]));
+  delete L.tpl.av; delete L.tpl.cm; delete L.tpl.cmOn;
+  L.title = clone(S.title); TITLE_TEXT.forEach(k => delete L.title[k]);
+  return L;
+}
+function lookApply(L, msg) {
+  checkpoint();
+  LOOK_KEYS.forEach(k => { if (!L[k]) return; const keep = k === 'tpl' ? { av: S.tpl.av, cm: S.tpl.cm, cmOn: S.tpl.cmOn } : {};
+    S[k] = deepMerge(DEFAULT[k], Object.assign(clone(L[k]), keep)); });
+  if (L.title) { const t = {}; TITLE_TEXT.forEach(k => t[k] = S.title[k]); S.title = deepMerge(DEFAULT.title, Object.assign(clone(L.title), t)); }
+  if (typeof ensureFont === 'function') { ensureFont(S.style.font); if (S.title.font !== 'same') ensureFont(S.title.font); }
+  persist(); renderAll(); if (msg) toast(msg);
+}
+const lookRefs = L => [L && L.bg && L.bg.image && L.bg.image.id].filter(Boolean);
+
+/* ── 추천 조합: 배경 · 틀 · 글꼴 (+ 스티커) 묶음. tags로 글 분위기 · 길이에 맞춘다 ── */
+const GP = n => { const g = GRAD_PRESETS.find(x => x[0] === n); return { type: 'grad', grad: { stops: g[1].map(([c, p]) => ({ c, p })), angle: g[2], dir: 'linear' } }; };
+const COMBOS = [
+  { id: 'dawncam', name: '새벽 디카', bg: GP('새벽'), tpl: 'cam', font: 'gowun-dodum', tags: ['calm', 'short'], bgN: '그라데이션' },
+  { id: 'nightplayer', name: '밤의 플레이어', bg: { type: 'solid', solid: '#202127', noise: { on: true, amt: .35 } }, tpl: 'player', font: 'song-myung', tags: ['night', 'short'], bgN: '노이즈' },
+  { id: 'monoorbit', name: '모노 궤도', bg: { type: 'design', design: { id: 'orbit' } }, deco: { border: { on: true, color: '#9A9A94', width: 1.5 } }, font: 'maruburi', tags: ['calm', 'night', 'long'], bgN: '궤도 도트 · 회색 테두리' },
+  { id: 'starnote', name: '별 점선 노트', bg: { type: 'design', design: { id: 'stardots' } }, deco: { band: { on: true, pattern: 'solid', pos: 'both', color: '#151515' } }, font: 'nanum-pen', tags: ['cute', 'night'], bgN: '별 점선 · 검정 띠', stk: { t: 'deco', o: { k: 'sparks' } } },
+  { id: 'pinkletter', name: '분홍 편지', bg: { type: 'solid', solid: '#F6E3E3' }, card: 'card', font: 'gabia-maeum', tags: ['love', 'long'], bgN: '단색 · 카드' },
+  { id: 'moonlightcard', name: '달빛 카드', bg: GP('달빛'), card: 'card', font: 'ridibatang', tags: ['night', 'long'], bgN: '그라데이션 · 카드' },
+  { id: 'paperdiary', name: '종이 일기', bg: { type: 'design', design: { id: 'paper' } }, font: 'gabia-gosran', tags: ['calm', 'long'], bgN: '종이 질감' },
+  { id: 'typewriter', name: '타자기 메모', bg: { type: 'solid', solid: '#F4EFE6' }, card: 'card', font: 'gabia-nul', tags: ['calm', 'long', 'talk'], bgN: '단색 · 카드' },
+  { id: 'onefeed', name: '피드 한 장', bg: { type: 'solid', solid: '#EDEBE6' }, tpl: 'feed', font: 'line-seed', tags: ['short', 'talk'], bgN: '단색 · 피드' },
+  { id: 'snownight', name: '눈 오는 밤', bg: { type: 'design', design: { id: 'snowfall' } }, font: 'gowun-batang', tags: ['winter', 'night'], bgN: '픽셀 눈송이' },
+  { id: 'peachphone', name: '복숭아 폰', bg: GP('복숭아'), tpl: 'phone', font: 'pretendard', tags: ['cute', 'short', 'love'], bgN: '그라데이션 · 휴대폰' },
+  { id: 'minttl', name: '민트 타임라인', bg: GP('민트'), tpl: 'tl', font: 'suit', tags: ['talk', 'short'], bgN: '그라데이션 · 타임라인' },
+  { id: 'halftone', name: '하프톤 포스터', bg: { type: 'design', design: { id: 'halftone' } }, font: 'cafe24-proslim', tags: ['calm', 'short'], bgN: '하프톤' },
+  { id: 'blurflake', name: '흐린 눈송이', bg: { type: 'design', design: { id: 'blurflake' } }, card: 'card', font: 'nsq-round', tags: ['winter', 'cute'], bgN: '흐린 눈송이 · 카드', stk: { t: 'deco', o: { k: 'patch' } } },
+  { id: 'sunsetphoto', name: '노을 사진', bg: GP('노을'), tpl: 'photo', font: 'gowun-batang', tags: ['love', 'calm'], bgN: '그라데이션 · 사진' },
+  { id: 'heartdots', name: '하트 점선', bg: { type: 'design', design: { id: 'heartdots' } }, font: 'gaegu', tags: ['love', 'cute'], bgN: '하트 점선', stk: { t: 'pixel', o: { k: 'chick' } } },
+];
+/* 글을 보고 붙이는 꼬리표 */
+function textMood() {
+  const t = S.src || '', m = new Set();
+  if (/밤|달빛|달이|별|새벽|어둠|잠들|꿈/.test(t)) m.add('night');
+  if (/눈이|눈 오|눈송이|겨울|크리스마스|추워|춥다|눈사람/.test(t)) m.add('winter');
+  if (/사랑|좋아해|보고 ?싶|안아|입맞|설레/.test(t)) m.add('love');
+  if (/귀여|ㅋㅋ|ㅎㅎ|헤헤|♡|!{2,}/.test(t)) m.add('cute');
+  const len = t.replace(/\s/g, '').length; m.add(len > 500 ? 'long' : 'short');
+  if ((t.match(/^\s*["“]/gm) || []).length >= 4) m.add('talk');
+  if (m.size < 2) m.add('calm');
+  return m;
+}
+/* 고정 칩 · 섞기 상태 (시트를 다시 그려도 유지) */
+const REC = { seed: 1, lock: { font: false, bg: false, tpl: false, stk: false }, on: null, shown: [] };
+function rnd(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+function recPick() {
+  const mood = textMood(), R = rnd(REC.seed);
+  const scored = COMBOS.map(c => ({ c, s: c.tags.filter(t => mood.has(t)).length * 2 + R() * 2.5 - (REC.prev && REC.prev.includes(c.id) ? 2 : 0) }));
+  scored.sort((a, b) => b.s - a.s); REC.shown = scored.slice(0, 4).map(x => x.c.id); return scored.slice(0, 4).map(x => x.c);
+}
+/* 조합 → 꾸미기 (고정한 칸은 지금 것 그대로) */
+function comboLook(cb) {
+  const L = lookPick();
+  if (!REC.lock.font) L.style.font = cb.font;
+  if (!REC.lock.bg) { L.bg = deepMerge(DEFAULT.bg, Object.assign({ noise: { on: false } }, clone(cb.bg))); L.deco = deepMerge(DEFAULT.deco, clone(cb.deco || {})); }
+  if (!REC.lock.tpl) { L.tpl = Object.assign(L.tpl, { id: cb.tpl || 'none' }); L.card = Object.assign(L.card, { kind: cb.card || 'none' }); }
+  return L;
+}
+function applyCombo(cb) {
+  lookApply(comboLook(cb));
+  if (!REC.lock.stk) {   // 추천이 붙인 스티커는 바꿀 때 갈아 끼운다
+    S.stickers = S.stickers.filter(s => !(s.rec && s.page === PAGE.cur));
+    if (cb.stk) { addSticker(cb.stk.t, cb.stk.o); const st = S.stickers.at(-1); st.rec = true; st.x = S.board.width - st.w / 2 - 22; st.y = st.h / 2 + 26; persist(); renderStickers(); }
+  }
+  REC.on = cb.id; toast(`“${cb.name}” 적용 — 되돌리기로 돌아가요`); reopen();
+}
+
+/* ── 미리보기 썸네일: 작은 판 + 배경 + 틀 + 글 줄 ── */
+function lookThumb(L) {
+  const box = h('div', { class: 'lk-mini' }), bg = L.bg || DEFAULT.bg, base = (L.board && L.board.color) || boardColor();
+  box.style.background = base;
+  if (bg.type === 'solid') box.style.background = bg.solid;
+  else if (bg.type === 'grad') { const g = bg.grad; box.style.background = g.dir === 'radial' ? `radial-gradient(${g.stops.map(s => `${s.c} ${s.p * 100}%`).join(',')})` : `linear-gradient(${g.angle}deg,${g.stops.map(s => `${s.c} ${s.p * 100}%`).join(',')})`; }
+  else if (bg.type === 'image' && IMG[bg.image.id]) box.style.background = `center/cover url(${IMG[bg.image.id]})`;
+  else if (bg.type === 'design') { const d = DESIGNS.find(x => x.id === bg.design.id); if (d) { const cv = h('canvas', { class: 'lk-cv' }); box.append(cv); requestAnimationFrame(() => paintThumb(cv, d, (bg.design.colors || {})[d.id], (bg.design.params || {})[d.id], base)); } }
+  const D = L.deco || {};
+  if (D.border && D.border.on) box.style.boxShadow = `inset 0 0 0 1.5px ${D.border.color}`;
+  if (D.band && D.band.on) box.append(h('i', { class: 'lk-band t', style: { background: D.band.color } }), h('i', { class: 'lk-band b', style: { background: D.band.color } }));
+  const fr = L.tpl && L.tpl.id !== 'none' && FRAMES[L.tpl.id] ? L.tpl.id : L.card && L.card.kind !== 'none' && FRAMES[L.card.kind] ? L.card.kind : null;
+  if (fr) box.append(h('span', { class: 'lk-fr', html: tplThumb(fr) }));
+  else { const dark = bg.type === 'design' && ['snowfall'].includes(bg.design.id) || bg.type === 'grad' && /2B3047|0F1626/i.test(JSON.stringify(bg.grad)) || bg.type === 'solid' && luma(bg.solid) < .4;
+    box.append(h('span', { class: 'lk-lines' + (dark ? ' dk' : '') }, ...[70, 92, 80, 54].map(w => h('i', { style: { width: w + '%' } })))); }
+  return h('div', { class: 'lk-th' }, box);
+}
+function luma(hex) { const m = /^#?([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return 1; const n = parseInt(m[1], 16); return ((n >> 16) * .299 + ((n >> 8) & 255) * .587 + (n & 255) * .114) / 255; }
+const fontName = id => (FONTS.find(f => f.id === id) || FONTS[0]).name;
+
+SHEETS.preset = (B) => {
+  /* 추천 조합 */
+  if (!REC.shown.length || REC.shown.some(id => !COMBOS.find(c => c.id === id))) recPick();
+  const list = REC.shown.map(id => COMBOS.find(c => c.id === id));
+  B.append(h('div', { class: 'sec-t' }, '추천 조합', h('small', null, '글 분위기 · 길이를 보고 골라요')));
+  const g = h('div', { class: 'rec-grid' });
+  list.forEach(cb => { const L = comboLook(cb), sub = [REC.lock.bg ? '지금 배경' : cb.bgN, REC.lock.tpl ? null : null, fontName(L.style.font)].filter(Boolean).join(' · ');
+    g.append(h('button', { class: 'rec-card' + (REC.on === cb.id ? ' on' : ''), onclick: () => applyCombo(cb) }, lookThumb(L), h('b', null, cb.name), h('small', null, sub))); });
+  B.append(g);
+  const LK = [['font', '글꼴'], ['bg', '배경'], ['tpl', '템플릿'], ['stk', '스티커']];
+  B.append(h('div', { class: 'rec-lock' }, h('span', null, '고정'), ...LK.map(([k, n]) => h('button', { class: 'chip' + (REC.lock[k] ? ' on' : ''), 'aria-pressed': REC.lock[k] ? 'true' : 'false', onclick: () => { REC.lock[k] = !REC.lock[k]; reopen(); }, html: (REC.lock[k] ? '<svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor"/><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg> ' : '') + n }))));
+  B.append(h('div', { class: 'rec-btns' },
+    h('button', { class: 'btn-soft', onclick: () => { REC.prev = REC.shown.slice(); REC.seed = (REC.seed * 7 + 13 + Date.now()) % 99991; recPick(); reopen(); } }, '⟳ 다시 섞기'),
+    h('button', { class: 'btn-dark', onclick: () => saveLook(REC.on ? (COMBOS.find(c => c.id === REC.on) || {}).name : '') }, '프리셋으로 저장')));
+  /* 내 프리셋 */
+  const P = S.ui.looks || (S.ui.looks = []);
+  B.append(h('div', { class: 'divider' }), h('div', { class: 'sec-t' }, '내 프리셋', h('small', null, P.length ? '눌러서 적용 · 길게 눌러 이름 · 지우기' : '지금 꾸미기를 저장해 두고 다시 써요')));
+  const strip = h('div', { class: 'lk-strip' });
+  strip.append(h('button', { class: 'lk-cell add', onclick: () => saveLook('') }, h('span', { class: 'lk-th' }, h('b', null, '＋'), h('small', null, '지금 꾸미기')), h('em', null, '저장')));
+  P.forEach(p => { const c = h('button', { class: 'lk-cell', onclick: () => lookApply(p.look, `“${p.name}” 적용 — 되돌리기로 돌아가요`) }, lookThumb(p.look), h('em', null, p.name));
+    longPress(c, () => popMenu(c, [
+      ['이름 바꾸기', () => { const n = prompt('프리셋 이름', p.name); if (n && n.trim()) { p.name = n.trim().slice(0, 16); persist(); reopen(); } }],
+      ['지금 꾸미기로 덮기', () => { p.look = lookPick(); persist(); toast(`“${p.name}”을 지금 꾸미기로 바꿨어요`); reopen(); }],
+      ['지우기', () => { if (!confirm(`“${p.name}” 프리셋을 지울까요?`)) return; S.ui.looks = P.filter(x => x !== p); _gcDirty = true; persist(); reopen(); }, 'danger']]));
+    strip.append(c); });
+  B.append(strip, h('p', { class: 'hint' }, '프리셋에는 글꼴 · 색 · 배경 · 판 · 템플릿 · 카드 · 말풍선 모양이 들어가요. 글 · 주석 · 스티커는 그대로예요.'));
+};
+function saveLook(def) {
+  const P = S.ui.looks || (S.ui.looks = []);
+  const n = prompt('프리셋 이름', def || `프리셋 ${P.length + 1}`); if (n === null) return;
+  P.unshift({ id: 'lk' + uid(), name: (n.trim() || `프리셋 ${P.length + 1}`).slice(0, 16), look: lookPick(), at: Date.now() });
+  persist(); toast('내 프리셋에 저장했어요'); reopen();
 }
 
 /* ═══════════ 앱 배경 움직임 ═══════════ */
@@ -3777,7 +4438,8 @@ const INTRO_STEPS = [{ html: moonPhase(0.2), label: '초승달' }, { html: moonP
 let introStep = 0, headStep = 0;
 function moonFace() {
   const hs = headStep ? BIRDS[headStep - 1] : null;
-  $('#moonIcon').innerHTML = hs ? hs.html : VIEW === 'input' ? IC.crescent : IC.full;
+  /* 입력 = 초승달 · 미리보기 = 보름달 · 배치 = 해 · 설정 = 반달 */
+  $('#moonIcon').innerHTML = hs ? hs.html : SHEET.cur === 'settings' ? IC.half : (typeof LY !== 'undefined' && LY.on) ? IC.sunF : VIEW === 'input' ? IC.crescent : IC.full;
   const im = $('#introMoon'); if (im) { const st = INTRO_STEPS[introStep]; im.innerHTML = st.html; im.setAttribute('aria-label', st.label + ' (누르면 다음)'); }
 }
 function bump(el) { el.classList.remove('boing'); void el.offsetWidth; el.classList.add('boing'); }
@@ -3796,7 +4458,8 @@ function hideIntro(then) {
 }
 /* ═══════════ 시작 ═══════════ */
 async function init() {
-  loadState(); await loadImages(); await libLoad();
+  loadState(); if (S.tpl && S.tpl.feedC === '#F3E9DD') S.tpl.feedC = '#FFFFFF'; pdApply(0);
+  try { if (!(JSON.parse(localStorage.getItem(STORE) || '{}').stkV)) (S.stickers || []).forEach(s => { if (s.layer === 'mid') s.bind = true; }); } catch (_) {} await loadImages(); await libLoad();
   $('#settingsBtn').innerHTML = IC.gear; $('#pkClose').innerHTML = IC.close;
   $('#undoBtn').innerHTML = IC.undo; $('#redoBtn').innerHTML = IC.redo;
   $$('#dock i[data-ic]').forEach(i => i.innerHTML = IC[i.dataset.ic]);
@@ -3812,7 +4475,7 @@ async function init() {
   });
   src.addEventListener('input', () => { checkpoint(true); S.src = src.value; persist(); syncGuide(); });
   $('#clearSrc').onclick = () => { if (!S.src) return; if (!confirm('입력한 글을 모두 지울까요? (되돌리기로 살릴 수 있어요)')) return; checkpoint(); S.src = ''; src.value = ''; persist(); syncGuide(); };
-  $$('.seg-mode button').forEach(b => b.onclick = () => setView(b.dataset.view));
+  $$('.seg-mode button').forEach(b => b.onclick = () => b.dataset.view === 'layout' ? setLy(true) : setView(b.dataset.view));
   $('#themeBtn').onclick = () => { S.ui.theme = isDark() ? 'light' : 'dark'; persist(); renderAll(); if (SHEET.cur) reopen(); };
   $('#settingsBtn').onclick = () => openSheet('settings');
   const mi = $('#moonIcon'); mi.setAttribute('role', 'button'); mi.setAttribute('aria-label', '달');
