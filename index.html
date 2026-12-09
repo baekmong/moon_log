@@ -1063,7 +1063,7 @@ function ensureFont(id) {
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-63';
+const APP_VER = 'p2d-64';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -4499,7 +4499,7 @@ function freezeTextLayout() {
   F().querySelectorAll('.bub, .bub-row, .bub-col, .bub-face, .bub-name, .bub-time, .bub-meta, .bub-line, .log-head, .tl-head, .q-body').forEach(el => boxes.push([el, Math.round(el.getBoundingClientRect().width * k * 100) / 100]));
   F().querySelectorAll(UNIT_SEL).forEach(p => {
     const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT, null), nodes = []; let tn;
-    while (tn = walker.nextNode()) { if (tn.textContent && !tn.parentElement.closest('svg, .rp, .rp-im')) nodes.push(tn); }   // 답장 인용은 줄 수 자르기(-webkit-box)라 굳히면 높이가 바뀐다 → 그대로 둔다
+    while (tn = walker.nextNode()) { if (tn.textContent && !tn.parentElement.closest('svg')) nodes.push(tn); }
     if (!nodes.length) return;
     const rng = document.createRange(), met = [];
     for (const node of nodes) { const chars = splitGraphemes(node.textContent); let off = 0;
@@ -4603,6 +4603,11 @@ async function captureBoard(h2c) {
   /* 줄바꿈 + 글자 진행폭 한 번에 고정 */
   let frozen = false, overflow = 0, lateFont = false; const onDone = () => { lateFont = true; };
   try { document.fonts && document.fonts.addEventListener('loadingdone', onDone); } catch (_) {}
+  /* 답장 인용의 줄 수 자르기(-webkit-box)는 html2canvas가 모르고, 글자를 굳히면 높이도 바뀐다 →
+     지금 보이는 높이 그대로 보통 블록 + 넘침 숨김으로 바꿔 둔다 (화면 모양은 같다) */
+  F().querySelectorAll('.rp-k > span, .rp-k > b, .rp-l span span, .rp-l b, .rp-h, .rp-q').forEach(e => { const rr = e.getBoundingClientRect(), hh = rr.height * (e.offsetWidth / (rr.width || 1)); if (!hh) return;
+    e.style.display = 'block'; e.style.webkitLineClamp = 'none'; e.style.boxSizing = 'border-box'; e.style.height = hh.toFixed(3) + 'px'; e.style.maxHeight = hh.toFixed(3) + 'px'; e.style.overflow = 'hidden'; });
+  await raf2();
   const fzHTML = F().innerHTML, fzH = F().getBoundingClientRect().height, fzText = F().textContent.replace(/\s+/g, '');
   const restore = async () => { F().innerHTML = fzHTML; F().style.letterSpacing = ''; F().style.wordSpacing = ''; await raf2(); };
   for (let attempt = 0; attempt < 3; attempt++) {
