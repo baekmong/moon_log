@@ -1075,7 +1075,7 @@ function ensureFont(id) {
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-77';
+const APP_VER = 'p2d-78';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -2798,7 +2798,7 @@ function pageHtml(list, pi, pc, measure) {
   for (const n of S.notes) { if (n.fx == null) { n.fx = (n.x || 0) / S.board.width; n.fy = (n.y || 0) / bh0; } }
   for (const n of S.notes) if ((n.text || '').trim() && Math.min(n.page || 0, pc - 1) === pi) { const nb = n.bub && n.bub.shape ? n.bub : null;
     const nbCls = nb ? ` nb nb-${nb.shape} nb-${nb.side === 'R' ? 'R' : 'L'}` : '', nbSty = nb ? `;--nb-bg:${nb.bg || '#FFFFFF'};--nb-fg:${inkOn(nb.bg || '#FFFFFF')}` : '';
-    html += `<div class="note-box${S.noteStyle.bgOn && !nb ? ' bg-on' : ''}${nbCls}${n.id === SEL_NOTE ? ' sel' : ''}" data-id="${n.id}" contenteditable="false" style="left:${(n.fx * 100).toFixed(3)}%;top:${(n.fy * 100).toFixed(3)}%${n.r ? `;transform:rotate(${n.r.toFixed(2)}deg)` : ''}${nbSty}">${nb ? noteTail(nb) : ''}${S.noteStyle.arrow && !nb ? '⤷ ' : ''}${esc(n.text)}</div>`; }
+    html += `<div class="note-box${S.noteStyle.bgOn && !nb ? ' bg-on' : ''}${nbCls}${n.id === SEL_NOTE ? ' sel' : ''}" data-id="${n.id}" contenteditable="false" style="${n.px != null ? `left:${f1(n.px)}px;top:${f1(n.py)}px` : `left:${(n.fx * 100).toFixed(3)}%;top:${(n.fy * 100).toFixed(3)}%`}${n.r ? `;transform:rotate(${n.r.toFixed(2)}deg)` : ''}${nbSty}">${nb ? noteTail(nb) : ''}${S.noteStyle.arrow && !nb ? '⤷ ' : ''}${esc(n.text)}</div>`; }
   if (pc > 1 && S.pages.num.on) html += `<div class="page-num pos-${S.pages.num.pos}" contenteditable="false">${pageNumText(pi, pc)}</div>`;
   return { html, tlIdx };
 }
@@ -3034,7 +3034,7 @@ function bindFlow() {
     if (!ND.moved && Math.hypot(dx, dy) < 3) return; if (!ND.moved) { ND.moved = true; checkpoint(); }
     /* 주석 자리(%)는 글 칸(#flow) 기준이므로 그 크기로 잰다. 판 끝까지 가도록, 20px만 남기면 밖으로 조금 나가도 된다 */
     const W = f.offsetWidth, Hh = f.offsetHeight, nw = ND.nb.offsetWidth, nh = ND.nb.offsetHeight, x = Math.round(Math.max(20 - nw, Math.min(W - 20, ND.ox + dx))), y = Math.round(Math.max(20 - nh, Math.min(Hh - 20, ND.oy + dy)));
-    ND.nb.style.left = x + 'px'; ND.nb.style.top = y + 'px'; const n = S.notes.find(q => q.id === ND.id); if (n) { n.fx = x / W; n.fy = y / Hh; } });
+    ND.nb.style.left = x + 'px'; ND.nb.style.top = y + 'px'; const n = S.notes.find(q => q.id === ND.id); if (n) { n.px = x; n.py = y; n.fx = x / W; n.fy = y / Hh; } });   // 자리는 글 칸 안 px로 (글 칸 높이가 장마다 달라도 제자리)
   const ndEnd = () => { if (!ND) return; const d = ND; ND = null; if (d.moved) persist(); else selectNote(d.id); };
   f.addEventListener('pointerup', ndEnd); f.addEventListener('pointercancel', ndEnd);
   f.addEventListener('click', e => {
@@ -4870,9 +4870,9 @@ function drawLySel() {
     B('삭제', () => { checkpoint(); S.stickers = S.stickers.filter(x => x !== st); LY.sel = null; afterLy(true); }, 'danger'); }
   const r = box.getBoundingClientRect(), mw = mini.offsetWidth || 220, mh = mini.offsetHeight || 42, hb = $('#lyHead').getBoundingClientRect().bottom;
   /* 도구줄은 고른 것과 겹치지 않게: 주석처럼 작은 건 아래, 나머지는 위 (자리가 없으면 반대쪽) */
-  const above = r.top - mh - 14, below = r.bottom + 14, room = innerHeight - 140;
+  const above = r.top - mh - 14, below = r.bottom + 14, pgEl = $('#pager'), pgTop = pgEl && !pgEl.hidden ? pgEl.getBoundingClientRect().top : innerHeight, room = Math.min(innerHeight - 140, pgTop - 8);   // 장 넘기기와 겹치지 않게
   const top = s.t === 'note' ? (below + mh <= room ? below : above) : (above < hb + 4 ? below : above);
-  mini.style.left = Math.max(8, Math.min(innerWidth - mw - 8, r.left + r.width / 2 - mw / 2)) + 'px'; mini.style.top = Math.min(innerHeight - 140, top) + 'px';
+  mini.style.left = Math.max(8, Math.min(innerWidth - mw - 8, r.left + r.width / 2 - mw / 2)) + 'px'; mini.style.top = Math.max(hb + 4, Math.min(room - mh, top)) + 'px';
 }
 function afterLy(stk) { persist(); if (stk) renderStickers(); applyLayoutXf(); drawLySel(); if (SHEET.cur === 'layers') reopen(); }
 function setLyMode(m) { S.layout.mode = m; persist(); LY.sel = null; $$('#lyModeSeg button').forEach(b => b.classList.toggle('on', b.dataset.m === m)); drawLySel(); toast(m === 'all' ? '발췌 전체가 함께 움직여요' : '문단마다 따로 옮겨요'); }
@@ -4905,9 +4905,9 @@ function hitSel(e) {
 }
 /* 지금 값 꺼내기 / 넣기 — 끌기 · 크기 · 돌리기가 같은 모양으로 다룬다 */
 function lyGet(s) { if (s.t === 'grp') return { ...XF0, ...S.layout.txt }; if (s.t === 'para') return { ...XF0, ...(S.layout.para[s.k] || {}) };
-  if (s.t === 'note') { const n = S.notes.find(x => x.id === s.id); return { fx: n.fx, fy: n.fy, r: n.r || 0 }; } const st = stkById(s.id); return { x: st.x, y: st.y, w: st.w, h: st.h, r: st.r || 0 }; }
+  if (s.t === 'note') { const n = S.notes.find(x => x.id === s.id), el = $(`#flow .note-box[data-id="${s.id}"]`); return { px: n.px != null ? n.px : el ? el.offsetLeft : 0, py: n.py != null ? n.py : el ? el.offsetTop : 0, r: n.r || 0 }; } const st = stkById(s.id); return { x: st.x, y: st.y, w: st.w, h: st.h, r: st.r || 0 }; }
 function lySet(s, v) { if (s.t === 'grp') S.layout.txt = v; else if (s.t === 'para') S.layout.para[s.k] = v;
-  else if (s.t === 'note') { const n = S.notes.find(x => x.id === s.id); n.fx = v.fx; n.fy = v.fy; if (v.r != null) n.r = v.r; const el = $(`#flow .note-box[data-id="${s.id}"]`); if (el) { el.style.left = (v.fx * 100).toFixed(3) + '%'; el.style.top = (v.fy * 100).toFixed(3) + '%'; el.style.transform = n.r ? `rotate(${f1(n.r)}deg)` : ''; } }
+  else if (s.t === 'note') { const n = S.notes.find(x => x.id === s.id); n.px = v.px; n.py = v.py; if (v.r != null) n.r = v.r; const el = $(`#flow .note-box[data-id="${s.id}"]`), f = $('#flow'); if (f) { n.fx = v.px / (f.offsetWidth || 1); n.fy = v.py / (f.offsetHeight || 1); } if (el) { el.style.left = f1(v.px) + 'px'; el.style.top = f1(v.py) + 'px'; el.style.transform = n.r ? `rotate(${f1(n.r)}deg)` : ''; } }
   else { Object.assign(stkById(s.id), v); placeSticker(stkById(s.id)); }
   if (s.t === 'grp' || s.t === 'para') applyLayoutXf(); }
 /* 판 좌표로 dx, dy 만큼 옮기기 */
@@ -4916,7 +4916,7 @@ function lyMove(s, v0, dx, dy) {
   if (s.t === 'grp') return { ...v0, dx: v0.dx + dx, dy: v0.dy + dy };
   if (s.t === 'para' || s.t === 'note') { const l = rot(dx, dy, -(T.r || 0)), k = T.s || 1;
     if (s.t === 'para') return { ...v0, dx: v0.dx + l.x / k, dy: v0.dy + l.y / k };
-    const f = $('#flow'); return { ...v0, fx: v0.fx + l.x / k / f.offsetWidth, fy: v0.fy + l.y / k / f.offsetHeight }; }
+    return { ...v0, px: v0.px + l.x / k, py: v0.py + l.y / k }; }
   if (s.t === 'stk' && (stkById(s.id) || {}).bind) { const l = rot(dx, dy, -(T.r || 0)), k = T.s || 1; return { ...v0, x: v0.x + l.x / k, y: v0.y + l.y / k }; }
   return { ...v0, x: v0.x + dx, y: v0.y + dy };
 }
