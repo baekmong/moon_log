@@ -1075,7 +1075,7 @@ function ensureFont(id) {
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-76';
+const APP_VER = 'p2d-77';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -3032,7 +3032,8 @@ function bindFlow() {
     ND = { nb, id: nb.dataset.id, sx: e.clientX, sy: e.clientY, ox: nb.offsetLeft, oy: nb.offsetTop, moved: false }; });
   f.addEventListener('pointermove', e => { if (!ND) return; const dx = (e.clientX - ND.sx) / BOARD_SCALE, dy = (e.clientY - ND.sy) / BOARD_SCALE;
     if (!ND.moved && Math.hypot(dx, dy) < 3) return; if (!ND.moved) { ND.moved = true; checkpoint(); }
-    const W = S.board.width, Hh = $('#board').offsetHeight, x = Math.round(Math.max(0, Math.min(W - ND.nb.offsetWidth, ND.ox + dx))), y = Math.round(Math.max(0, Math.min(Hh - ND.nb.offsetHeight, ND.oy + dy)));
+    /* 주석 자리(%)는 글 칸(#flow) 기준이므로 그 크기로 잰다. 판 끝까지 가도록, 20px만 남기면 밖으로 조금 나가도 된다 */
+    const W = f.offsetWidth, Hh = f.offsetHeight, nw = ND.nb.offsetWidth, nh = ND.nb.offsetHeight, x = Math.round(Math.max(20 - nw, Math.min(W - 20, ND.ox + dx))), y = Math.round(Math.max(20 - nh, Math.min(Hh - 20, ND.oy + dy)));
     ND.nb.style.left = x + 'px'; ND.nb.style.top = y + 'px'; const n = S.notes.find(q => q.id === ND.id); if (n) { n.fx = x / W; n.fy = y / Hh; } });
   const ndEnd = () => { if (!ND) return; const d = ND; ND = null; if (d.moved) persist(); else selectNote(d.id); };
   f.addEventListener('pointerup', ndEnd); f.addEventListener('pointercancel', ndEnd);
