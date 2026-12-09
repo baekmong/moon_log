@@ -145,7 +145,7 @@ body.multi .note-box,body.multi .credit-block{opacity:.35}
 .font-field .fn{flex:1;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .font-field .chev{font-size:10px;color:var(--mute)}
 .font-list.compact .font-item .fn{font-size:15px}
-.note-card{display:flex;gap:8px;align-items:flex-start;padding:8px;border-radius:12px;background:var(--sunk)}
+.note-card{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;padding:8px;border-radius:12px;background:var(--sunk)}
 .note-card.sel{box-shadow:0 0 0 1.5px var(--gold)}
 .note-card textarea{flex:1;min-height:44px;border:0;background:transparent;outline:0;resize:vertical;font-size:13px;line-height:1.5}
 .credit-preview{font-size:12px;color:var(--sub);padding:10px 12px;border-radius:10px;background:var(--sunk);text-align:center}
@@ -773,6 +773,17 @@ span.tok-call.miss svg{color:#E5484D}span.tok-call.miss small{color:#E5484D}
 span.tok-call svg{flex:none}span.tok-call small{white-space:nowrap}span.tok-call.dial small{opacity:.75}
 /* 틀: 넘치면 위로 넘기기 */
 .flow .stack.st-scroll{overflow:hidden;justify-content:flex-end;margin-left:-1.8em;margin-right:-1.8em;padding-left:1.8em;padding-right:1.8em}   /* 옆 여백까지 넓혀 두어 답장 선이 잘리지 않게 */.flow .stack.st-scroll>*{flex-shrink:0}
+span.tok-call.ico{min-width:0;padding:.05em .1em}
+
+/* 주석 말풍선 */
+.note-box.nb{background:var(--nb-bg);color:var(--nb-fg);padding:.5em .85em;border-radius:1.1em;box-shadow:0 1px 4px rgba(0,0,0,.08);overflow:visible}
+.note-box.nb-basic.nb-L{border-top-left-radius:.22em}.note-box.nb-basic.nb-R{border-top-right-radius:.22em}
+.note-box .nb-tail{position:absolute;bottom:-.02em;width:.95em;height:.8em;color:var(--nb-bg);pointer-events:none}
+.note-box.nb-L .nb-tail{left:-.38em}.note-box.nb-R .nb-tail{right:-.38em;transform:scaleX(-1)}
+.note-box .nb-t1,.note-box .nb-t2{position:absolute;display:block;border-radius:50%;background:var(--nb-bg);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.note-box .nb-t1{width:.62em;height:.62em;bottom:-.42em}.note-box .nb-t2{width:.36em;height:.36em;bottom:-.88em}
+.note-box.nb-L .nb-t1{left:.25em}.note-box.nb-L .nb-t2{left:-.12em}.note-box.nb-R .nb-t1{right:.25em}.note-box.nb-R .nb-t2{right:-.12em}
+.note-card .nb-rows{width:100%;margin-top:6px}.nb-seg{flex-wrap:wrap}
 
 </style>
 </head>
@@ -1064,7 +1075,7 @@ function ensureFont(id) {
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-72';
+const APP_VER = 'p2d-74';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -1273,9 +1284,9 @@ function parse(src) {
     if (sz && S.opts.md) { size = sz[1] === '#' ? 'h1' : sz[1] === '##' ? 'h2' : 'sub'; t = t.slice(sz[0].length); }
     let kind, text = t;
     /* +메시지 서식+: 줄 전체가 +사진+ · +입력중+ · +통화 13:59+ · +부재중+ · +전화중+(연결 중) · +영상통화 05:12+ · +삭제+ (예전 +통화 부재중+ · +삭제됨+ 도 됨) 이면 특별한 말풍선 (대사처럼 인물을 정할 수 있다) */
-    const tk = t.match(/^["“]?\+(사진|입력중|통화|음성통화|영상통화|삭제됨|삭제|부재중|전화중|연결중)(?:\s+([^+]*?))?\+["”]?$/);
-    if (tk) { const v = (tk[2] || '').trim(), miss = tk[1] === '부재중' || /부재/.test(v); const rp0 = rpNext; rpNext = null;
-      const p = { kind: 'dia', text: t, raw: t, tok: { t: /^(전화중|연결중)$/.test(tk[1]) || (tk[1] === '음성통화' && !v) ? 'dial' : tk[1] === '영상통화' && !v ? 'vdial' : tk[1] === '음성통화' ? 'call' : tk[1] === '사진' ? 'photo' : tk[1] === '입력중' ? 'typing' : /^삭제/.test(tk[1]) ? 'deleted' : miss ? 'missed' : tk[1] === '영상통화' ? 'video' : 'call', v: miss ? '' : v } };
+    const tk = t.match(/^["“]?\+(사진|입력중|통화|음성통화|영상통화|삭제됨|삭제|부재중2|부재중|전화중|연결중)(?:\s+([^+]*?))?\+["”]?$/);
+    if (tk) { const v = (tk[2] || '').trim(), miss = /^부재중/.test(tk[1]) || /부재/.test(v); const rp0 = rpNext; rpNext = null;
+      const p = { kind: 'dia', text: t, raw: t, tok: { t: /^(전화중|연결중)$/.test(tk[1]) || (tk[1] === '음성통화' && !v) ? 'dial' : tk[1] === '영상통화' && !v ? 'vdial' : tk[1] === '음성통화' ? 'call' : tk[1] === '사진' ? 'photo' : tk[1] === '입력중' ? 'typing' : /^삭제/.test(tk[1]) ? 'deleted' : miss ? (tk[1] === '부재중2' ? 'missed2' : 'missed') : tk[1] === '영상통화' ? 'video' : 'call', v: miss ? '' : v } };
       if (rp0) p.rp = rp0; out.push(p); continue; }
     /* 줄 전체를 * 하나로 감싸면 지문 (** 굵게로 시작하는 줄은 아님) */
     /* [메시지] · <[왼쪽] · [오른쪽]> */
@@ -2609,9 +2620,11 @@ function rpShape(q) { const wrap = q.parentElement; if (!wrap) return; let sv = 
   sv.innerHTML = `<path fill="none" stroke="${R ? '#9CC8FF' : '#D1D1D6'}" stroke-width="1" d="${imsPath(w, h, R ? 'R' : 'L', fs * 1.2, P, P)}"/>`;
   /* 이어지는 선: 원래 말 가운데 높이에서 시작해 답장 말풍선 가운데까지, 프사 자리(말풍선 바깥쪽)로 내려온다 */
   const pp = q.closest('.bubp'), ln = pp && pp.querySelector('.rp-ln'), bub = pp && pp.querySelector('.bub'); if (!ln || !bub) return;
-  const pr = pp.getBoundingClientRect(), k = pp.offsetWidth / (pr.width || 1), qr = q.getBoundingClientRect(), br = bub.getBoundingClientRect();
-  const top = (qr.top + qr.height / 2 - pr.top) * k, bot = (br.top + br.height / 2 - pr.top) * k, L = pp.classList.contains('side-L');
-  const x = L ? (br.left - pr.left) * k - fs * 1.15 : (br.right - pr.left) * k + fs * 1.15, wd = fs * 1.9;
+  /* 판을 기울이면 화면 좌표(getBoundingClientRect)가 틀어지므로 배치 좌표(offset)로 잰다 */
+  const off = el => { let x = 0, y = 0; while (el && el !== pp) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; } return { x, y }; };
+  const qo = off(q), bo = off(bub), L = pp.classList.contains('side-L');
+  const top = qo.y + q.offsetHeight / 2, bot = bo.y + bub.offsetHeight / 2;
+  const x = L ? bo.x - fs * 1.15 : bo.x + bub.offsetWidth + fs * 1.15, wd = fs * 1.9;
   ln.style.cssText = `top:${top}px;height:${Math.max(0, bot - top)}px;width:${wd}px;${L ? 'left:' + x : 'left:' + (x - wd)}px`; }
 function imsShapes() {
   const flow = $('#flow'); if (IMS_RO) IMS_RO.disconnect();
@@ -2665,17 +2678,23 @@ function dqInline(html, mode) {
   return any ? out : html;
 }
 /* +메시지 서식+ 내용: 사진 · 입력중 · 통화 · 부재중 · 영상통화 */
-const TOK_PHONE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.4 11.4 0 0 0 .6 3.6 1 1 0 0 1-.25 1z" fill="currentColor"/></svg>';
-const TOK_VIDEO = '<svg viewBox="0 0 26 20" aria-hidden="true"><rect x="1" y="3" width="17" height="14" rx="3" fill="currentColor"/><path d="M19 8l6-3.5v11L19 12z" fill="currentColor"/></svg>';
+/* 통화 서식 아이콘 (24 칸, 색은 말풍선 글자색 — 부재중만 빨강) */
+const TOK_PH_P = '<path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.4 11.4 0 0 0 .6 3.6 1 1 0 0 1-.25 1z" fill="currentColor"/>';
+const TOK_VI_P = '<rect x="1.5" y="6" width="14" height="12" rx="2.6" fill="currentColor"/><path d="M16.8 10.3l5.2-3v9.4l-5.2-3z" fill="currentColor"/>';
+const TOK_ARR = d => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+const tokSvg = inner => `<svg viewBox="0 0 24 24" aria-hidden="true">${inner}</svg>`;
+const TOK_PHONE = tokSvg(TOK_PH_P), TOK_VIDEO = tokSvg(TOK_VI_P);
+const TOK_DIAL = tokSvg(TOK_PH_P + TOK_ARR('M15 3h6v6M21 3l-6.5 6.5'));            // 거는 중 ↗
+const TOK_VDIAL = tokSvg(TOK_VI_P + TOK_ARR('M17 1.5h5.5V7M22.5 1.5l-5 5'));
+const TOK_MISS = tokSvg(TOK_PH_P + TOK_ARR('M14.5 3.5l3.2 3.2 3.8-3.8M14.5 3.5v3.4M14.5 3.5h3.4'));   // 부재중 ↙
 function tokenHtml(p, m) {
   const t = p.tok.t, v = esc(p.tok.v || '');
   if (t === 'photo') { const ph = m && m.ph, src = ph && ph.img && IMG[ph.img];
     return src ? `<img class="tok-img" src="${src}" alt="" draggable="false" style="width:${(ph.w || 10).toFixed(2)}em">` : '<span class="tok-ph">눌러서 사진 넣기</span>'; }
   if (t === 'typing') return '<span class="tok-dots"><i></i><i></i><i></i></span>';
-  if (t === 'dial' || t === 'vdial') return `<span class="tok-call dial">${t === 'vdial' ? TOK_VIDEO : TOK_PHONE}<small>통화 연결 중</small></span>`;   // 내가 거는 중 → 부재중 · 통화 시간으로 이어진다
-  if (t === 'missed') return `<span class="tok-call miss">${TOK_PHONE}<small>부재중 전화</small></span>`;
-  if (t === 'video') return `<span class="tok-call">${TOK_VIDEO}<b>${v || '영상통화'}</b></span>`;
-  return `<span class="tok-call">${TOK_PHONE}<b>${v || '통화'}</b></span>`;
+  /* 아이콘만 (뒤에 쓴 글이 있으면 아래에): 연결 중 ↗ · 부재중 ↙(빨강 / 부재중2는 글자색) · 통화 시간 */
+  const ic = { dial: TOK_DIAL, vdial: TOK_VDIAL, missed: TOK_MISS, missed2: TOK_MISS, video: TOK_VIDEO }[t] || TOK_PHONE;
+  return `<span class="tok-call${t === 'missed' ? ' miss' : ''}${v ? '' : ' ico'}">${ic}${v ? `<b>${v}</b>` : ''}</span>`;
 }
 function paraBodyHtml(p, m) {
   if (p.tok) return `<span class="tx tok-body" contenteditable="false">${tokenHtml(p, m)}</span>`;
@@ -2696,7 +2715,7 @@ function rpOf(p, m, list) { const bub = m && m.bub; if (bub && bub.rpTo === 'off
   const key = (bub && bub.rpTo) || (p.rp && p.rp.ref); const ref = key ? list.find(x => x.key === key) : null;
   if (!ref && !(p.rp && p.rp.text)) return null;
   const rm = ref && S.meta[ref.key], rc = rm && rm.bub && charById(rm.bub.char);
-  let txt = ref ? (ref.tok ? ({ photo: '사진', typing: '입력 중', call: '음성통화', video: '영상통화', missed: '부재중 전화', dial: '통화 연결 중', vdial: '영상통화' }[ref.tok.t] || '메시지') : ref.text) : p.rp.text;
+  let txt = ref ? (ref.tok ? ({ photo: '사진', typing: '입력 중', call: '음성통화', video: '영상통화', missed: '부재중 전화', missed2: '부재중 전화', dial: '음성통화', vdial: '영상통화' }[ref.tok.t] || '메시지') : ref.text) : p.rp.text;
   txt = String(txt || '').replace(/^["“'‘「『]\s*/, '').replace(/\s*["”'’」』]$/, '');
   const byName = !rc && p.rp && p.rp.name ? S.chars.find(c => c.name === p.rp.name) : null, oc = rc || byName;
   return { key: ref ? ref.key : null, text: txt, char: oc, name: oc ? (oc.side === 'R' ? '나' : oc.name) : (p.rp && p.rp.name) || '' }; }
@@ -2704,6 +2723,12 @@ function rpHtml(r, ST, side) { if (!r) return ''; const q = esc(r.text);
   if (ST === 'kakao') return `<div class="rp rp-k" contenteditable="false"><b class="rp-n">${r.name ? esc(r.name) + '에게 답장' : '답장'}</b><span class="rp-t">${q}</span></div>`;
   if (ST === 'heart') return `<div class="rp rp-h" contenteditable="false">↪ ${q}</div>`;
   return `<div class="rp rp-l" contenteditable="false"><i></i><span class="rp-c">${r.name ? `<b class="rp-n">${esc(r.name)}</b>` : ''}<span class="rp-t">${q}</span></span></div>`; }
+/* 주석 말풍선: 기본(한쪽 위 모서리만 각진 둥근 사각형) · 둥근 꼬리 · 생각 풍선 · 꼬리 없음 */
+function inkOn(hex) { const m = /^#?([0-9a-f]{6})$/i.exec(String(hex).trim()); if (!m) return '#151515'; const v = parseInt(m[1], 16), r = v >> 16, g = v >> 8 & 255, b = v & 255; return (r * 299 + g * 587 + b * 114) / 1000 < 140 ? '#FFFFFF' : '#151515'; }
+function noteTail(nb) {
+  if (nb.shape === 'round') return '<svg class="nb-tail" viewBox="0 0 14 12" aria-hidden="true"><path d="M14 0v4C10.5 8.6 5.5 11.2 0 12c3-2.6 4.8-6.2 5.6-12z" fill="currentColor"/></svg>';
+  if (nb.shape === 'think') return '<i class="nb-t1"></i><i class="nb-t2"></i>';
+  return ''; }
 function timeText(t) { if (!t) return ''; return (S.bubble.today && !/^오늘/.test(t) ? '오늘 ' : '') + t; }
 function pageHtml(list, pi, pc, measure) {
   const B = S.bubble;
@@ -2771,7 +2796,9 @@ function pageHtml(list, pi, pc, measure) {
   if (measure) return { html, tlIdx };
   const bh0 = $('#board').offsetHeight || S.board.width;
   for (const n of S.notes) { if (n.fx == null) { n.fx = (n.x || 0) / S.board.width; n.fy = (n.y || 0) / bh0; } }
-  for (const n of S.notes) if ((n.text || '').trim() && Math.min(n.page || 0, pc - 1) === pi) html += `<div class="note-box${S.noteStyle.bgOn ? ' bg-on' : ''}${n.id === SEL_NOTE ? ' sel' : ''}" data-id="${n.id}" contenteditable="false" style="left:${(n.fx * 100).toFixed(3)}%;top:${(n.fy * 100).toFixed(3)}%">${S.noteStyle.arrow ? '⤷ ' : ''}${esc(n.text)}</div>`;
+  for (const n of S.notes) if ((n.text || '').trim() && Math.min(n.page || 0, pc - 1) === pi) { const nb = n.bub && n.bub.shape ? n.bub : null;
+    const nbCls = nb ? ` nb nb-${nb.shape} nb-${nb.side === 'R' ? 'R' : 'L'}` : '', nbSty = nb ? `;--nb-bg:${nb.bg || '#FFFFFF'};--nb-fg:${inkOn(nb.bg || '#FFFFFF')}` : '';
+    html += `<div class="note-box${S.noteStyle.bgOn && !nb ? ' bg-on' : ''}${nbCls}${n.id === SEL_NOTE ? ' sel' : ''}" data-id="${n.id}" contenteditable="false" style="left:${(n.fx * 100).toFixed(3)}%;top:${(n.fy * 100).toFixed(3)}%${n.r ? `;transform:rotate(${n.r.toFixed(2)}deg)` : ''}${nbSty}">${nb ? noteTail(nb) : ''}${S.noteStyle.arrow ? '⤷ ' : ''}${esc(n.text)}</div>`; }
   if (pc > 1 && S.pages.num.on) html += `<div class="page-num pos-${S.pages.num.pos}" contenteditable="false">${pageNumText(pi, pc)}</div>`;
   return { html, tlIdx };
 }
@@ -3565,7 +3592,15 @@ SHEETS.note = (B) => {
     const ta = h('textarea', { rows: 2, placeholder: '주석 내용' }); ta.value = n.text;
     ta.oninput = () => { checkpoint(true); n.text = ta.value; persist(); scheduleRender(); };
     const del = h('button', { class: 'btn-sm danger', onclick: () => { checkpoint(); S.notes = S.notes.filter(q => q !== n); if (SEL_NOTE === n.id) SEL_NOTE = null; persist(); renderBoard(); reopen(); } }, '지우기');
-    B.append(h('div', { class: 'note-card' + (n.id === SEL_NOTE ? ' sel' : '') }, ta, del));
+    /* 이 주석을 말풍선으로: 모양 · 꼬리 방향 · 바탕색 */
+    const nb = n.bub || {}, setNb = (k, v) => { checkpoint(); n.bub = { shape: 'basic', side: 'L', bg: '#FFFFFF', ...(n.bub || {}), [k]: v }; if (k === 'shape' && !v) delete n.bub; persist(); renderBoard(); reopen(); };
+    const shapeRow = h('div', { class: 'mseg nb-seg' }, [[null, '없음'], ['basic', '기본'], ['round', '둥근 꼬리'], ['think', '생각'], ['none', '꼬리 없음']].map(([v, l]) => h('button', { class: (nb.shape || null) === v ? 'on' : '', onclick: () => setNb('shape', v) }, l)));
+    const card = h('div', { class: 'note-card' + (n.id === SEL_NOTE ? ' sel' : '') }, ta, del, h('div', { class: 'nb-rows' }, row('말풍선', shapeRow)));
+    if (nb.shape) { const sw = h('div', { style: { display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' } });
+      ['#FFFFFF', '#FFE680', '#FFD1DC', '#DCEBFA', '#2B2B2B'].forEach(c => sw.append(h('button', { class: 'sw' + ((nb.bg || '#FFFFFF').toUpperCase() === c ? ' on' : ''), style: { background: c }, 'aria-label': c, onclick: () => setNb('bg', c) })));
+      const cur = nb.bg || '#FFFFFF', m = customSw(cur, !['#FFFFFF', '#FFE680', '#FFD1DC', '#DCEBFA', '#2B2B2B'].includes(cur.toUpperCase())); m.onclick = () => openPicker(cur, v => { n.bub.bg = v; persist(); scheduleRender(); m.setCur(v); }, ok => { if (ok) { checkpoint(); persist(); renderBoard(); reopen(); } }); sw.append(m);
+      card.querySelector('.nb-rows').append(row('꼬리 방향', h('div', { class: 'mseg' }, [['L', '왼쪽'], ['R', '오른쪽']].map(([v, l]) => h('button', { class: (nb.side || 'L') === v ? 'on' : '', onclick: () => setNb('side', v) }, l)))), row('바탕색', sw)); }
+    B.append(card);
   });
   B.append(h('button', { class: 'btn-sm pri', style: { alignSelf: 'flex-start' }, onclick: () => {
     checkpoint(); const Hh = $('#board').offsetHeight, n = { id: 'n' + uid(), text: '메모', fx: 0.42, fy: 0.48 }; void Hh;
@@ -3883,7 +3918,7 @@ SHEETS.mdhelp = (B) => {
     h('p', { class: 'hint' }, '같이 쓸 수 있어요: > ## 인용 제목 · *그는 **정말** 웃었다*'),
     h('div', { class: 'sec-t' }, '메시지 서식', h('small', null, '++ 로 감싼 줄 하나 · 말풍선 스타일에서')), T([
     ['+사진+', '사진 말풍선 (누르면 사진 넣기)'], ['+입력중+', '<b style="letter-spacing:.1em;color:var(--ink)">•••</b> 입력 중'], ['+통화 13:59+', '통화 시간 말풍선'], ['+영상통화 05:12+', '영상통화 말풍선'],
-    ['+음성통화+', '통화 연결 중 (거는 중) · +전화중+ 도 됨'], ['+영상통화+', '통화 연결 중 (영상통화 그림)'], ['+부재중+', '부재중 전화'], ['+삭제+', '가운데 알약 “삭제된 메시지입니다”'], ['>> 원래 말', '바로 아래 대사가 그 말에 답장 (앞쪽에서 같은 말을 찾아 이어요)'], ['>> 이름: 원래 말', '앞에 없는 말에 답장할 때']]),
+    ['+음성통화+', '거는 중 (수화기 ↗) · +전화중+ 도 됨'], ['+영상통화+', '거는 중 (영상 ↗)'], ['+부재중+', '부재중 (빨강 ↙)'], ['+부재중2+', '부재중 (말풍선 글자색)'], ['+삭제+', '가운데 알약 “삭제된 메시지입니다”'], ['>> 원래 말', '바로 아래 대사가 그 말에 답장 (앞쪽에서 같은 말을 찾아 이어요)'], ['>> 이름: 원래 말', '앞에 없는 말에 답장할 때']]),
     h('p', { class: 'hint' }, '대사처럼 누가 보냈는지 정할 수 있어요. 앞뒤에 따옴표가 있어도 돼요: "+사진+"'),
     h('div', { class: 'divider' }),
     h('p', { class: 'hint' }, '미리보기에서도 똑같이 바꿀 수 있어요. 글자를 끌어 고르면 굵게 · 기울임 · 밑줄 · 취소선 · 형광펜 · 가리기 · 글자색, 문단을 누르면 크기 · 인용 · 가운데가 나와요. 미리보기에서 바꾼 것이 입력 기호보다 우선해요.'));
@@ -4801,7 +4836,7 @@ function selGeo(sel = LY.sel) {
   if (sel.t === 'grp') { const c = grpBox(), m = grpMap({ x: c.x + c.w / 2, y: c.y + c.h / 2 }); return { cx: m.x, cy: m.y, w: c.w * (T.s || 1), h: c.h * (T.s || 1), r: T.r || 0 }; }
   if (sel.t === 'para') { const el = $(`#flow [data-k="${CSS.escape(sel.k)}"]`); if (!el) return null; const b = rawBox(el), P = S.layout.para[sel.k] || XF0;
     const m = grpMap({ x: b.x + b.w / 2 + (P.dx || 0), y: b.y + b.h / 2 + (P.dy || 0) }), k = (T.s || 1) * (P.s || 1); return { cx: m.x, cy: m.y, w: b.w * k, h: b.h * k, r: (T.r || 0) + (P.r || 0) }; }
-  if (sel.t === 'note') { const el = $(`#flow .note-box[data-id="${sel.id}"]`); if (!el) return null; const b = rawBox(el), m = grpMap({ x: b.x + b.w / 2, y: b.y + b.h / 2 }); return { cx: m.x, cy: m.y, w: b.w * (T.s || 1), h: b.h * (T.s || 1), r: T.r || 0 }; }
+  if (sel.t === 'note') { const el = $(`#flow .note-box[data-id="${sel.id}"]`); if (!el) return null; const b = rawBox(el), m = grpMap({ x: b.x + b.w / 2, y: b.y + b.h / 2 }), n = S.notes.find(x => x.id === sel.id) || {}; return { cx: m.x, cy: m.y, w: b.w * (T.s || 1), h: b.h * (T.s || 1), r: (T.r || 0) + (n.r || 0) }; }
   const st = stkById(sel.id); if (!st) return null;
   if (st.bind) { const m = grpMap({ x: st.x, y: st.y }), k = T.s || 1; return { cx: m.x, cy: m.y, w: st.w * k, h: st.h * k, r: (T.r || 0) + (st.r || 0) }; }
   return { cx: st.x, cy: st.y, w: st.w, h: st.h, r: st.r || 0 };
@@ -4817,7 +4852,7 @@ function drawLySel() {
   const k = 1 / BOARD_SCALE;
   Object.assign(box.style, { left: f1(g.cx - g.w / 2) + 'px', top: f1(g.cy - g.h / 2) + 'px', width: f1(g.w) + 'px', height: f1(g.h) + 'px', transform: `rotate(${f1(g.r)}deg)`, '--hk': k });
   box.classList.toggle('grp', LY.sel.t === 'grp'); box.classList.toggle('free', LY.sel.t === 'stk' && ['shape', 'tape'].includes((stkById(LY.sel.id) || {}).t));
-  box.querySelector('.ly-rs').hidden = box.querySelector('.ly-rt').hidden = LY.sel.t === 'note';
+  box.querySelector('.ly-rs').hidden = LY.sel.t === 'note'; box.querySelector('.ly-rt').hidden = false;   // 주석: 돌리기만
   /* 도구줄 */
   mini.innerHTML = ''; const B = (t, fn, cls) => mini.append(h('button', { class: cls || '', onclick: e => { e.stopPropagation(); fn(); } }, t)), SEP = () => mini.append(h('span', { class: 'sep' }));
   const s = LY.sel;
@@ -4832,7 +4867,10 @@ function drawLySel() {
     SEP(); B('맨 앞', () => { checkpoint(); S.stickers = S.stickers.filter(x => x !== st).concat(st); afterLy(true); });
     B('복제', () => { checkpoint(); const c = JSON.parse(JSON.stringify(st)); c.id = 'k' + uid(); c.x += 14; c.y += 14; S.stickers.push(c); LY.sel = { t: 'stk', id: c.id }; afterLy(true); });
     B('삭제', () => { checkpoint(); S.stickers = S.stickers.filter(x => x !== st); LY.sel = null; afterLy(true); }, 'danger'); }
-  const r = box.getBoundingClientRect(), mw = mini.offsetWidth || 220, hb = $('#lyHead').getBoundingClientRect().bottom, top = r.top - 52 < hb + 4 ? r.bottom + 22 : r.top - 52;
+  const r = box.getBoundingClientRect(), mw = mini.offsetWidth || 220, mh = mini.offsetHeight || 42, hb = $('#lyHead').getBoundingClientRect().bottom;
+  /* 도구줄은 고른 것과 겹치지 않게: 주석처럼 작은 건 아래, 나머지는 위 (자리가 없으면 반대쪽) */
+  const above = r.top - mh - 14, below = r.bottom + 14, room = innerHeight - 140;
+  const top = s.t === 'note' ? (below + mh <= room ? below : above) : (above < hb + 4 ? below : above);
   mini.style.left = Math.max(8, Math.min(innerWidth - mw - 8, r.left + r.width / 2 - mw / 2)) + 'px'; mini.style.top = Math.min(innerHeight - 140, top) + 'px';
 }
 function afterLy(stk) { persist(); if (stk) renderStickers(); applyLayoutXf(); drawLySel(); if (SHEET.cur === 'layers') reopen(); }
@@ -4866,9 +4904,9 @@ function hitSel(e) {
 }
 /* 지금 값 꺼내기 / 넣기 — 끌기 · 크기 · 돌리기가 같은 모양으로 다룬다 */
 function lyGet(s) { if (s.t === 'grp') return { ...XF0, ...S.layout.txt }; if (s.t === 'para') return { ...XF0, ...(S.layout.para[s.k] || {}) };
-  if (s.t === 'note') { const n = S.notes.find(x => x.id === s.id); return { fx: n.fx, fy: n.fy }; } const st = stkById(s.id); return { x: st.x, y: st.y, w: st.w, h: st.h, r: st.r || 0 }; }
+  if (s.t === 'note') { const n = S.notes.find(x => x.id === s.id); return { fx: n.fx, fy: n.fy, r: n.r || 0 }; } const st = stkById(s.id); return { x: st.x, y: st.y, w: st.w, h: st.h, r: st.r || 0 }; }
 function lySet(s, v) { if (s.t === 'grp') S.layout.txt = v; else if (s.t === 'para') S.layout.para[s.k] = v;
-  else if (s.t === 'note') { const n = S.notes.find(x => x.id === s.id); n.fx = v.fx; n.fy = v.fy; const el = $(`#flow .note-box[data-id="${s.id}"]`); if (el) { el.style.left = (v.fx * 100).toFixed(3) + '%'; el.style.top = (v.fy * 100).toFixed(3) + '%'; } }
+  else if (s.t === 'note') { const n = S.notes.find(x => x.id === s.id); n.fx = v.fx; n.fy = v.fy; if (v.r != null) n.r = v.r; const el = $(`#flow .note-box[data-id="${s.id}"]`); if (el) { el.style.left = (v.fx * 100).toFixed(3) + '%'; el.style.top = (v.fy * 100).toFixed(3) + '%'; el.style.transform = n.r ? `rotate(${f1(n.r)}deg)` : ''; } }
   else { Object.assign(stkById(s.id), v); placeSticker(stkById(s.id)); }
   if (s.t === 'grp' || s.t === 'para') applyLayoutXf(); }
 /* 판 좌표로 dx, dy 만큼 옮기기 */
@@ -4877,12 +4915,12 @@ function lyMove(s, v0, dx, dy) {
   if (s.t === 'grp') return { ...v0, dx: v0.dx + dx, dy: v0.dy + dy };
   if (s.t === 'para' || s.t === 'note') { const l = rot(dx, dy, -(T.r || 0)), k = T.s || 1;
     if (s.t === 'para') return { ...v0, dx: v0.dx + l.x / k, dy: v0.dy + l.y / k };
-    const f = $('#flow'); return { fx: v0.fx + l.x / k / f.offsetWidth, fy: v0.fy + l.y / k / f.offsetHeight }; }
+    const f = $('#flow'); return { ...v0, fx: v0.fx + l.x / k / f.offsetWidth, fy: v0.fy + l.y / k / f.offsetHeight }; }
   if (s.t === 'stk' && (stkById(s.id) || {}).bind) { const l = rot(dx, dy, -(T.r || 0)), k = T.s || 1; return { ...v0, x: v0.x + l.x / k, y: v0.y + l.y / k }; }
   return { ...v0, x: v0.x + dx, y: v0.y + dy };
 }
 function lyScaleRot(s, v0, k, da) {
-  if (s.t === 'note') return v0;
+  if (s.t === 'note') return { ...v0, r: (v0.r || 0) + da };
   if (s.t === 'grp' || s.t === 'para') return { ...v0, s: Math.max(.2, Math.min(6, (v0.s || 1) * k)), r: (v0.r || 0) + da };
   const w = Math.max(8, Math.min(S.board.width * 2.5, v0.w * k)); return { ...v0, w, h: v0.h * w / v0.w, r: v0.r + da };
 }
