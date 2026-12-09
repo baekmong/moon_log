@@ -136,7 +136,7 @@ body.exporting .safe-guide{display:none!important}
 .credit-block{font-size:var(--note-size);color:var(--c-trans);text-align:var(--note-align);line-height:1.5}
 .credit-block.pos-top{margin-bottom:calc(var(--p-gap) * 1.6)}
 .credit-block.pos-bottom{margin-top:calc(var(--p-gap) * 2)}
-.note-box{position:absolute;z-index:4;max-width:72%;white-space:pre-wrap;font-family:var(--f-note);font-size:var(--n-size);color:var(--c-note);line-height:1.5;padding:3px 5px;border-radius:7px;touch-action:none;cursor:grab;text-align:left;-webkit-user-select:none;user-select:none;word-break:keep-all;overflow-wrap:anywhere}
+.note-box{position:absolute;z-index:4;width:max-content;max-width:72%;white-space:pre-wrap;font-family:var(--f-note);font-size:var(--n-size);color:var(--c-note);line-height:1.5;padding:3px 5px;border-radius:7px;touch-action:none;cursor:grab;text-align:left;-webkit-user-select:none;user-select:none;word-break:keep-all;overflow-wrap:anywhere}
 .note-box.bg-on{background:var(--n-bg);padding:7px 10px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
 .note-box.sel{outline:1.5px dashed var(--gold);outline-offset:3px}
 body.exporting .note-box.sel{outline:0}
@@ -1075,7 +1075,7 @@ function ensureFont(id) {
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-75';
+const APP_VER = 'p2d-76';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
