@@ -755,14 +755,12 @@ span.tok-call.miss svg{color:#E5484D}span.tok-call.miss small{color:#E5484D}
 .rp-h{font-size:.8em;color:#777;background:rgba(255,255,255,.62);border-radius:.7em;padding:.3em .65em;margin:0 0 .55em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .rp-im{position:relative;display:flex;margin:0 0 .4em;font-size:.93em}
 .rp-im.o-R{justify-content:flex-end}.rp-im.o-L{justify-content:flex-start}
-.rp-im.r-L{padding-left:2.6em}.rp-im.r-R{padding-right:2.6em}
+.rp-im.r-L{padding-left:1.4em}.rp-im.r-R{padding-right:1.4em}
 .rp-im.r-L.o-R{padding-right:.4em}.rp-im.r-R.o-L{padding-left:.4em}
 .rp-qw{position:relative;max-width:72%}
-.rp-q{position:relative;font-size:.8em;line-height:1.38;padding:.5em .95em;color:#8E8E93;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.rp-q{position:relative;font-size:.8em;line-height:1.38;padding:.5em .95em;color:#8E8E93}.rp-qt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}   /* 줄 자르기는 안쪽 글에만: 바깥 칸 여백으로 다음 줄이 비치지 않게 */
 .rp-q.me{color:#0A84FF}
 #flow .bubp.has-rp.st-imsg{position:relative}
-#flow .bubp.has-rp.st-imsg.side-L>.bub-row{padding-left:1.9em}
-#flow .bubp.has-rp.st-imsg.side-R>.bub-row{padding-right:1.9em}
 .rp-ln{position:absolute;border:.22em solid #E5E5EA;pointer-events:none;box-sizing:border-box}
 .r-L>.rp-ln{border-right:0;border-bottom:0;border-top-left-radius:.9em}
 .r-R>.rp-ln{border-left:0;border-bottom:0;border-top-right-radius:.9em}
@@ -774,7 +772,7 @@ span.tok-call.miss svg{color:#E5484D}span.tok-call.miss small{color:#E5484D}
 .no-ulo .hl{text-decoration:none;background:var(--hl);border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 span.tok-call svg{flex:none}span.tok-call small{white-space:nowrap}span.tok-call.dial small{opacity:.75}
 /* 틀: 넘치면 위로 넘기기 */
-.flow .stack.st-scroll{overflow:hidden;justify-content:flex-end}.flow .stack.st-scroll>*{flex-shrink:0}
+.flow .stack.st-scroll{overflow:hidden;justify-content:flex-end;margin-left:-1.8em;margin-right:-1.8em;padding-left:1.8em;padding-right:1.8em}   /* 옆 여백까지 넓혀 두어 답장 선이 잘리지 않게 */.flow .stack.st-scroll>*{flex-shrink:0}
 
 </style>
 </head>
@@ -1066,7 +1064,7 @@ function ensureFont(id) {
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-70';
+const APP_VER = 'p2d-72';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -2276,30 +2274,18 @@ function textSlot() { FL = frameLayout(); return FL.plan.length ? { ...FL.R, W: 
 function tplSlot() { return textSlot(); }
 /* 글자리에 맞추기: 높이가 정해진 틀에서 넘치면 글씨를 줄인다 */
 function fitTpl() {
-  const f = $('#flow'); tplScroll(false); ['--f-size', '--ttl-size', '--sub-size', '--n-size'].forEach(k => f.style.removeProperty(k));
-  if (!FL || !FL.plan.length || !FL.R.fixed || (S.tpl.fit || 'shrink') !== 'shrink') return;
+  const f = $('#flow'); tplScroll(false); if (tplFit() === 'scroll') { tplScroll(true); return; } ['--f-size', '--ttl-size', '--sub-size', '--n-size'].forEach(k => f.style.removeProperty(k));
+  if (!FL || !FL.plan.length || !FL.R.fixed || tplFit() !== 'shrink') return;
   const st = S.style, T = S.title, lim = FL.R.h; let k = 1; const ch = () => { const c = contentBox(); return c.h; };
   for (let i = 0; i < 26 && ch() > lim + 1 && k > .4; i++) { k -= .03;
     f.style.setProperty('--f-size', f1(st.size * k) + 'px'); f.style.setProperty('--ttl-size', f1(T.size * k) + 'px'); f.style.setProperty('--sub-size', f1(T.subSize * k) + 'px'); f.style.setProperty('--n-size', f1(S.noteStyle.size * k) + 'px'); }
 }
-/* 넘치면 위로 넘기기: 글 묶음 높이를 글자리에 맞추고 아래에 붙여 위쪽을 숨긴다 (채팅 화면을 아래로 내린 것처럼) */
+/* 글 넘칠 때 · 스크롤(기본): 글 묶음의 최대 높이를 글자리에 맞추고 아래에 붙여 위쪽을 숨긴다 (채팅을 아래로 내린 것처럼).
+   최대 높이는 글 양과 상관없이 글자리로 정하므로, 미리보기에서 글을 고쳐 길어져도 그대로 위로 밀려 올라간다 */
+function tplFit() { return S.tpl.fit || 'scroll'; }
 function tplScroll(on) { const st = $('#flow .stack'); if (!st) return; st.classList.remove('st-scroll'); st.style.maxHeight = '';
-  if (!on || !FL || !FL.R.fixed) return; const d = contentBox().h - FL.R.h; if (d <= 1) return;
-  st.style.maxHeight = Math.max(20, st.offsetHeight - d) + 'px'; st.classList.add('st-scroll'); }
-function tplOver() { return !!(FL && FL.plan.length && FL.R.fixed && contentBox().h > FL.R.h + 1); }
-/* 틀 안에서 글이 넘칠 때 한 번 물어본다: 위로 넘기기 · 다음 장으로 · 그대로 */
-let OVER_ASKED = false, _overT = 0;
-function checkTplOver() { clearTimeout(_overT);
-  const fit = S.tpl.fit || 'shrink';
-  if (fit === 'scroll') { tplScroll(true); return; }
-  if (!tplOver()) { OVER_ASKED = false; return; }
-  if (fit === 'keep' || fit === 'pages' || OVER_ASKED) return;
-  _overT = setTimeout(() => { if (OVER_ASKED || !tplOver() || document.body.classList.contains('exporting') || !document.body.classList.contains('v-preview') || !$('#dlg').hidden) return;
-    OVER_ASKED = true;
-    showDialog('글이 화면보다 길어요', '넘치는 부분을 어떻게 할까요? 틀 › 글자리에서 언제든 바꿀 수 있어요.', [
-      ['그대로 두기', () => { set('tpl.fit', 'keep'); }],
-      ['다음 장으로 나누기', () => { checkpoint(); S.tpl.fit = 'pages'; S.pages.mode = 'auto'; persist(); renderAll(); toast('화면에 맞춰 여러 장으로 나눴어요'); }],
-      ['위쪽 넘기기', () => { set('tpl.fit', 'scroll'); }, true]]); }, 700); }
+  if (!on || !FL || !FL.plan.length || !FL.R.fixed) return; const other = Math.max(0, contentBox().h - st.offsetHeight);
+  st.style.maxHeight = Math.max(20, FL.R.h - other) + 'px'; st.classList.add('st-scroll'); }
 /* 틀 그리기: 안쪽(카드)부터 글을 감싸며 바깥(템플릿)으로 */
 function renderFrames() {
   const f = $('#flow'); $$('.frame-el', f).forEach(e => e.remove());
@@ -2758,10 +2744,9 @@ function pageHtml(list, pi, pc, measure) {
       const showNm = ST ? ((ST === 'kakao' || ST === 'line') && side === 'L') : c.showName !== false;
       const hcHead = ST === 'heart' && !cont ? `<div class="hc-head" contenteditable="false"><b>${name}</b></div>` : '';
       const rp = RP.get(p.key), oSide = rp && rp.char ? (rp.char.side === 'R' ? 'R' : 'L') : (side === 'R' ? 'L' : 'R');
-      const rpIm = rp && ST === 'imsg' ? `<div class="rp-im o-${oSide} r-${side}" contenteditable="false"><div class="rp-qw"><div class="rp-q${oSide === 'R' ? ' me' : ''}">${esc(rp.text)}</div></div><i class="rp-ln"></i></div>` : '';
+      const rpIm = rp && ST === 'imsg' ? `<div class="rp-im o-${oSide} r-${side}" contenteditable="false"><div class="rp-qw"><div class="rp-q${oSide === 'R' ? ' me' : ''}"><span class="rp-qt">${esc(rp.text)}</span></div></div><i class="rp-ln"></i></div>` : '';
       const rpIn = rp && ST !== 'imsg' ? rpHtml(rp, ST, side) : '';
-      const rpCnt = ST === 'imsg' && RPN[p.key] && !B.rpCountOff ? `<div class="rp-cnt" contenteditable="false">답장 ${RPN[p.key]}개</div>` : '';
-      html += `<div class="${cls}${rp ? ' has-rp' : ''}" data-k="${esc(p.key)}" style="${vars}">${pick}${hcHead}${rpIm}<div class="bub-row">${faceHtml(c, B.avSize)}<div class="bub-col">${showNm ? `<div class="bub-name" contenteditable="false">${name}</div>` : ''}<div class="bub-line"><div class="bub">${rpIn}${body}</div>${(read || (time && ST !== 'heart')) ? `<div class="bub-meta" contenteditable="false">${read}${time && ST !== 'heart' ? `<span class="bub-time">${esc(time)}</span>` : ''}</div>` : ''}</div></div></div>${rpCnt}</div>`;
+      html += `<div class="${cls}${rp ? ' has-rp' : ''}" data-k="${esc(p.key)}" style="${vars}">${pick}${hcHead}${rpIm}<div class="bub-row">${faceHtml(c, B.avSize)}<div class="bub-col">${showNm ? `<div class="bub-name" contenteditable="false">${name}</div>` : ''}<div class="bub-line"><div class="bub">${rpIn}${body}</div>${(read || (time && ST !== 'heart')) ? `<div class="bub-meta" contenteditable="false">${read}${time && ST !== 'heart' ? `<span class="bub-time">${esc(time)}</span>` : ''}</div>` : ''}</div></div></div></div>`;
     } else if (th === 'quote') {
       html += `<div class="${cls}" data-k="${esc(p.key)}" style="${vars}">${pick}<div class="q-wrap"><div class="q-bar" contenteditable="false"></div><div class="q-body">${c.showName !== false ? `<div class="bub-name" contenteditable="false">${name}${time ? ' · ' + esc(time) : ''}</div>` : ''}<div class="q-text">${body}</div></div></div></div>`;
     } else if (th === 'log') {
@@ -2845,7 +2830,7 @@ function renderBoard() {
   if (typeof onBoardRendered === 'function') onBoardRendered();
   updatePager();
   fitBoard();
-  renderTpl(); applySlotInk(); fitTpl(); checkTplOver(); imsShapes(); renderCard(); applyLayoutXf(); renderStickers(); if (LY.on) drawLySel();
+  renderTpl(); applySlotInk(); fitTpl(); imsShapes(); renderCard(); applyLayoutXf(); renderStickers(); if (LY.on) drawLySel();
 }
 
 function applyVars() {
@@ -3650,7 +3635,6 @@ SHEETS.bubble = (B) => {
       return h('span', { class: 'st-mini' }, h('i', { style: { background: c.L } }), h('i', { style: { background: c.R } })); };
     B.append(row('스타일', h('div', { class: 'st-cards' }, MSG_STYLES.map(([v, l, tag]) => h('button', { class: (B2.style || 'basic') === v ? 'on' : '', title: tag || '', onclick: () => { checkpoint(); S.bubble.style = v; if (v === 'heart') S.chars.forEach(c => { if (!c.bub || c.bub.toUpperCase() === '#FFFFFF') c.bub = HEART_TINTS[0][0]; }); persist(); renderAll(); reopen(); } }, prev(v), h('span', { class: 'st-nm' }, l))))));
     if (B2.style === 'heart') B.append(h('p', { class: 'hint st-hint' }, '# 모토원 스타일'));
-    if (B2.style === 'imsg') B.append(row('답장 수', h('span', { class: 'hint', style: { margin: 0, flex: 1 } }, '원래 말 아래 "답장 1개"'), tog2(!B2.rpCountOff, v => { checkpoint(); S.bubble.rpCountOff = !v; persist(); renderAll(); reopen(); }, '답장 수')));
     if (B2.style && B2.style !== 'basic' && B2.style !== 'heart') B.append(row('인물 색 쓰기', h('span', { class: 'hint', style: { margin: 0, flex: 1 } }, '끄면 앱 색 (보낸 쪽 · 받은 쪽)'), tog('bubble.charColor')));
   }
   /* 지금 고른 말풍선 */
@@ -4280,7 +4264,7 @@ function tplSheet(B) {
   }
   B.append(h('div', { class: 'divider' }), h('div', { class: 'sec-t' }, '틀 크기 · 여백'));
   frameSizeRows(B, 'tpl');
-  B.append(row('글자리', chipsEl([['shrink', '줄이기'], ['scroll', '위쪽 넘기기'], ['pages', '여러 장'], ['keep', '그대로']], T.fit || 'shrink', v => { set('tpl.fit', v); if (v === 'pages' && S.pages.mode !== 'auto') set('pages.mode', 'auto', { merge: true }); setTimeout(reopen, 0); })),
+  B.append(row('글 넘칠 때', chipsEl([['scroll', '스크롤'], ['shrink', '줄이기'], ['pages', '여러 장'], ['keep', '그대로']], tplFit(), v => { set('tpl.fit', v); if (v === 'pages' && S.pages.mode !== 'auto') set('pages.mode', 'auto', { merge: true }); setTimeout(reopen, 0); })),
     row('틀 불투명도', slider('tpl.op', .3, 1, .05, pct)));
 }
 /* 카드 꾸미기는 템플릿으로 합쳤다: 배치의 '템플릿' 버튼도 같은 시트 */
@@ -4627,7 +4611,7 @@ async function captureBoard(h2c) {
   try { document.fonts && document.fonts.addEventListener('loadingdone', onDone); } catch (_) {}
   /* 답장 인용의 줄 수 자르기(-webkit-box)는 html2canvas가 모르고, 글자를 굳히면 높이도 바뀐다 →
      지금 보이는 높이 그대로 보통 블록 + 넘침 숨김으로 바꿔 둔다 (화면 모양은 같다) */
-  F().querySelectorAll('.rp-n, .rp-t, .rp-h, .rp-q').forEach(e => { const rr = e.getBoundingClientRect(), hh = rr.height * (e.offsetWidth / (rr.width || 1)); if (!hh) return;
+  F().querySelectorAll('.rp-n, .rp-t, .rp-h, .rp-qt').forEach(e => { const rr = e.getBoundingClientRect(), hh = rr.height * (e.offsetWidth / (rr.width || 1)); if (!hh) return;
     e.style.display = 'block'; e.style.webkitLineClamp = 'none'; e.style.boxSizing = 'border-box'; e.style.height = hh.toFixed(3) + 'px'; e.style.maxHeight = hh.toFixed(3) + 'px'; e.style.overflow = 'hidden'; });
   await raf2();
   const fzHTML = F().innerHTML, fzH = F().getBoundingClientRect().height, fzText = F().textContent.replace(/\s+/g, '');
