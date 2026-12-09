@@ -770,6 +770,8 @@ body.multi #flow .pp.dia{cursor:pointer;-webkit-user-select:none;user-select:non
 .rp-cnt{font-size:.72em;font-weight:600;color:#0A84FF;margin:.25em .3em 0}
 .side-R>.rp-cnt{text-align:right}
 .rp-pick{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0}.rp-pick .chip{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 밑줄 두께 · 위치를 못 쓰는 옛 브라우저는 예전처럼 배경으로 */
+.no-ulo .hl{text-decoration:none;background:var(--hl);border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 
 </style>
 </head>
@@ -916,6 +918,8 @@ body.multi #flow .pp.dia{cursor:pointer;-webkit-user-select:none;user-select:non
 
 <script>
 'use strict';
+/* 형광펜은 굵은 밑줄로 칠한다. 밑줄 두께 · 위치를 못 쓰는 브라우저(옛 iOS 등)는 배경으로 */
+try { if (!(window.CSS && CSS.supports && CSS.supports('text-underline-offset', '-1em') && CSS.supports('text-decoration-thickness', '1em'))) document.documentElement.classList.add('no-ulo'); } catch (_) {}
 /* ═══════════ 도구 ═══════════ */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -1059,7 +1063,7 @@ function ensureFont(id) {
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-60';
+const APP_VER = 'p2d-62';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -4626,7 +4630,7 @@ async function captureBoard(h2c) {
   /* 형광펜 · 가리기 배경: html2canvas는 글자를 감싼 인라인 배경을 위로 밀려 그릴 때가 있다(굵게가 없는 형광펜).
      그래서 화면에서 줄마다 자리를 재 두고, 복사본에서는 그 자리에 상자를 글자 아래(z-index:-1)로 직접 깔아 준다 */
   const hlHosts = []; const HOST = '.bub, .q-body, .pp, .ttl, .sub, .note-box, .note-block, .credit-block';
-  F().querySelectorAll('.hl, .spoil').forEach(mk => { const isHl = mk.classList.contains('hl'), mcs = getComputedStyle(mk), bg = isHl ? mcs.textDecorationColor : mcs.backgroundColor; if (!bg || bg === 'transparent' || /rgba\(.*,\s*0\)$/.test(bg)) return;
+  F().querySelectorAll('.hl, .spoil').forEach(mk => { const isHl = mk.classList.contains('hl'), mcs = getComputedStyle(mk), bg = isHl ? (mk.closest('.no-ulo') ? mcs.backgroundColor : (mcs.textDecorationColor || mcs.webkitTextDecorationColor || mcs.getPropertyValue('--hl').trim())) : mcs.backgroundColor; if (!bg || bg === 'transparent' || /rgba\(.*,\s*0\)$/.test(bg)) return;
     const host = mk.closest(HOST) || mk.parentElement; if (!host) return; let i = host.dataset.hlh; if (i == null) { i = host.dataset.hlh = String(hlHosts.length); hlHosts.push({ boxes: [] }); }
     const hr = host.getBoundingClientRect(), k = host.offsetWidth / (hr.width || host.offsetWidth || 1), rad = getComputedStyle(mk).borderTopLeftRadius;
     /* 줄 자리는 형광펜 상자(getClientRects) 대신 안의 글자 자리로 잰다. Safari는 줄바꿈(<br>) 때문에 빈 줄 · 줄 전체 폭 상자를 돌려줄 때가 있다 */
@@ -4641,9 +4645,17 @@ async function captureBoard(h2c) {
     } else { const dy = lines.length ? h2cShift(mk, lines[0].top, k) : 0;
       for (const r of lines) hlHosts[i].boxes.push({ x: (r.left - hr.left) * k - host.clientLeft, y: (r.top - hr.top) * k + dy - host.clientTop, w: (r.right - r.left) * k, h: (r.bottom - r.top) * k, bg, rad }); }
     mk.dataset.hlk = '1'; });
+  /* 하트챗 그라데이션: html2canvas는 둥근 테두리 칸의 CSS 그라데이션을 아래로 밀려 그려 위에 흰 띠가 남는다 → 같은 크기 그림으로 바꿔 깐다 */
+  const hcG = [];
+  F().querySelectorAll('.bubp.th-msg.st-heart .bub').forEach(b => { const w = b.offsetWidth, h = b.offsetHeight; if (!w || !h) return;
+    const tint = getComputedStyle(b.closest('.bubp')).getPropertyValue('--hc-tint').trim() || '#D6D6DC', cv = document.createElement('canvas'), z = Math.max(2, SC || 2);
+    cv.width = Math.ceil(w * z); cv.height = Math.ceil(h * z); const g = cv.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, cv.height);
+    gr.addColorStop(0, tint); gr.addColorStop(.58, '#FFFFFF'); gr.addColorStop(1, '#FFFFFF'); g.fillStyle = gr; g.fillRect(0, 0, cv.width, cv.height);
+    b.dataset.hcg = String(hcG.length); hcG.push(cv.toDataURL('image/png')); });
   const shot = await h2c(board, { scale: SC, backgroundColor: null, useCORS: true, logging: false, width: W, height: Hh, windowWidth: W, windowHeight: Hh, scrollX: 0, scrollY: 0,
     ignoreElements: el => ['boardBg', 'safeGuide', 'stkBelow', 'stkAbove', 'lySel', 'lyGv', 'lyGh', 'tplBack', 'tplOver'].includes(el.id),
-    onclone: doc => { doc.querySelectorAll('[data-hlk]').forEach(mk => { mk.style.background = 'transparent'; mk.style.backgroundImage = 'none'; mk.style.textDecoration = 'none'; });
+    onclone: doc => { doc.querySelectorAll('[data-hcg]').forEach(b => { const u = hcG[+b.dataset.hcg]; if (!u) return; b.style.backgroundImage = `url(${u})`; b.style.backgroundSize = '100% 100%'; b.style.backgroundRepeat = 'no-repeat'; b.style.backgroundOrigin = 'border-box'; b.style.backgroundColor = '#FFFFFF'; });
+      doc.querySelectorAll('[data-hlk]').forEach(mk => { mk.style.background = 'transparent'; mk.style.backgroundImage = 'none'; mk.style.textDecoration = 'none'; });
       doc.querySelectorAll('[data-hlh]').forEach(host => { const H = hlHosts[+host.dataset.hlh]; if (!H) return; const cs = doc.defaultView.getComputedStyle(host);
         if (cs.position === 'static') host.style.position = 'relative'; if (cs.zIndex === 'auto') host.style.zIndex = '0';
         for (const q of H.boxes) { const d = doc.createElement('div'); d.style.cssText = `position:absolute;left:${q.x}px;top:${q.y}px;width:${q.w}px;height:${q.h}px;background:${q.bg};border-radius:${q.rad};z-index:-1;pointer-events:none`; host.appendChild(d); } });
@@ -4651,7 +4663,7 @@ async function captureBoard(h2c) {
       const f = doc.getElementById('flow'); if (f) { if (frozen) { f.style.letterSpacing = 'normal'; f.style.wordSpacing = 'normal'; } f.style.whiteSpace = 'pre'; f.style.wordBreak = 'normal'; f.style.overflowWrap = 'normal'; }
       doc.querySelectorAll('.pick').forEach(x => x.remove());
       doc.querySelectorAll('.spoil').forEach(x => { x.style.filter = 'none'; }); } });
-  document.querySelectorAll('[data-hlh], [data-hlk]').forEach(e => { delete e.dataset.hlh; delete e.dataset.hlk; });
+  document.querySelectorAll('[data-hlh], [data-hlk], [data-hcg]').forEach(e => { delete e.dataset.hlh; delete e.dataset.hlk; delete e.dataset.hcg; });
   const canvas = document.createElement('canvas'); canvas.width = Math.round(W * SC); canvas.height = Math.round(Hh * SC);
   const cx = canvas.getContext('2d'); cx.fillStyle = boardColor(); cx.fillRect(0, 0, canvas.width, canvas.height);
   if (bgCv) cx.drawImage(bgCv, 0, 0, canvas.width, canvas.height);
