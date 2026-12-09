@@ -124,7 +124,8 @@ body.exporting .safe-guide{display:none!important}
 .pp.dia{color:var(--c-dia)}
 .pp .tr{display:block;color:var(--c-trans);font-size:.86em;margin-top:.25em}
 .pp .dash{color:inherit}
-.hl{background:var(--hl);border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+/* 형광펜: 배경 대신 굵은 밑줄로 칠한다. 배경은 글꼴의 위아래 여백(content area)을 따라가서 글꼴마다 글자보다 위로 뜨지만, 밑줄은 기준선에서 재므로 어떤 글꼴이든 글자에 맞는다 */
+.hl{text-decoration:underline;text-decoration-color:var(--hl);-webkit-text-decoration-color:var(--hl);text-decoration-thickness:1.22em;text-underline-offset:-.98em;-webkit-text-decoration-skip:none;text-decoration-skip-ink:none}
 .ttl-block{display:flex;flex-direction:column;gap:4px;text-align:var(--ttl-align)}
 .ttl-block.pos-top{margin-bottom:calc(var(--p-gap) * 2)}
 .ttl-block.pos-bottom{margin-top:calc(var(--p-gap) * 2)}
@@ -689,10 +690,10 @@ body.multi #flow .pp.dia{cursor:pointer;-webkit-user-select:none;user-select:non
 
 #flow.narr-it .pp.narr .tx,#flow.narr-it .pp.narr .trx{font-style:italic}
 /* 메신저 스타일(카톡 · 메시지 · 라인 · 하트챗): 둥글기는 글씨 크기 기준. 꼬리 있는 말풍선은 svg 윤곽선(render.js appShape) */
-#flow .bubp.th-msg[class*=" st-"] .bub{box-shadow:none;padding:.6em .95em;line-height:1.5}
+#flow .bubp.th-msg[class*=" st-"] .bub{box-shadow:none;padding:.74em 1.12em;line-height:1.5}
 #flow .bubp.th-msg.st-imsg .bub{border-radius:1.55em}
 #flow .bubp.th-msg.st-kakao .bub{border-radius:1em}
-#flow .bubp.th-msg.st-line .bub{border-radius:1.1em;padding:.62em .85em}
+#flow .bubp.th-msg.st-line .bub{border-radius:1.1em;padding:.74em 1.08em}
 #flow .bubp.th-msg .bub-line{position:relative}
 #flow .bubp.th-msg .bub.has-shape{background:transparent;position:relative;z-index:1}
 #flow .ims-shape{color:var(--c-bub);z-index:0}
@@ -704,7 +705,7 @@ body.multi #flow .pp.dia{cursor:pointer;-webkit-user-select:none;user-select:non
 #flow .bubp.th-msg.st-heart.side-R:not(.cont) .bub{border-top-right-radius:.7em}
 #flow .bubp.st-heart .bub .tr{border-top:1px solid #DADADD;margin-top:.65em;padding-top:.65em;opacity:1;font-size:.88em}
 #flow .bubp.st-heart .bub .tr .dash{display:none}
-.hc-head{display:flex;align-items:baseline;gap:.5em;margin:0 0 .45em .8em;font-size:.95em}.hc-head b{font-weight:700}.hc-head span{color:#9A9A9A;font-size:.82em}
+.hc-head{display:flex;align-items:baseline;gap:.5em;margin:0 0 .45em .8em;font-size:.95em}.hc-head b{font-weight:700;color:#151515}
 .side-R > .hc-head{justify-content:flex-end;margin:0 .8em .45em 0}
 /* 문단 속 대사: 문단은 지문 색, 따옴표로 감싼 부분만 대사 색 */
 .pp.dia.mix{color:var(--c-narr)}
@@ -741,6 +742,34 @@ body.multi #flow .pp.dia{cursor:pointer;-webkit-user-select:none;user-select:non
 .st-nm{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:clip;letter-spacing:-.02em}
 .st-hint{margin:-2px 0 6px;text-align:right}
 .hc-seg button{padding:0 7px}.hc-seg .tint-dot{margin-right:3px}
+
+/* 답장 */
+.rp{display:block}
+.rp-k{margin:-.05em -1.12em .55em;padding:0 1.12em .5em;border-bottom:1px solid rgba(0,0,0,.08)}
+.rp-k b{display:block;font-size:.8em;font-weight:700}
+.rp-k span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.82em;opacity:.5}
+.rp-l{display:flex;gap:.5em;margin:0 0 .45em}
+.rp-l>i{flex:none;width:2px;border-radius:1px;background:currentColor;opacity:.22}
+.rp-l b{display:block;font-size:.76em;font-weight:700}
+.rp-l span span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.8em;opacity:.55}
+.rp-h{font-size:.8em;color:#777;background:rgba(255,255,255,.62);border-radius:.7em;padding:.3em .65em;margin:0 0 .55em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rp-im{position:relative;display:flex;margin:0 0 .4em;font-size:.93em}
+.rp-im.o-R{justify-content:flex-end}.rp-im.o-L{justify-content:flex-start}
+.rp-im.r-L{padding-left:2.6em}.rp-im.r-R{padding-right:2.6em}
+.rp-im.r-L.o-R{padding-right:.4em}.rp-im.r-R.o-L{padding-left:.4em}
+.rp-qw{position:relative;max-width:72%}
+.rp-q{position:relative;font-size:.8em;line-height:1.38;padding:.5em .95em;color:#8E8E93;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.rp-q.me{color:#0A84FF}
+#flow .bubp.has-rp.st-imsg{position:relative}
+#flow .bubp.has-rp.st-imsg.side-L>.bub-row{padding-left:1.9em}
+#flow .bubp.has-rp.st-imsg.side-R>.bub-row{padding-right:1.9em}
+.rp-ln{position:absolute;border:.22em solid #E5E5EA;pointer-events:none;box-sizing:border-box}
+.r-L>.rp-ln{border-right:0;border-bottom:0;border-top-left-radius:.9em}
+.r-R>.rp-ln{border-left:0;border-bottom:0;border-top-right-radius:.9em}
+.rp-im{position:static}
+.rp-cnt{font-size:.72em;font-weight:600;color:#0A84FF;margin:.25em .3em 0}
+.side-R>.rp-cnt{text-align:right}
+.rp-pick{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0}.rp-pick .chip{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 </style>
 </head>
@@ -1030,7 +1059,7 @@ function ensureFont(id) {
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-57';
+const APP_VER = 'p2d-60';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -1194,10 +1223,12 @@ function mdApply(p) {
 }
 /* (번역) 한 조각 → [괄호 뺀 번역, 뒤에 붙은 닫는 따옴표]. *(번역)* 처럼 기울임 · 굵게로 감싸도 된다 */
 function brTr(s) { const m = String(s).match(/^([*_~]{0,3})\s*[(（](.*)[)）]\s*\1\s*(["”'’」』]*)$/); return m ? [m[2].trim(), m[3]] : null; }
+/* 답장 비교용: 따옴표 · 서식 기호 · 띄어쓰기를 뺀 글 */
+function rpNorm(s) { return String(s || '').replace(/["“”'‘’「」『』*~_=|.,…!?~]/g, '').replace(/\s+/g, ''); }
 function parse(src) {
   const out = [], seen = {};
   const lines = String(src || '').replace(/\r/g, '').split('\n');
-  let mark = 0, prevLi = -1;
+  let mark = 0, prevLi = -1, rpNext = null;
   for (let li = 0; li < lines.length; li++) { const raw = lines[li];
     while (mark < out.length) out[mark++].ln = prevLi; prevLi = li;   // 문단마다 입력 글의 줄 번호 (삭제용)
     let t = raw.trim(); if (!t) continue;
@@ -1205,6 +1236,9 @@ function parse(src) {
     if (/^(\*\s*){3,}$/.test(t)) { out.push({ kind: 'hr', mark: 'star', text: '***' }); continue; }   // *** 구분선
     if (/^(-\s*){3,}$/.test(t)) { out.push({ kind: 'hr', mark: 'dash', text: '---' }); continue; }    // --- 구분선
     if (t[0] === '@') t = t.slice(1).trim();
+    /* >> 원래 말 · >> 이름: 원래 말 — 바로 다음 대사가 그 말에 답장 */
+    const rpm = t.match(/^>>\s*(.+)$/);
+    if (rpm) { const nm = rpm[1].match(/^([^:：\d\s][^:：]{0,11})[:：]\s+(.+)$/); rpNext = nm ? { name: nm[1].trim(), text: nm[2].trim() } : { text: rpm[1].trim() }; continue; }
     /* = 로 시작하면 번역 줄. 단 ==형광펜== 으로 시작하는 줄은 본문 */
     if (t[0] === '=' && !(S.opts.md && /^==(?!=)\S.*?==/.test(t))) {
       const tr = t.slice(1).trim(), last = out[out.length - 1];
@@ -1233,11 +1267,11 @@ function parse(src) {
     let size = null; const sz = t.match(/^(#{1,2}|-#)\s+/);
     if (sz && S.opts.md) { size = sz[1] === '#' ? 'h1' : sz[1] === '##' ? 'h2' : 'sub'; t = t.slice(sz[0].length); }
     let kind, text = t;
-    /* +메시지 서식+: 줄 전체가 +사진+ · +입력중+ · +통화 13:59+ · +통화 부재중+ · +영상통화 05:12+ · +삭제됨+ 이면 특별한 말풍선 (대사처럼 인물을 정할 수 있다) */
-    const tk = t.match(/^["“]?\+(사진|입력중|통화|영상통화|삭제됨)(?:\s+([^+]*?))?\+["”]?$/);
-    if (tk) { const v = (tk[2] || '').trim(), miss = /부재/.test(v);
-      const p = { kind: 'dia', text: t, raw: t, tok: { t: tk[1] === '사진' ? 'photo' : tk[1] === '입력중' ? 'typing' : tk[1] === '삭제됨' ? 'deleted' : miss ? 'missed' : tk[1] === '영상통화' ? 'video' : 'call', v: miss ? '' : v } };
-      out.push(p); continue; }
+    /* +메시지 서식+: 줄 전체가 +사진+ · +입력중+ · +통화 13:59+ · +부재중+ · +영상통화 05:12+ · +삭제+ (예전 +통화 부재중+ · +삭제됨+ 도 됨) 이면 특별한 말풍선 (대사처럼 인물을 정할 수 있다) */
+    const tk = t.match(/^["“]?\+(사진|입력중|통화|영상통화|삭제됨|삭제|부재중)(?:\s+([^+]*?))?\+["”]?$/);
+    if (tk) { const v = (tk[2] || '').trim(), miss = tk[1] === '부재중' || /부재/.test(v); const rp0 = rpNext; rpNext = null;
+      const p = { kind: 'dia', text: t, raw: t, tok: { t: tk[1] === '사진' ? 'photo' : tk[1] === '입력중' ? 'typing' : /^삭제/.test(tk[1]) ? 'deleted' : miss ? 'missed' : tk[1] === '영상통화' ? 'video' : 'call', v: miss ? '' : v } };
+      if (rp0) p.rp = rp0; out.push(p); continue; }
     /* 줄 전체를 * 하나로 감싸면 지문 (** 굵게로 시작하는 줄은 아님) */
     /* [메시지] · <[왼쪽] · [오른쪽]> */
     const br = S.sms.on && t.match(/^(<)?\[(?!\[)(.+)\](>)?$/);
@@ -1247,7 +1281,7 @@ function parse(src) {
     else { text = t; kind = null; }
     const plain = S.opts.md ? htmlText(mdInline(text)) : text;
     if (!kind) kind = QUOTE_START.test(plain) ? 'dia' : S.opts.defaultKind;
-    const p = { kind, text, raw: text }; if (trans) p.trans = trans; if (size) p.size = size; if (quote) p.quote = true; if (center) p.center = true; if (kind === 'sms' && smsSide) p.side = smsSide;
+    const p = { kind, text, raw: text }; if (rpNext) { p.rp = rpNext; rpNext = null; } if (trans) p.trans = trans; if (size) p.size = size; if (quote) p.quote = true; if (center) p.center = true; if (kind === 'sms' && smsSide) p.side = smsSide;
     out.push(p);
   }
   while (mark < out.length) out[mark++].ln = prevLi;
@@ -1255,6 +1289,9 @@ function parse(src) {
     if (p.kind !== 'hr') mdApply(p);
     const base = p.kind + '|' + (p.raw || p.text) + (p.size ? '|' + p.size : ''); seen[base] = (seen[base] || 0) + 1; p.key = base + '#' + seen[base];
   }
+  /* 답장(>>): 앞쪽 대사 중 같은 말을 찾아 잇는다 (가장 가까운 것) */
+  out.forEach((p, i) => { if (!p.rp) return; const want = rpNorm(p.rp.text); if (!want) return;
+    for (let j = i - 1; j >= 0; j--) { const q = out[j]; if (q.kind !== 'dia' || !q.key) continue; const got = rpNorm(q.text || ''); if (got && (got === want || got.startsWith(want) || (want.length > 4 && want.startsWith(got)))) { p.rp.ref = q.key; break; } } });
   /* 대사 뒤에 지문이 이어지는 문단: 표시할 때만 대사 · 지문 둘로 나눌 수 있다 (입력 글은 그대로).
      나누는 때: 대사 뒤 지문 나누기(옵션) · 그 문단만 '대사 부분만 말풍선'을 고른 경우 */
   const res = [];
@@ -1577,7 +1614,7 @@ function drawBand(ctx, w, h, B) {
 /* ── 띠 · 메시지: 위(상단바 · 뒤로 · 프사 · 이름 · 영상) / 아래(＋ · 입력창 · 마이크) ── */
 const IMS_BLUE = '#0A84FF', IMS_FONT = '-apple-system, "SF Pro Text", "Apple SD Gothic Neo", "Pretendard", system-ui, sans-serif';
 const APP_BANDS = ['imsg', 'kakao', 'line'];
-const APP_BG = { kakao: '#ABC0D3', line: '#8CABD9' };   // 카톡 · 라인 대화방 배경
+const APP_BG = { imsg: '#FFFFFF', kakao: '#ABC0D3', line: '#8CABD9' };   // 메시지 · 카톡 · 라인 대화방 배경
 function imsBandH(B, w) { const k = (w || 360) / 360, I = B.im || {}, sb = I.sb === false ? 0 : 22;
   if (B.pattern === 'kakao') return { top: (sb + 48) * k, bot: 54 * k };
   if (B.pattern === 'line') return { top: (sb + 50) * k, bot: 52 * k };
@@ -1597,8 +1634,8 @@ function phoneGlyph(ctx, x, y, r) {   // 채운 수화기
   ctx.lineTo(-.18 * r, -.42 * r); ctx.lineTo(-.45 * r, -.95 * r); ctx.closePath(); ctx.fill(); ctx.restore(); }
 function drawStatusBar(ctx, w, k, time, col, call) {
   const cy = 13 * k; ctx.fillStyle = col; ctx.strokeStyle = col;
-  ctx.font = `600 ${13.5 * k}px ${IMS_FONT}`; ctx.textBaseline = 'middle'; ctx.textAlign = 'center'; ctx.fillText(time || '9:41', 44 * k, cy + .5 * k);
-  if (call) { const tw = ctx.measureText(time || '9:41').width; drawCallPill(ctx, k, 44 * k + tw / 2 + 7 * k, cy, call); ctx.fillStyle = col; ctx.strokeStyle = col; }
+  ctx.font = `600 ${13.5 * k}px ${IMS_FONT}`; ctx.textBaseline = 'middle'; ctx.textAlign = 'center'; ctx.fillText(time || '9:41', 35 * k, cy + .5 * k);
+  if (call) { const tw = ctx.measureText(time || '9:41').width; drawCallPill(ctx, k, 35 * k + tw / 2 + 7 * k, cy, call); ctx.fillStyle = col; ctx.strokeStyle = col; }
   const rx = w - 22 * k; ctx.globalAlpha = .45; ctx.lineWidth = 1 * k; roundRectPath(ctx, rx - 22 * k, cy - 5.5 * k, 22 * k, 11 * k, 3.2 * k); ctx.stroke(); ctx.globalAlpha = 1;
   roundRectPath(ctx, rx - 20 * k, cy - 3.5 * k, 16 * k, 7 * k, 1.8 * k); ctx.fill(); ctx.fillRect(rx + 1 * k, cy - 2 * k, 1.5 * k, 4 * k);
   const wx = rx - 34 * k; ctx.lineWidth = 1.6 * k; [7.5, 4.8].forEach(r => { ctx.beginPath(); ctx.arc(wx, cy + 4.5 * k, r * k, -Math.PI * .78, -Math.PI * .22); ctx.stroke(); });
@@ -1680,7 +1717,7 @@ async function drawImsgBand(ctx, w, h, B) {
     ctx.fillStyle = '#F6F6F6'; ctx.fillRect(0, 0, w, top); ctx.fillStyle = '#D1D1D6'; ctx.fillRect(0, top - .5 * k, w, .5 * k);
     let y0 = 0;
     if (I.sb !== false) { y0 = 22 * k; const cy = 13 * k;
-      ctx.fillStyle = '#111'; ctx.font = `600 ${13.5 * k}px ${IMS_FONT}`; ctx.textBaseline = 'middle'; ctx.textAlign = 'center'; ctx.fillText(I.time || '9:41', 44 * k, cy + .5 * k); if (I.call) drawCallPill(ctx, k, 44 * k + ctx.measureText(I.time || '9:41').width / 2 + 7 * k, cy, I.call);
+      ctx.fillStyle = '#111'; ctx.font = `600 ${13.5 * k}px ${IMS_FONT}`; ctx.textBaseline = 'middle'; ctx.textAlign = 'center'; ctx.fillText(I.time || '9:41', 35 * k, cy + .5 * k); if (I.call) drawCallPill(ctx, k, 35 * k + ctx.measureText(I.time || '9:41').width / 2 + 7 * k, cy, I.call);
       const rx = w - 22 * k;   // 배터리
       ctx.strokeStyle = 'rgba(17,17,17,.45)'; ctx.lineWidth = 1 * k; roundRectPath(ctx, rx - 22 * k, cy - 5.5 * k, 22 * k, 11 * k, 3.2 * k); ctx.stroke();
       ctx.fillStyle = '#111'; roundRectPath(ctx, rx - 20 * k, cy - 3.5 * k, 16 * k, 7 * k, 1.8 * k); ctx.fill(); ctx.fillRect(rx + 1 * k, cy - 2 * k, 1.5 * k, 4 * k);
@@ -2054,7 +2091,7 @@ const FRAMES = {
 /* 휴대폰 '메시지 앱 화면'이면 위아래 바 사이로 글자리를 줄인다 */
 /* 휴대폰 화면 앱: 메시지 · 카톡 · 라인 (예전 o.ims = 메시지) */
 const phoneApp = o => (o && (o.app || (o.ims ? 'imsg' : null))) || null;
-const PHONE_SLOT = { imsg: [37, 56, 93, 126], kakao: [37, 52, 93, 132], line: [37, 54, 93, 128] };
+const PHONE_SLOT = { imsg: [37, 53, 93, 129], kakao: [37, 47, 93, 137], line: [37, 49, 93, 133] };   // 메신저 머리는 상태바 바로 아래
 function devSlot(kind, o) { const a = kind === 'phone' && phoneApp(o); return a && PHONE_SLOT[a] ? PHONE_SLOT[a] : FRAMES[kind].slot; }
 const TPL_ORDER = ['card', 'photo', 'player', 'cam', 'phone', 'tl', 'feed'];
 const CARD_ORDER = ['card', 'photo', 'player', 'cam', 'phone'];
@@ -2138,18 +2175,18 @@ const DEV_TEXTS = { player: o => { const K = plCol(o), tx = (o && o.tx) || {}, L
     if (tx.artist) L.push([22, tx.song ? 158.5 : 154, cutT(tx.artist, 23), 4.8, 400, K.tx]);
     return L; },
   cam: () => [[120.5, 76, 'W', 4, 400, '#55585D'], [144, 76, 'T', 4, 400, '#55585D'], [122, 104.4, 'MENU', 2.9, 400, '#5F6267', 'middle'], [138, 121.6, 'FUNC', 2.6, 400, '#5F6267', 'middle'], [138, 124.4, 'SET', 2.6, 400, '#5F6267', 'middle']],
-  phone: o => { const tx = o.tx || {}, a = phoneApp(o), L = [[tx.call ? 40 : 46.5, 23, cutT(tx.clock || '9:41', 6), 4.8, 700, '#111111']];
+  phone: o => { const tx = o.tx || {}, a = phoneApp(o), L = [[tx.call ? 38.5 : 42, 23, cutT(tx.clock || '9:41', 6), 4.8, 700, '#111111']];
     if (tx.call) { const c = callPos(tx); L.push([c.x + 4.6, 22.55, c.t, 3.3, 500, '#FFFFFF']); }
-    if (a === 'kakao') { L.push([43.5, 41.6, cutT(tx.imName || '이름', 12), 4.6, 500, '#191919']); L.push([49.5, 197.2, cutT(tx.imIn || '메시지 입력', 18), 3.7, 400, tx.imIn ? '#191919' : '#A0A0A0']); }
-    if (a === 'line') { L.push([43.5, 41.6, cutT(tx.imName || '이름', 11), 4.6, 700, '#1C1C1C']); L.push([66, 196.4, cutT(tx.imIn || 'Aa', 14), 3.4, 400, tx.imIn ? '#151515' : '#9A9DA3']); }
-    if (a === 'imsg') { L.push([83.5, 49.6, cutT(tx.imName || '이름', 10) + ' ›', 3.5, 500, '#111111', 'middle']);
+    if (a === 'kakao') { L.push([43.5, 36.6, cutT(tx.imName || '이름', 12), 4.6, 500, '#191919']); L.push([49.5, 197.2, cutT(tx.imIn || '메시지 입력', 18), 3.7, 400, tx.imIn ? '#191919' : '#A0A0A0']); }
+    if (a === 'line') { L.push([43.5, 36.6, cutT(tx.imName || '이름', 11), 4.6, 700, '#1C1C1C']); L.push([66, 196.4, cutT(tx.imIn || 'Aa', 14), 3.4, 400, tx.imIn ? '#151515' : '#9A9DA3']); }
+    if (a === 'imsg') { L.push([83.5, 46.4, cutT(tx.imName || '이름', 10) + ' ›', 3.5, 500, '#111111', 'middle']);
       L.push([51.2, 193.1, cutT(tx.imIn || 'Message', 24), 4, 400, tx.imIn ? '#111111' : '#8E8E93']); }
     return L; } };
 /* 휴대폰 · 카톡 화면: 위(뒤로 · 이름 · 검색 · 메뉴) + 아래(＋ · 둥근 입력창 · 이모티콘 · #) */
 function kakaoPhoneSvg(o) { const bg = o.appBg ? APP_BG.kakao : '#FFF', ink = '#191919';
-  return `<path d="M32.5 23H134.5V50H32.5Z" fill="${bg}"/><rect x="32.5" y="11.5" width="102" height="20" rx="11.5" fill="${bg}"/><rect x="68.5" y="16.5" width="30" height="9" rx="4.5" fill="#000"/>${phoneIcons('#111')}
-<path d="M39.5 36.6 l-2.6 2.6 2.6 2.6" fill="none" stroke="${ink}" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round"/>
-<g fill="none" stroke="${ink}" stroke-width=".65" stroke-linecap="round"><circle cx="115.5" cy="38.6" r="2.2"/><path d="M117.1 40.2 l1.6 1.6"/><path d="M124.3 37h5.2M124.3 39.2h5.2M124.3 41.4h5.2"/></g>
+  return `<path d="M32.5 23H134.5V45H32.5Z" fill="${bg}"/><rect x="32.5" y="11.5" width="102" height="20" rx="11.5" fill="${bg}"/><rect x="68.5" y="16.5" width="30" height="9" rx="4.5" fill="#000"/>${phoneIcons('#111')}
+<g transform="translate(0 -5)"><path d="M39.5 36.6 l-2.6 2.6 2.6 2.6" fill="none" stroke="${ink}" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="none" stroke="${ink}" stroke-width=".65" stroke-linecap="round"><circle cx="115.5" cy="38.6" r="2.2"/><path d="M117.1 40.2 l1.6 1.6"/><path d="M124.3 37h5.2M124.3 39.2h5.2M124.3 41.4h5.2"/></g></g>
 <path d="M32.5 187H134.5V200a11.5 11.5 0 0 1 -11.5 11.5H44a11.5 11.5 0 0 1 -11.5 -11.5Z" fill="#FFF"/>
 <path d="M38.8 192.6v5.2M36.2 195.2h5.2" stroke="${ink}" stroke-width=".65" stroke-linecap="round"/>
 <rect x="45.5" y="190.6" width="74" height="9.2" rx="4.6" fill="#F2F2F2"/><circle cx="115" cy="195.2" r="3.4" fill="#FFF"/>
@@ -2157,10 +2194,10 @@ function kakaoPhoneSvg(o) { const bg = o.appBg ? APP_BG.kakao : '#FFF', ink = '#
 <text x="127.6" y="197.3" font-size="5.2" font-weight="700" text-anchor="middle" fill="${ink}" font-family="sans-serif">#</text>`; }
 /* 휴대폰 · 라인 화면(새 디자인): 위(대화방 색 · 뒤로 · 이름 · 검색 · 전화 · 메뉴) + 아래(＋ · 카메라 · 사진 · Aa 입력 · 마이크) */
 function linePhoneSvg(o) { const top = o.appBg ? APP_BG.line : '#FFF', ink = '#1C1C1C', g = '#7D8696';
-  return `<path d="M32.5 23H134.5V52H32.5Z" fill="${top}"/><rect x="32.5" y="11.5" width="102" height="20" rx="11.5" fill="${top}"/><rect x="68.5" y="16.5" width="30" height="9" rx="4.5" fill="#000"/>${phoneIcons('#111')}
-<path d="M39.6 36.4 l-2.7 2.7 2.7 2.7" fill="none" stroke="${ink}" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round"/>
+  return `<path d="M32.5 23H134.5V47H32.5Z" fill="${top}"/><rect x="32.5" y="11.5" width="102" height="20" rx="11.5" fill="${top}"/><rect x="68.5" y="16.5" width="30" height="9" rx="4.5" fill="#000"/>${phoneIcons('#111')}
+<g transform="translate(0 -5)"><path d="M39.6 36.4 l-2.7 2.7 2.7 2.7" fill="none" stroke="${ink}" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round"/>
 <g fill="none" stroke="${ink}" stroke-width=".55" stroke-linecap="round" stroke-linejoin="round"><circle cx="106.5" cy="38.6" r="2.4"/><path d="M106.5 37.3v1.3l.9.6M108.3 40.4l1.4 1.4"/>
-<path d="M113.6 36.6c-.7.4-.6 1.4 0 2.4.8 1.4 1.9 2.4 3.1 2.8.8.3 1.4 0 1.6-.6l-1.3-1-.8.6c-.9-.4-1.5-1.1-1.9-2l.6-.7-.9-1.4z"/><path d="M124.4 37h5.2M124.4 39.2h5.2M124.4 41.4h5.2"/></g>
+<path d="M113.6 36.6c-.7.4-.6 1.4 0 2.4.8 1.4 1.9 2.4 3.1 2.8.8.3 1.4 0 1.6-.6l-1.3-1-.8.6c-.9-.4-1.5-1.1-1.9-2l.6-.7-.9-1.4z"/><path d="M124.4 37h5.2M124.4 39.2h5.2M124.4 41.4h5.2"/></g></g>
 <path d="M32.5 186H134.5V200a11.5 11.5 0 0 1 -11.5 11.5H44a11.5 11.5 0 0 1 -11.5 -11.5Z" fill="#FFF"/>
 <g fill="none" stroke="${ink}" stroke-width=".5" stroke-linecap="round" stroke-linejoin="round"><path d="M38 192.5v5.6M35.2 195.3h5.6"/>
 <rect x="43.3" y="193.3" width="6.6" height="4.6" rx="1"/><path d="M45.1 193.3l.5-1h2l.5 1"/><circle cx="46.6" cy="195.6" r="1.3"/>
@@ -2170,20 +2207,20 @@ function linePhoneSvg(o) { const top = o.appBg ? APP_BG.line : '#FFF', ink = '#1
 <g fill="none" stroke="${ink}" stroke-width=".45"><circle cx="113.8" cy="195.4" r="2.8"/><path d="M112.5 196.1a1.5 1.5 0 0 0 2.6 0"/></g><circle cx="112.8" cy="194.7" r=".33" fill="${ink}"/><circle cx="114.8" cy="194.7" r=".33" fill="${ink}"/>`; }
 /* 통화중 알약(휴대폰 틀): 시계를 조금 왼쪽으로 옮기고 그 옆에 초록 알약 */
 function callPos(tx) { const ck = cutT(tx.clock || '9:41', 6), t = cutT(tx.call, 7), cw = w => [...w].reduce((a, ch) => a + (/[:.]/.test(ch) ? .32 : /\d/.test(ch) ? .6 : .62), 0);
-  const x = 40 + cw(ck) * 4.8 + 1.4, w = cw(t) * 3.3 * .93 + 6.4; return { x, w: Math.min(w, 67 - x), t }; }
+  const x = 38.5 + cw(ck) * 4.8 + 1.4, w = cw(t) * 3.3 * .93 + 6.4; return { x, w: Math.min(w, 67 - x), t }; }
 function callPhoneSvg(o) { const tx = o.tx || {}; if (!tx.call) return ''; const c = callPos(tx);
   return `<rect x="${c.x.toFixed(2)}" y="18.3" width="${c.w.toFixed(2)}" height="5.8" rx="2.9" fill="#4FB965"/><path transform="translate(${(c.x + 2.5).toFixed(2)} 21.2) scale(.36)" d="M-4.4-2.9Q-4.8.7-1.6 2.5Q1.1 4.5 3.9 4.1L4.6 2.5 2.5 1.2 1.4 2.1Q-.7 1.2-1.7-1L-.8-1.9-2.1-4.4Z" fill="#FFF"/>`; }
 /* 상단 아이콘 묶음 (신호 · 와이파이 · 배터리) */
 function phoneIcons(c) { return `<g transform="translate(110 18.5) scale(.7)"><rect x="0" y="4.5" width="1.4" height="2.2" rx=".4" fill="${c}"/><rect x="2" y="3.3" width="1.4" height="3.4" rx=".4" fill="${c}"/><rect x="4" y="2" width="1.4" height="4.7" rx=".4" fill="${c}"/><rect x="6" y=".6" width="1.4" height="6.1" rx=".4" fill="${c}"/><g fill="none" stroke="${c}" stroke-width=".95" stroke-linecap="round"><path d="M9.2 2.9a5.2 5.2 0 0 1 7 0"/><path d="M10.7 4.5a2.9 2.9 0 0 1 4 0"/></g><circle cx="12.7" cy="6.1" r=".75" fill="${c}"/><rect x="18" y=".9" width="7.2" height="5.2" rx="1.6" fill="none" stroke="${c}" stroke-opacity=".45" stroke-width=".7"/><rect x="19" y="1.9" width="5.2" height="3.2" rx=".9" fill="${c}"/></g>`; }
 /* 휴대폰 · 메시지 앱 화면: 위(뒤로 · 프사 · 이름 · 영상) + 아래(＋ · 입력창 · 마이크) */
-function imsPhoneSvg(p, o) { const src = o.av && IMG[o.av], cx = 83.5, cy = 38, r = 6.2;
+function imsPhoneSvg(p, o) { const src = o.av && IMG[o.av], cx = 83.5, cy = 35, r = 6.2;
   const av = src ? `<clipPath id="${p}ima"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath><image href="${src}" xlink:href="${src}" x="${cx - r}" y="${cy - r}" width="${2 * r}" height="${2 * r}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${p}ima)"/>`
     : `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#A5AAB3"/><circle cx="${cx}" cy="${cy - 1.6}" r="2.3" fill="#fff"/><path d="M${cx - 4} ${cy + 4.6}c1-2.8 7-2.8 8 0" fill="#fff"/>`;
-  return `<path d="M32.5 23 V30 H134.5 V23 Z M32.5 30 H134.5 V52 H32.5 Z" fill="#F6F6F6"/><rect x="32.5" y="11.5" width="102" height="20" rx="11.5" fill="#F6F6F6"/><rect x="68.5" y="16.5" width="30" height="9" rx="4.5" fill="#000"/>
+  return `<path d="M32.5 23 V30 H134.5 V23 Z M32.5 30 H134.5 V49 H32.5 Z" fill="#F6F6F6"/><rect x="32.5" y="11.5" width="102" height="20" rx="11.5" fill="#F6F6F6"/><rect x="68.5" y="16.5" width="30" height="9" rx="4.5" fill="#000"/>
 <g transform="translate(110 18.5) scale(.7)"><rect x="0" y="4.5" width="1.4" height="2.2" rx=".4" fill="#111"/><rect x="2" y="3.3" width="1.4" height="3.4" rx=".4" fill="#111"/><rect x="4" y="2" width="1.4" height="4.7" rx=".4" fill="#111"/><rect x="6" y=".6" width="1.4" height="6.1" rx=".4" fill="#111"/><g fill="none" stroke="#111" stroke-width=".95" stroke-linecap="round"><path d="M9.2 2.9a5.2 5.2 0 0 1 7 0"/><path d="M10.7 4.5a2.9 2.9 0 0 1 4 0"/></g><circle cx="12.7" cy="6.1" r=".75" fill="#111"/><rect x="18" y=".9" width="7.2" height="5.2" rx="1.6" fill="none" stroke="#111" stroke-opacity=".45" stroke-width=".7"/><rect x="19" y="1.9" width="5.2" height="3.2" rx=".9" fill="#111"/></g>
-<rect x="32.5" y="52" width="102" height=".3" fill="#D1D1D6"/>
-<path d="M40.6 34.4 l-3.4 3.6 3.4 3.6" fill="none" stroke="#0A84FF" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round"/>${av}
-<g fill="none" stroke="#0A84FF" stroke-width=".6" stroke-linejoin="round"><rect x="121" y="35.6" width="6.6" height="5" rx="1.3"/><path d="M127.6 37.3 l2.6-1.5 v4.6 l-2.6-1.5"/></g>
+<rect x="32.5" y="49" width="102" height=".3" fill="#D1D1D6"/>
+<path d="M40.6 31.4 l-3.4 3.6 3.4 3.6" fill="none" stroke="#0A84FF" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round"/>${av}
+<g fill="none" stroke="#0A84FF" stroke-width=".6" stroke-linejoin="round"><rect x="121" y="32.6" width="6.6" height="5" rx="1.3"/><path d="M127.6 34.3 l2.6-1.5 v4.6 l-2.6-1.5"/></g>
 <path d="M32.5 184 H134.5 V200 a11.5 11.5 0 0 1 -11.5 11.5 H44 a11.5 11.5 0 0 1 -11.5 -11.5 Z" fill="#F6F6F6"/><rect x="32.5" y="184" width="102" height=".3" fill="#D1D1D6"/>
 <circle cx="41.3" cy="191.6" r="4.4" fill="#E5E5EA"/><path d="M41.3 189.4 v4.4 M39.1 191.6 h4.4" stroke="#6C6C70" stroke-width=".8" stroke-linecap="round"/>
 <rect x="48" y="187.1" width="82" height="9" rx="4.5" fill="#FFF" stroke="#C7C7CC" stroke-width=".4"/>
@@ -2535,6 +2572,7 @@ function linePath(w, h, R, r, ox, oy, u) {
 /* 앱 말풍선 윤곽(svg): 메시지 = 무리 마지막, 카톡 · 라인 = 무리 첫 말풍선. 둥글기 · 꼬리는 글씨 크기에 맞춘다 */
 const APP_R = { imsg: 1.55, kakao: 1, line: 1.1 };
 function appShape(b) {
+  if (b.classList.contains('rp-q')) return rpShape(b);
   const pp = b.closest('.bubp'), line = b.parentElement; if (!pp || !line) return;
   const st = ['imsg', 'kakao', 'line'].find(x => pp.classList.contains('st-' + x)); let sv = line.querySelector(':scope > .ims-shape');
   const want = st && !pp.classList.contains('tok-photo') && (st === 'imsg' ? pp.classList.contains('grp-end') : !pp.classList.contains('cont'));
@@ -2549,9 +2587,22 @@ function appShape(b) {
   sv.innerHTML = `<path fill="currentColor" d="${d}"/>`; b.classList.add('has-shape');
 }
 let IMS_RO = null;
+/* 메시지 답장: 원래 말 = 속이 빈 테두리 말풍선 (꼬리는 원래 보낸 쪽) */
+function rpShape(q) { const wrap = q.parentElement; if (!wrap) return; let sv = wrap.querySelector(':scope > .ims-shape');
+  const w = q.offsetWidth, h = q.offsetHeight; if (!w || !h) return; const fs = parseFloat(getComputedStyle(q).fontSize) || 12, R = q.classList.contains('me'), P = 14, W = w + 2 * P, H = h + 2 * P;
+  if (!sv) { sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.setAttribute('class', 'ims-shape'); sv.setAttribute('aria-hidden', 'true'); wrap.insertBefore(sv, wrap.firstChild); }
+  sv.setAttribute('viewBox', `0 0 ${W} ${H}`); sv.setAttribute('width', W); sv.setAttribute('height', H);
+  sv.setAttribute('style', `position:absolute;left:${q.offsetLeft - P}px;top:${q.offsetTop - P}px;width:${W}px;height:${H}px;overflow:visible;pointer-events:none`);
+  sv.innerHTML = `<path fill="none" stroke="${R ? '#9CC8FF' : '#D1D1D6'}" stroke-width="1" d="${imsPath(w, h, R ? 'R' : 'L', fs * 1.2, P, P)}"/>`;
+  /* 이어지는 선: 원래 말 가운데 높이에서 시작해 답장 말풍선 가운데까지, 프사 자리(말풍선 바깥쪽)로 내려온다 */
+  const pp = q.closest('.bubp'), ln = pp && pp.querySelector('.rp-ln'), bub = pp && pp.querySelector('.bub'); if (!ln || !bub) return;
+  const pr = pp.getBoundingClientRect(), k = pp.offsetWidth / (pr.width || 1), qr = q.getBoundingClientRect(), br = bub.getBoundingClientRect();
+  const top = (qr.top + qr.height / 2 - pr.top) * k, bot = (br.top + br.height / 2 - pr.top) * k, L = pp.classList.contains('side-L');
+  const x = L ? (br.left - pr.left) * k - fs * 1.15 : (br.right - pr.left) * k + fs * 1.15, wd = fs * 1.9;
+  ln.style.cssText = `top:${top}px;height:${Math.max(0, bot - top)}px;width:${wd}px;${L ? 'left:' + x : 'left:' + (x - wd)}px`; }
 function imsShapes() {
   const flow = $('#flow'); if (IMS_RO) IMS_RO.disconnect();
-  const bs = flow.querySelectorAll('.bubp.th-msg.st-imsg .bub, .bubp.th-msg.st-kakao .bub, .bubp.th-msg.st-line .bub'); if (!bs.length) return;
+  const bs = flow.querySelectorAll('.bubp.th-msg.st-imsg .bub, .bubp.th-msg.st-kakao .bub, .bubp.th-msg.st-line .bub, .rp-q'); if (!bs.length) return;
   if (!IMS_RO && typeof ResizeObserver !== 'undefined') IMS_RO = new ResizeObserver(es => es.forEach(e => appShape(e.target)));
   bs.forEach(b => { appShape(b); IMS_RO && IMS_RO.observe(b); });
 }
@@ -2626,6 +2677,19 @@ function paraBodyHtml(p, m) {
   }
   return out;
 }
+/* 답장: 이 대사가 답장하는 원래 대사. 미리보기에서 고른 것(bub.rpTo, 'off' = 끔) > 입력의 >> 줄 */
+function rpOf(p, m, list) { const bub = m && m.bub; if (bub && bub.rpTo === 'off') return null;
+  const key = (bub && bub.rpTo) || (p.rp && p.rp.ref); const ref = key ? list.find(x => x.key === key) : null;
+  if (!ref && !(p.rp && p.rp.text)) return null;
+  const rm = ref && S.meta[ref.key], rc = rm && rm.bub && charById(rm.bub.char);
+  let txt = ref ? (ref.tok ? ({ photo: '사진', typing: '입력 중', call: '음성통화', video: '영상통화', missed: '부재중 전화' }[ref.tok.t] || '메시지') : ref.text) : p.rp.text;
+  txt = String(txt || '').replace(/^["“'‘「『]\s*/, '').replace(/\s*["”'’」』]$/, '');
+  const byName = !rc && p.rp && p.rp.name ? S.chars.find(c => c.name === p.rp.name) : null, oc = rc || byName;
+  return { key: ref ? ref.key : null, text: txt, char: oc, name: oc ? (oc.side === 'R' ? '나' : oc.name) : (p.rp && p.rp.name) || '' }; }
+function rpHtml(r, ST, side) { if (!r) return ''; const q = esc(r.text);
+  if (ST === 'kakao') return `<div class="rp rp-k" contenteditable="false"><b>${r.name ? esc(r.name) + '에게 답장' : '답장'}</b><span>${q}</span></div>`;
+  if (ST === 'heart') return `<div class="rp rp-h" contenteditable="false">↪ ${q}</div>`;
+  return `<div class="rp rp-l" contenteditable="false"><i></i><span>${r.name ? `<b>${esc(r.name)}</b>` : ''}<span>${q}</span></span></div>`; }
 function timeText(t) { if (!t) return ''; return (S.bubble.today && !/^오늘/.test(t) ? '오늘 ' : '') + t; }
 function pageHtml(list, pi, pc, measure) {
   const B = S.bubble;
@@ -2639,6 +2703,8 @@ function pageHtml(list, pi, pc, measure) {
   if (!list.length) html += '<div class="empty-tip" contenteditable="false">입력에서 글을 넣으면 여기 보여요</div>';
   let prevChar = null, prevTL = null;
   const tlIdx = [], tlPosts = [];
+  const RP = new Map(), RPN = {};   // 답장 연결 · 원래 말마다 답장 수
+  list.forEach(p => { if (p.kind !== 'dia') return; const r = rpOf(p, S.meta[p.key], list); if (r) { RP.set(p.key, r); if (r.key) RPN[r.key] = (RPN[r.key] || 0) + 1; } });
   list.forEach((p, i) => {
     const m = S.meta[p.key], bub = p.kind === 'dia' && m && m.bub && charById(m.bub.char) ? m.bub : null;
     if (p.kind === 'sms') { prevChar = null; prevTh = null; html += smsBlock(p, m); return; }
@@ -2658,8 +2724,12 @@ function pageHtml(list, pi, pc, measure) {
     if (th === 'msg') {
       const read = bub.read > 0 && ST !== 'heart' ? `<span class="bub-read">${ST === 'line' || ST === 'imsg' ? '읽음' : bub.read}</span>` : '';
       const showNm = ST ? ((ST === 'kakao' || ST === 'line') && side === 'L') : c.showName !== false;
-      const hcHead = ST === 'heart' && !cont ? `<div class="hc-head" contenteditable="false"><b>${name}</b>${time ? `<span>${esc(time)}</span>` : ''}</div>` : '';
-      html += `<div class="${cls}" data-k="${esc(p.key)}" style="${vars}">${pick}${hcHead}<div class="bub-row">${faceHtml(c, B.avSize)}<div class="bub-col">${showNm ? `<div class="bub-name" contenteditable="false">${name}</div>` : ''}<div class="bub-line"><div class="bub">${body}</div>${(read || (time && ST !== 'heart')) ? `<div class="bub-meta" contenteditable="false">${read}${time && ST !== 'heart' ? `<span class="bub-time">${esc(time)}</span>` : ''}</div>` : ''}</div></div></div></div>`;
+      const hcHead = ST === 'heart' && !cont ? `<div class="hc-head" contenteditable="false"><b>${name}</b></div>` : '';
+      const rp = RP.get(p.key), oSide = rp && rp.char ? (rp.char.side === 'R' ? 'R' : 'L') : (side === 'R' ? 'L' : 'R');
+      const rpIm = rp && ST === 'imsg' ? `<div class="rp-im o-${oSide} r-${side}" contenteditable="false"><div class="rp-qw"><div class="rp-q${oSide === 'R' ? ' me' : ''}">${esc(rp.text)}</div></div><i class="rp-ln"></i></div>` : '';
+      const rpIn = rp && ST !== 'imsg' ? rpHtml(rp, ST, side) : '';
+      const rpCnt = ST === 'imsg' && RPN[p.key] && !B.rpCountOff ? `<div class="rp-cnt" contenteditable="false">답장 ${RPN[p.key]}개</div>` : '';
+      html += `<div class="${cls}${rp ? ' has-rp' : ''}" data-k="${esc(p.key)}" style="${vars}">${pick}${hcHead}${rpIm}<div class="bub-row">${faceHtml(c, B.avSize)}<div class="bub-col">${showNm ? `<div class="bub-name" contenteditable="false">${name}</div>` : ''}<div class="bub-line"><div class="bub">${rpIn}${body}</div>${(read || (time && ST !== 'heart')) ? `<div class="bub-meta" contenteditable="false">${read}${time && ST !== 'heart' ? `<span class="bub-time">${esc(time)}</span>` : ''}</div>` : ''}</div></div></div>${rpCnt}</div>`;
     } else if (th === 'quote') {
       html += `<div class="${cls}" data-k="${esc(p.key)}" style="${vars}">${pick}<div class="q-wrap"><div class="q-bar" contenteditable="false"></div><div class="q-body">${c.showName !== false ? `<div class="bub-name" contenteditable="false">${name}${time ? ' · ' + esc(time) : ''}</div>` : ''}<div class="q-text">${body}</div></div></div></div>`;
     } else if (th === 'log') {
@@ -3412,7 +3482,7 @@ function designOptions(B, d) {
 function decoControls(B) {
   const b = S.deco.band, r = S.deco.border;
   B.append(h('div', { class: 'sec-t' }, '띠'), row('띠 켜기', tog('deco.band.on')));
-  if (b.on) B.append(row('무늬', seg('deco.band.pattern', [['solid', '단색'], ['check', '체크'], ['dot', '도트'], ['imsg', '메시지'], ['kakao', '카톡'], ['line', '라인']], { after: v => { reopen(); if (v === 'imsg') askImsBubbles(); else if (v === 'kakao' || v === 'line') askApp3(v, 'band'); } })), row('위치', seg('deco.band.pos', [['top', '위'], ['bottom', '아래'], ['both', '위아래']])));
+  if (b.on) B.append(row('무늬', seg('deco.band.pattern', [['solid', '단색'], ['check', '체크'], ['dot', '도트'], ['imsg', '메시지'], ['kakao', '카톡'], ['line', '라인']], { after: v => { reopen(); if (v === 'imsg' || v === 'kakao' || v === 'line') askApp3(v, 'band'); } })), row('위치', seg('deco.band.pos', [['top', '위'], ['bottom', '아래'], ['both', '위아래']])));
   if (b.on && APP_BANDS.includes(b.pattern)) imsRows(B, b.im || {}, (k, v, live) => set('deco.band.im.' + k, v, { merge: !!live }), true, b.pattern);
   else if (b.on) B.append(
     row('두께', slider('deco.band.thick', 4, 48, 1, px)), row('색', colorSw('deco.band.color', { pal: ['#151515', '#B3202A', '#2E6B4A', '#8FA7C9'] })), b.pattern !== 'solid' ? row('두 번째 색', colorSw('deco.band.color2', { pal: ['#FFFFFF', '#F5E2B8'] })) : '');
@@ -3548,6 +3618,7 @@ SHEETS.bubble = (B) => {
       return h('span', { class: 'st-mini' }, h('i', { style: { background: c.L } }), h('i', { style: { background: c.R } })); };
     B.append(row('스타일', h('div', { class: 'st-cards' }, MSG_STYLES.map(([v, l, tag]) => h('button', { class: (B2.style || 'basic') === v ? 'on' : '', title: tag || '', onclick: () => { checkpoint(); S.bubble.style = v; if (v === 'heart') S.chars.forEach(c => { if (!c.bub || c.bub.toUpperCase() === '#FFFFFF') c.bub = HEART_TINTS[0][0]; }); persist(); renderAll(); reopen(); } }, prev(v), h('span', { class: 'st-nm' }, l))))));
     if (B2.style === 'heart') B.append(h('p', { class: 'hint st-hint' }, '# 모토원 스타일'));
+    if (B2.style === 'imsg') B.append(row('답장 수', h('span', { class: 'hint', style: { margin: 0, flex: 1 } }, '원래 말 아래 "답장 1개"'), tog2(!B2.rpCountOff, v => { checkpoint(); S.bubble.rpCountOff = !v; persist(); renderAll(); reopen(); }, '답장 수')));
     if (B2.style && B2.style !== 'basic' && B2.style !== 'heart') B.append(row('인물 색 쓰기', h('span', { class: 'hint', style: { margin: 0, flex: 1 } }, '끄면 앱 색 (보낸 쪽 · 받은 쪽)'), tog('bubble.charColor')));
   }
   /* 지금 고른 말풍선 */
@@ -3562,7 +3633,15 @@ SHEETS.bubble = (B) => {
     const bp = `meta.${k.replace(/\./g, '․')}`; /* 경로에 점이 들어가지 않게 직접 처리 */
     const tIn = h('input', { class: 'txt', placeholder: '예: 오후 11:58 (비우면 숨김)', value: bub.time || '' });
     tIn.oninput = () => { checkpoint(true); bub.time = tIn.value; persist(); scheduleRender(); };
-    B.append(row('시간', tIn));
+    if (!((bub.theme || B2.theme) === 'msg' && B2.style === 'heart')) B.append(row('시간', tIn));   // 하트챗은 시간 없음
+    if ((bub.theme || B2.theme) === 'msg') {   // 답장: 위쪽 대사 하나를 골라 잇는다
+      const idx = PARAS.findIndex(x => x.key === k), before = PARAS.slice(0, Math.max(0, idx)).filter(x => x.kind === 'dia' && S.meta[x.key] && S.meta[x.key].bub).slice(-8).reverse();
+      const auto = p && p.rp && p.rp.ref, cur = bub.rpTo === 'off' ? 'off' : (bub.rpTo || auto || 'off');
+      const setRp = v => { checkpoint(); if (v === (auto || 'off')) delete bub.rpTo; else bub.rpTo = v; persist(); renderBoard(); reopen(); };
+      const cut = t => { const a = [...String(t || '').replace(/^["“]|["”]$/g, '')]; return a.length > 14 ? a.slice(0, 14).join('') + '…' : a.join(''); };
+      B.append(row('답장', h('div', { class: 'rp-pick' }, h('button', { class: 'chip' + (cur === 'off' ? ' on' : ''), onclick: () => setRp('off') }, '없음'),
+        ...before.map(x => { const ch = charById(S.meta[x.key].bub.char); return h('button', { class: 'chip' + (cur === x.key ? ' on' : ''), onclick: () => setRp(x.key) }, (ch ? ch.name + ' · ' : '') + cut(x.tok ? '+' + x.tok.t + '+' : x.text)); }))));
+      if (!before.length) B.append(h('p', { class: 'hint' }, '위쪽에 말풍선 대사가 있어야 답장으로 이을 수 있어요. 입력에서 >> 원래 말 로도 돼요.')); }
     const eth = bub.theme || B2.theme;
     if (eth === 'msg') {
       const n = h('span', null, String(bub.read || 0));
@@ -3786,6 +3865,10 @@ SHEETS.mdhelp = (B) => {
     ['# 크게', '<b style="font-size:1.35em;color:var(--ink)">크게</b>'], ['## 조금 크게', '<b style="font-size:1.15em;color:var(--ink)">조금 크게</b>'], ['-# 작게', '<span style="font-size:.8em">작게</span>'],
     ['> 인용', '<span style="border-left:2px solid var(--gold);padding-left:8px">왼쪽에 막대가 붙은 문단</span>'], ['->가운데<-', '그 줄만 가운데 정렬']]),
     h('p', { class: 'hint' }, '같이 쓸 수 있어요: > ## 인용 제목 · *그는 **정말** 웃었다*'),
+    h('div', { class: 'sec-t' }, '메시지 서식', h('small', null, '++ 로 감싼 줄 하나 · 말풍선 스타일에서')), T([
+    ['+사진+', '사진 말풍선 (누르면 사진 넣기)'], ['+입력중+', '<b style="letter-spacing:.1em;color:var(--ink)">•••</b> 입력 중'], ['+통화 13:59+', '통화 시간 말풍선'], ['+영상통화 05:12+', '영상통화 말풍선'],
+    ['+부재중+', '부재중 전화'], ['+삭제+', '가운데 알약 “삭제된 메시지입니다”'], ['>> 원래 말', '바로 아래 대사가 그 말에 답장 (앞쪽에서 같은 말을 찾아 이어요)'], ['>> 이름: 원래 말', '앞에 없는 말에 답장할 때']]),
+    h('p', { class: 'hint' }, '대사처럼 누가 보냈는지 정할 수 있어요. 앞뒤에 따옴표가 있어도 돼요: "+사진+"'),
     h('div', { class: 'divider' }),
     h('p', { class: 'hint' }, '미리보기에서도 똑같이 바꿀 수 있어요. 글자를 끌어 고르면 굵게 · 기울임 · 밑줄 · 취소선 · 형광펜 · 가리기 · 글자색, 문단을 누르면 크기 · 인용 · 가운데가 나와요. 미리보기에서 바꾼 것이 입력 기호보다 우선해요.'));
 };
@@ -3846,7 +3929,7 @@ function imsRows(B, I, put, band, app = 'imsg') {
   if (!band || I.sb !== false) B.append(row('시간', inp(band ? 'time' : 'clock', '9:41', 8)));
   if (!band || I.sb !== false) B.append(row('통화중', inp('call', '예: 00:11 (비우면 없음)', 7)));
   B.append(h('div', { class: 'sec-t' }, '아래 · 입력창'), row('입력창 글', inp(band ? 'input' : 'imIn', app === 'kakao' ? '비우면 메시지 입력' : app === 'line' ? '비우면 Aa' : '비우면 Message', 40)),
-    row('말풍선', h('button', { class: 'btn-sm', onclick: () => app === 'imsg' ? askImsBubbles() : askApp3(app, band ? 'band' : 'phone') }, ({ imsg: '메시지', kakao: '카톡', line: '라인' })[app] + ' 앱처럼 바꾸기')));
+    row('말풍선', h('button', { class: 'btn-sm', onclick: () => askApp3(app, band ? 'band' : 'phone') }, ({ imsg: '메시지', kakao: '카톡', line: '라인' })[app] + ' 앱처럼 바꾸기')));
 }
 function askImsBubbles() {
   showDialog('말풍선도 메시지 앱처럼 바꿀까요?', '예를 누르면 보낸 쪽(오른쪽)은 파랑, 받은 쪽(왼쪽)은 회색 말풍선이 되고, 말풍선 옆 프사와 이름은 숨겨요. 되돌리기로 언제든 돌아갈 수 있어요.',
@@ -3859,9 +3942,9 @@ function applyImsBubbles() {
   persist(); renderAll(); toast && toast('메시지 앱 말풍선으로 바꿨어요');
 }
 
-/* 카톡 · 라인을 고를 때: [배경 + 말풍선] [말풍선만] [바꾸지 않기] — 미리보기와 함께 가로 3칸 */
+/* 메시지 · 카톡 · 라인을 고를 때: [배경 + 말풍선] [말풍선만] [바꾸지 않기] — 미리보기와 함께 가로 3칸 */
 function askApp3(app, where) {
-  const nm = { kakao: '카톡', line: '라인' }[app], col = APP_COL[app], bg = APP_BG[app];
+  const nm = { imsg: '메시지', kakao: '카톡', line: '라인' }[app], col = APP_COL[app], bg = APP_BG[app];
   const pv = (b, l, r) => h('span', { class: 'pv3', style: { background: b } }, h('i', { style: { background: l, boxShadow: b === '#F3F3F1' && l === '#FFFFFF' ? '0 0 0 1px #ddd' : 'none' } }), h('i', { style: { background: r } }));
   const go = mode => { $('#dlg').hidden = true; $('#dlg').classList.remove('dlg3');
     if (mode === 'none') { if (where === 'phone') set('tpl.appBg', false); return; }
@@ -4134,7 +4217,7 @@ function tplSheet(B) {
   if (!tplOn()) return;
   const tx = (k, ph, max = 24) => { const el = h('input', { class: 'txt', placeholder: ph, value: T.tx[k] || '', maxlength: max }); el.addEventListener('input', () => set('tpl.tx.' + k, el.value, { merge: true })); return el; };
   if (T.id === 'phone') { B.append(row('테두리', chipsEl([['black', '블랙'], ['silver', '실버'], ['white', '화이트']], T.bezel, v => upd('bezel', v))),
-    row('화면', chipsEl([['plain', '빈 화면'], ['imsg', '메시지'], ['kakao', '카톡'], ['line', '라인']], phoneApp(T) || 'plain', v => { checkpoint(); S.tpl.app = v === 'plain' ? null : v; S.tpl.ims = v === 'imsg'; persist(); renderAll(); setTimeout(reopen, 0); if (v === 'imsg') askImsBubbles(); else if (v !== 'plain') askApp3(v, 'phone'); })));
+    row('화면', chipsEl([['plain', '빈 화면'], ['imsg', '메시지'], ['kakao', '카톡'], ['line', '라인']], phoneApp(T) || 'plain', v => { checkpoint(); S.tpl.app = v === 'plain' ? null : v; S.tpl.ims = v === 'imsg'; persist(); renderAll(); setTimeout(reopen, 0); if (v !== 'plain') askApp3(v, 'phone'); })));
     if (phoneApp(T)) imsRows(B, { ...(T.tx || {}), name: (T.tx || {}).imName, av: T.av }, (k, v, live) => k === 'av' ? set('tpl.av', v) : set('tpl.tx.' + (k === 'name' ? 'imName' : k), v, { merge: !!live }), false, phoneApp(T));
     else B.append(row('시간', tx('clock', '9:41', 8))); }
   if (T.id === 'player') B.append(row('플레이어 색', swRowS(T.pc || '#161616', [['#161616', '블랙'], ['#FAFAF8', '화이트'], ['#F3D9E2', '핑크'], ['#DCE6F2', '하늘']], (v, live) => { set('tpl.pc', v || '#161616', { merge: live }); if (!live) setTimeout(reopen, 0); })),
@@ -4490,6 +4573,7 @@ function h2cBaseline(ff, fz) { const key = ff + '|' + fz; if (key in H2C_BASE) r
   img.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'; img.width = 1; img.height = 1; img.style.cssText = 'margin:0;padding:0;vertical-align:baseline';
   sp.style.cssText = `font-family:${ff};font-size:${fz};margin:0;padding:0`; sp.textContent = 'Hidden Text';
   c.append(sp, img); document.body.appendChild(c); const v = img.offsetTop - sp.offsetTop + 2; c.remove(); return (H2C_BASE[key] = v); }
+function firstText(mk) { const tw = document.createTreeWalker(mk, NodeFilter.SHOW_TEXT, null); let t; while ((t = tw.nextNode()) && !t.textContent.trim()); return t || null; }
 function h2cShift(mk, lineTop, k = 1) {
   try { const tw = document.createTreeWalker(mk, NodeFilter.SHOW_TEXT, null); let t; while ((t = tw.nextNode()) && !t.textContent.trim()); if (!t) return 0;
     const el = t.parentElement, cs = getComputedStyle(el), pr = document.createElement('span');
@@ -4542,7 +4626,7 @@ async function captureBoard(h2c) {
   /* 형광펜 · 가리기 배경: html2canvas는 글자를 감싼 인라인 배경을 위로 밀려 그릴 때가 있다(굵게가 없는 형광펜).
      그래서 화면에서 줄마다 자리를 재 두고, 복사본에서는 그 자리에 상자를 글자 아래(z-index:-1)로 직접 깔아 준다 */
   const hlHosts = []; const HOST = '.bub, .q-body, .pp, .ttl, .sub, .note-box, .note-block, .credit-block';
-  F().querySelectorAll('.hl, .spoil').forEach(mk => { const bg = getComputedStyle(mk).backgroundColor; if (!bg || bg === 'transparent' || /rgba\(.*,\s*0\)$/.test(bg)) return;
+  F().querySelectorAll('.hl, .spoil').forEach(mk => { const isHl = mk.classList.contains('hl'), mcs = getComputedStyle(mk), bg = isHl ? mcs.textDecorationColor : mcs.backgroundColor; if (!bg || bg === 'transparent' || /rgba\(.*,\s*0\)$/.test(bg)) return;
     const host = mk.closest(HOST) || mk.parentElement; if (!host) return; let i = host.dataset.hlh; if (i == null) { i = host.dataset.hlh = String(hlHosts.length); hlHosts.push({ boxes: [] }); }
     const hr = host.getBoundingClientRect(), k = host.offsetWidth / (hr.width || host.offsetWidth || 1), rad = getComputedStyle(mk).borderTopLeftRadius;
     /* 줄 자리는 형광펜 상자(getClientRects) 대신 안의 글자 자리로 잰다. Safari는 줄바꿈(<br>) 때문에 빈 줄 · 줄 전체 폭 상자를 돌려줄 때가 있다 */
@@ -4551,12 +4635,15 @@ async function captureBoard(h2c) {
       for (const r of rg.getClientRects()) { if (!r.width || !r.height) continue; const L = lines.find(l => Math.abs(l.top - r.top) < Math.max(2, r.height * .5));
         if (L) { L.left = Math.min(L.left, r.left); L.right = Math.max(L.right, r.right); L.top = Math.min(L.top, r.top); L.bottom = Math.max(L.bottom, r.bottom); }
         else lines.push({ left: r.left, right: r.right, top: r.top, bottom: r.bottom }); } }
-    const dy = lines.length ? h2cShift(mk, lines[0].top, k) : 0;   // html2canvas가 글자를 실제보다 아래에 그리는 만큼 상자도 내린다
-    for (const r of lines) hlHosts[i].boxes.push({ x: (r.left - hr.left) * k - host.clientLeft, y: (r.top - hr.top) * k + dy - host.clientTop, w: (r.right - r.left) * k, h: (r.bottom - r.top) * k, bg, rad });
+    if (isHl) {   // 형광펜: html2canvas가 글자 기준선을 그리는 자리에서 화면 CSS와 같은 띠(기준선 위 .98em ~ 아래 .24em)
+      const tn0 = firstText(mk), fz = tn0 ? getComputedStyle(tn0.parentElement) : mcs, fs = parseFloat(fz.fontSize) || 12, base = h2cBaseline(fz.fontFamily, fz.fontSize);
+      for (const r of lines) hlHosts[i].boxes.push({ x: (r.left - hr.left) * k - host.clientLeft, y: (r.top - hr.top) * k + base - .98 * fs - host.clientTop, w: (r.right - r.left) * k, h: 1.22 * fs, bg, rad: '0px' });
+    } else { const dy = lines.length ? h2cShift(mk, lines[0].top, k) : 0;
+      for (const r of lines) hlHosts[i].boxes.push({ x: (r.left - hr.left) * k - host.clientLeft, y: (r.top - hr.top) * k + dy - host.clientTop, w: (r.right - r.left) * k, h: (r.bottom - r.top) * k, bg, rad }); }
     mk.dataset.hlk = '1'; });
   const shot = await h2c(board, { scale: SC, backgroundColor: null, useCORS: true, logging: false, width: W, height: Hh, windowWidth: W, windowHeight: Hh, scrollX: 0, scrollY: 0,
     ignoreElements: el => ['boardBg', 'safeGuide', 'stkBelow', 'stkAbove', 'lySel', 'lyGv', 'lyGh', 'tplBack', 'tplOver'].includes(el.id),
-    onclone: doc => { doc.querySelectorAll('[data-hlk]').forEach(mk => { mk.style.background = 'transparent'; mk.style.backgroundImage = 'none'; });
+    onclone: doc => { doc.querySelectorAll('[data-hlk]').forEach(mk => { mk.style.background = 'transparent'; mk.style.backgroundImage = 'none'; mk.style.textDecoration = 'none'; });
       doc.querySelectorAll('[data-hlh]').forEach(host => { const H = hlHosts[+host.dataset.hlh]; if (!H) return; const cs = doc.defaultView.getComputedStyle(host);
         if (cs.position === 'static') host.style.position = 'relative'; if (cs.zIndex === 'auto') host.style.zIndex = '0';
         for (const q of H.boxes) { const d = doc.createElement('div'); d.style.cssText = `position:absolute;left:${q.x}px;top:${q.y}px;width:${q.w}px;height:${q.h}px;background:${q.bg};border-radius:${q.rad};z-index:-1;pointer-events:none`; host.appendChild(d); } });
