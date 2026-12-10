@@ -49,7 +49,7 @@ html[data-theme="dark"]{
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink)}
 body{font-family:'Noto Sans KR',system-ui,-apple-system,sans-serif;font-size:13px;line-height:1.5;overflow:hidden;
-  display:flex;flex-direction:column;height:100dvh;padding-top:var(--safe-t);-webkit-font-smoothing:antialiased}
+  display:flex;flex-direction:column;height:100vh;height:100dvh;padding-top:var(--safe-t);-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 input,textarea,select{font:inherit;color:inherit}
 #appbg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
@@ -125,7 +125,7 @@ body.exporting .safe-guide{display:none!important}
 .pp .tr{display:block;color:var(--c-trans);font-size:.86em;margin-top:.25em}
 .pp .dash{color:inherit}
 /* 형광펜: 배경 대신 굵은 밑줄로 칠한다. 배경은 글꼴의 위아래 여백(content area)을 따라가서 글꼴마다 글자보다 위로 뜨지만, 밑줄은 기준선에서 재므로 어떤 글꼴이든 글자에 맞는다 */
-.hl{text-decoration:underline;text-decoration-color:var(--hl);-webkit-text-decoration-color:var(--hl);text-decoration-thickness:1.22em;text-underline-offset:-.98em;-webkit-text-decoration-skip:none;text-decoration-skip-ink:none}
+.hl{text-decoration:underline;text-decoration-color:var(--hl);-webkit-text-decoration-color:var(--hl);text-decoration-thickness:var(--hl-t,1.16em);text-underline-offset:var(--hl-o,-.88em);-webkit-text-decoration-skip:none;text-decoration-skip-ink:none}
 .ttl-block{display:flex;flex-direction:column;gap:4px;text-align:var(--ttl-align)}
 .ttl-block.pos-top{margin-bottom:calc(var(--p-gap) * 2)}
 .ttl-block.pos-bottom{margin-top:calc(var(--p-gap) * 2)}
@@ -136,7 +136,7 @@ body.exporting .safe-guide{display:none!important}
 .credit-block{font-size:var(--note-size);color:var(--c-trans);text-align:var(--note-align);line-height:1.5}
 .credit-block.pos-top{margin-bottom:calc(var(--p-gap) * 1.6)}
 .credit-block.pos-bottom{margin-top:calc(var(--p-gap) * 2)}
-.note-box{position:absolute;z-index:4;width:max-content;max-width:72%;white-space:pre-wrap;font-family:var(--f-note);font-size:var(--n-size);color:var(--c-note);line-height:1.5;padding:3px 5px;border-radius:7px;touch-action:none;cursor:grab;text-align:left;-webkit-user-select:none;user-select:none;word-break:keep-all;overflow-wrap:anywhere}
+.note-box{position:absolute;z-index:4;width:max-content;max-width:none;white-space:pre;font-family:var(--f-note);font-size:var(--n-size);color:var(--c-note);line-height:1.5;padding:3px 5px;border-radius:7px;touch-action:none;cursor:grab;text-align:left;-webkit-user-select:none;user-select:none;word-break:keep-all;overflow-wrap:normal}
 .note-box.bg-on{background:var(--n-bg);padding:7px 10px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
 .note-box.sel{outline:1.5px dashed var(--gold);outline-offset:3px}
 body.exporting .note-box.sel{outline:0}
@@ -210,7 +210,7 @@ body.multi .note-box,body.multi .credit-block{opacity:.35}
 .th-msg.side-R .bub-col{align-items:flex-end}
 .th-msg .bub-line{display:flex;align-items:flex-end;gap:.45em;min-width:0}
 .th-msg.side-R .bub-line{flex-direction:row-reverse}
-.th-msg .bub{padding:.95em 1.35em;border-radius:var(--bub-r);background:var(--c-bub);color:var(--c-bubfg);box-shadow:0 1px 3px rgba(0,0,0,.07);font-size:.93em;line-height:1.6;min-width:0}
+.th-msg .bub{padding:.95em 1.35em;border-radius:var(--bub-r);background:var(--c-bub);color:var(--c-bubfg);box-shadow:0 1px 3px rgba(0,0,0,.07);font-size:calc(var(--bub-fs,1) * 1em);line-height:1.6;min-width:0}
 .th-msg.side-L.tail .bub{border-top-left-radius:4px}
 .th-msg.side-R.tail .bub{border-top-right-radius:4px}
 .th-msg.cont.tail .bub{border-radius:var(--bub-r)}
@@ -456,6 +456,7 @@ textarea.txt{height:auto;min-height:64px;padding:9px 12px;resize:vertical;line-h
 .page-num.pos-bc{left:0;right:0;text-align:center;bottom:calc(var(--pad) * .45)}
 .page-num.pos-br{right:var(--pad);bottom:calc(var(--pad) * .45)}
 .page-num.pos-tr{right:var(--pad);top:calc(var(--pad) * .45)}
+.pg-sep{margin-left:6px;border:1px solid var(--line,#ddd);background:transparent;color:inherit;border-radius:999px;padding:3px 10px;font:inherit;font-size:12px;opacity:.75}.pg-sep.on{background:#151515;color:#fff;border-color:#151515;opacity:1}
 .pager{display:flex;align-items:center;gap:6px;margin-top:10px;padding:2px 6px;border-radius:12px;background:var(--glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:var(--shadow);font-size:12px;font-variant-numeric:tabular-nums}
 .pager[hidden]{display:none}
 .pager button{font-size:20px;line-height:1}
@@ -510,6 +511,8 @@ html[data-theme="dark"] .emo{filter:brightness(0) invert(.94)}
 .stk{position:absolute;transform-origin:50% 50%}
 .stk svg{display:block;width:100%;height:100%;overflow:visible}
 .flow.xf-off,.flow.xf-off [data-k]{transform:none!important}
+/* 저장 굳히기 동안 주석도 세운다: 기울어진 채 재면 글자 높이가 비탈져서 줄바꿈으로 잘못 굳는다 */
+.flow.xf-off .note-box{transform:none!important}
 .ly-open{display:none!important;align-self:flex-end;display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px;margin:0 0 8px;border-radius:15px;background:var(--chip);color:var(--ink);font-size:11.5px}
 .ly-open svg{width:15px;height:15px}
 .ly-head{display:none;align-items:center;gap:8px;width:100%;margin:0 0 8px}
@@ -769,7 +772,7 @@ span.tok-call.miss svg{color:#E5484D}span.tok-call.miss small{color:#E5484D}
 .side-R>.rp-cnt{text-align:right}
 .rp-pick{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0}.rp-pick .chip{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* 밑줄 두께 · 위치를 못 쓰는 옛 브라우저는 예전처럼 배경으로 */
-.no-ulo .hl{text-decoration:none;background:var(--hl);border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.no-ulo .hl{text-decoration:none;background:linear-gradient(var(--hl),var(--hl)) no-repeat 0 var(--hl-by,0)/100% var(--hl-t,100%);border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 span.tok-call svg{flex:none}span.tok-call small{white-space:nowrap}span.tok-call.dial small{opacity:.75}
 /* 틀: 넘치면 위로 넘기기 */
 .flow .stack.st-scroll{overflow:hidden;justify-content:flex-end;margin-left:-1.8em;margin-right:-1.8em;padding-left:1.8em;padding-right:1.8em}   /* 옆 여백까지 넓혀 두어 답장 선이 잘리지 않게 */.flow .stack.st-scroll>*{flex-shrink:0}
@@ -785,6 +788,9 @@ span.tok-call.ico{min-width:0;padding:.05em .1em}
 .note-box.nb-L .nb-t1{left:.25em}.note-box.nb-L .nb-t2{left:-.12em}.note-box.nb-R .nb-t1{right:.25em}.note-box.nb-R .nb-t2{right:-.12em}
 .note-card .nb-rows{width:100%;margin-top:6px}.nb-seg{flex-wrap:wrap}
 .ly-mini[hidden],.ly-sel[hidden]{display:none!important}   /* hidden이 display:flex에 덮이지 않게 */
+.lib-check{flex:none;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--line,#ccc);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff}.lib-check.on{background:var(--ink);box-shadow:none}.lib-item.picked{background:var(--sunk)}
+
+.crop-tools{flex-wrap:wrap}
 
 </style>
 </head>
@@ -862,7 +868,7 @@ span.tok-call.ico{min-width:0;padding:.05em .1em}
           <div class="ly-sel" id="lySel" hidden><i class="ly-rt" aria-label="돌리기"></i><i class="ly-rs" aria-label="크기"></i></div>
         </div>
       </div>
-      <div class="pager" id="pager" hidden><button class="icon-btn sm" id="pgPrev" aria-label="이전 장">‹</button><span id="pgInfo"></span><button class="icon-btn sm" id="pgNext" aria-label="다음 장">›</button></div>
+      <div class="pager" id="pager" hidden><button class="icon-btn sm" id="pgPrev" aria-label="이전 장">‹</button><span id="pgInfo"></span><button class="icon-btn sm" id="pgNext" aria-label="다음 장">›</button><button class="pg-sep" id="pgSep" aria-pressed="false">장마다 꾸미기</button></div>
       <p class="stage-note" id="stageNote"></p>
     </div>
   </section>
@@ -932,7 +938,7 @@ span.tok-call.ico{min-width:0;padding:.05em .1em}
 <script>
 'use strict';
 /* 형광펜은 굵은 밑줄로 칠한다. 밑줄 두께 · 위치를 못 쓰는 브라우저(옛 iOS 등)는 배경으로 */
-try { if (!(window.CSS && CSS.supports && CSS.supports('text-underline-offset', '-1em') && CSS.supports('text-decoration-thickness', '1em'))) document.documentElement.classList.add('no-ulo'); } catch (_) {}
+try { if (!(window.CSS && CSS.supports && CSS.supports('text-underline-offset', '-1em') && CSS.supports('text-decoration-thickness', '1em')) || (/AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|Android|Edg\//.test(navigator.userAgent))) document.documentElement.classList.add('no-ulo'); } catch (_) {}
 /* ═══════════ 도구 ═══════════ */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -1076,7 +1082,7 @@ function ensureFont(id) {
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-80';
+const APP_VER = 'p2d-91';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -1099,15 +1105,15 @@ const DEFAULT = {
   pageDeco: {}, stkV: 2,
   pages: { mode: 'manual', sep: false, num: { on: true, style: 'frac', pos: 'bc' } },
   noteStyle: { font: 'same', size: 9, color: null, bgOn: false, bg: '#FFFFFF', arrow: true },
-  fmt: { spoil: 'block', qtext: null, dq: 'keep', narrIt: false, mixDia: true },
+  fmt: { spoil: 'block', qtext: null, dq: 'keep', sq: 'narr', sqq: 'keep', narrIt: false, mixDia: true },
   sms: { on: true, style: 'bubble', side: 'R', bg: '#E9E9EB', fg: '#151515', accent: '#5B8DEF', brackets: false, head: true, maxw: 78 },
   hr: { map: { star: 'stars', dash: 'short' }, color: null, weight: 1, gap: 14, sym: 'diamond', symText: '♥', text: '시간이 흐르고' },
-  bubble: { showAv: true, theme: 'msg', contHide: true, today: false, maxw: 74, radius: 16, tail: true, avSize: 24, ims: false, dqHide: true, style: 'basic', heartTint: '#D6D6DC', charColor: false },
+  bubble: { fs: 1, showAv: true, theme: 'msg', contHide: true, today: false, maxw: 74, radius: 16, tail: true, avSize: 24, ims: false, dqHide: true, style: 'basic', heartTint: '#D6D6DC', charColor: false },
   chars: [],
   meta: {},
   layout: { mode: 'all', snap: true, txt: { dx: 0, dy: 0, r: 0, s: 1 }, para: {} },
   stickers: [],
-  tpl: { id: 'none', bezel: 'black', pc: '#161616', cardC: '#F8F8F6', feedC: '#FFFFFF', op: 1, fit: 'shrink', fill: true, av: null, cmOn: false, cm: [{ n: '', t: '' }], shd: { on: true, a: .35, ang: 180, dist: 4, sc: '#000000' }, ani: { ear: 'none', tail: 'none', band: 'none' }, g: { m: 50, pad: 35, w: 1, h: 'auto' }, tx: { day: '오늘', time: '오후 8:15', name: '달', uid: '@moon · 2시간', n1: '3', n2: '12', n3: '128', fid: 'moon.log', likes: '좋아요 128개', cap: '', song: '', artist: '' } },
+  tpl: { id: 'none', bezel: 'black', pc: '#161616', cardC: '#F8F8F6', feedC: '#FFFFFF', op: 1, fit: '', fill: true, av: null, cmOn: false, cm: [{ n: '', t: '' }], shd: { on: true, a: .35, ang: 180, dist: 4, sc: '#000000' }, ani: { ear: 'none', tail: 'none', band: 'none' }, g: { m: 50, pad: 35, w: 1, h: 'auto' }, tx: { day: '오늘', time: '오후 8:15', name: '달', uid: '@moon · 2시간', n1: '3', n2: '12', n3: '128', fid: 'moon.log', likes: '좋아요 128개', cap: '', song: '', artist: '' } },
   card: { kind: 'none', c: '#FBFBF9', ani: { ear: 'none', tail: 'none', band: 'none' }, sh: true, a: .45, ang: 135, dist: 10, sc: '#000000', g: { m: 28, pad: 24, w: 1, h: 'auto' } },
   ui: { theme: 'system', anim: true, favFonts: [], recent: [], lastChar: null, presets: [], looks: [], noFmtWarn: false, docId: null, lastBackup: null, intro: false, seenIntro: false, myStk: [], recentStk: [], favStk: [], stkOpt: {}, fold: {} },
 };
@@ -1297,7 +1303,7 @@ function parse(src) {
     else if (/^\*(?!\*)/.test(t) && t.length > 2 && t.endsWith('*')) { kind = 'narr'; text = t.slice(1, -1).trim(); }
     else { text = t; kind = null; }
     const plain = S.opts.md ? htmlText(mdInline(text)) : text;
-    if (!kind) kind = QUOTE_START.test(plain) ? 'dia' : S.opts.defaultKind;
+    if (!kind) kind = QUOTE_START.test(plain) ? (/^['‘’]/.test(plain) && S.fmt.sq !== 'dia' ? 'narr' : 'dia') : S.opts.defaultKind;   // ' ' 홑따옴표는 기본 지문
     const p = { kind, text, raw: text }; if (rpNext) { p.rp = rpNext; rpNext = null; } if (trans) p.trans = trans; if (size) p.size = size; if (quote) p.quote = true; if (center) p.center = true; if (kind === 'sms' && smsSide) p.side = smsSide;
     out.push(p);
   }
@@ -1911,7 +1917,7 @@ function scriptModel(o) { ensureStkFont('script'); const { txt = 'Merry Christma
   return { vw: 300, vh: 80, body: '', texts: [{ x: 150, y: 56, t: txt, s: f === 'Dancing Script' ? 40 : 46, f: `'${f}', cursive`, w: f === 'Dancing Script' ? 600 : 400, c, a: 'middle', sh }] }; }
 
 /* ── 플레이어 위젯 ── */
-function playerModel(o, id) { const { t = '노래 제목', a = '가수 이름', shape = 'wide', col = 'white', heart = true, art = null, tf = 'noto-sans', af = 'noto-sans' } = o;
+function playerModel(o, id) { const { t = '노래 제목', a = '가수 이름', shape = 'wide', col = 'white', heart = true, art = null, tf = 'noto-sans', af = 'noto-sans', ly = '' } = o; const LY = ly ? 22 : 0;
   const C = { white: { bg: '#FFFFFF', ink: '#151515', sub: '#74746E', tr: '#E6E6E2', fill: '#1A1A1A', hrt: '#C9C9C4', alb: '#E9E9E6', st: 'none' },
     black: { bg: '#18181A', ink: '#F1F1EE', sub: '#9C9C95', tr: '#3A3A3D', fill: '#F1F1EE', hrt: '#5A5A5E', alb: '#2A2A2D', st: 'none' },
     glass: { bg: 'rgba(255,255,255,.6)', ink: '#151515', sub: '#5E5E58', tr: 'rgba(0,0,0,.12)', fill: '#1A1A1A', hrt: 'rgba(0,0,0,.25)', alb: 'rgba(255,255,255,.6)', st: 'rgba(255,255,255,.85)' } }[col] || {};
@@ -1925,8 +1931,9 @@ function playerModel(o, id) { const { t = '노래 제목', a = '가수 이름', 
   const cut = (v, n) => [...v].length > n ? [...v].slice(0, n - 1).join('') + '…' : v;
   const TT = (x, y, n) => [{ x, y, t: cut(t, n), s: 13, w: 700, f: famCss(tf), c: C.ink }, { x, y: y + 15, t: cut(a, n + 4), s: 11, f: famCss(af), c: C.sub }];
   const TM = (x, y, w) => heart ? [{ x, y, t: '1:24', s: 9, f: SF.sans, c: C.sub }, { x: x + w, y, t: '3:38', s: 9, f: SF.sans, c: C.sub, a: 'end' }] : [];
-  if (shape === 'wide') return { vw: 300, vh: 100, sh: col === 'black' ? 2 : 1, body: `<rect x=".5" y=".5" width="299" height="99" rx="18" fill="${C.bg}" stroke="${C.st}"/>${album(12, 12, 76)}${hp(272, 14)}${bar(100, 52, 188)}${ctr(194, heart ? 74 : 66)}`, texts: [...TT(100, 28, 13), ...TM(100, 66, 188)] };
-  return { vw: 160, vh: 236, sh: col === 'black' ? 2 : 1, body: `<rect x=".5" y=".5" width="159" height="235" rx="18" fill="${C.bg}" stroke="${C.st}"/>${album(12, 12, 136)}${hp(132, 158)}${bar(14, 194, 132)}${ctr(80, heart ? 214 : 206)}`, texts: [...TT(14, 170, 9), ...TM(14, 208, 132)] }; }
+  const lyT = (cx, y, n) => ly ? [{ x: cx, y, t: '♪ ' + cut(ly, n), s: 10, f: famCss(af), c: C.sub, a: 'middle' }] : [];
+  if (shape === 'wide') return { vw: 300, vh: 100 + LY, sh: col === 'black' ? 2 : 1, body: `<rect x=".5" y=".5" width="299" height="${99 + LY}" rx="18" fill="${C.bg}" stroke="${C.st}"/>${album(12, 12, 76)}${hp(272, 14)}${bar(100, 52, 188)}${ctr(194, heart ? 74 : 66)}`, texts: [...TT(100, 28, 13), ...TM(100, 66, 188), ...lyT(150, 108, 30)] };
+  return { vw: 160, vh: 236 + LY, sh: col === 'black' ? 2 : 1, body: `<rect x=".5" y=".5" width="159" height="${235 + LY}" rx="18" fill="${C.bg}" stroke="${C.st}"/>${album(12, 12, 136)}${hp(132, 158)}${bar(14, 194, 132)}${ctr(80, heart ? 214 : 206)}`, texts: [...TT(14, 170, 9), ...TM(14, 208, 132), ...lyT(80, 246, 14)] }; }
 
 /* ── 삐삐 ── */
 function pagerModel(o) { ensureStkFont('galmuri'); const { num = '1004', mean = '천사', time = '12:00', body = '#232325', scr = '#B7C79B', vib = true } = o;
@@ -2261,7 +2268,10 @@ function migCard(st) { const c = st && st.card; if (!c || !c.kind || c.kind === 
   if (c.sh !== undefined) t.shd = { on: c.sh !== false, a: c.a ?? .45, ang: c.ang ?? 135, dist: c.dist ?? 10, sc: c.sc || '#000000' };
   if (c.ani && (c.ani.ear !== 'none' || c.ani.tail !== 'none' || c.ani.band !== 'none')) t.ani = c.ani;
   c.kind = 'none'; }
-function migTplG(st) { const t = st && st.tpl; if (t && t.g && FRAMES[t.id] && !FRAMES[t.id].dev && t.g.m === 24 && t.g.pad === 16) { t.g.m = 50; t.g.pad = 35; } }
+function migTplG(st) { const t = st && st.tpl;
+  /* 글 넘칠 때: 예전 기본값 'shrink'가 저장된 문서는 새 기본(메신저=스크롤, 나머지=줄이기)을 따르게 */
+  if (t && t.fitV !== 2) { if (t.fit === 'shrink') t.fit = ''; t.fitV = 2; }
+  if (t && t.g && FRAMES[t.id] && !FRAMES[t.id].dev && t.g.m === 24 && t.g.pad === 16) { t.g.m = 50; t.g.pad = 35; } }
 function frameSpecs() { const out = [];
   if (tplOn()) { const cardish = S.tpl.id === 'card' || S.tpl.id === 'photo', sd = S.tpl.shd || {};
     out.push({ who: 'tpl', kind: S.tpl.id, g: { ...FRAME_G.tpl, ...(S.tpl.g || {}) }, o: S.tpl, sh: cardish ? (sd.on === false ? false : cardShadow({ sh: true, ...sd })) : null }); }
@@ -2285,16 +2295,18 @@ let FL = null;   // 마지막 계산 (renderBoard마다)
 function textSlot() { FL = frameLayout(); return FL.plan.length ? { ...FL.R, W: FL.W, H: FL.H } : null; }
 function tplSlot() { return textSlot(); }
 /* 글자리에 맞추기: 높이가 정해진 틀에서 넘치면 글씨를 줄인다 */
+let TPL_SHRUNK = false;   // 줄이기로 실제 글이 작아졌는지 (안내 문구용)
 function fitTpl() {
-  const f = $('#flow'); tplScroll(false); if (tplFit() === 'scroll') { tplScroll(true); return; } ['--f-size', '--ttl-size', '--sub-size', '--n-size'].forEach(k => f.style.removeProperty(k));
+  const f = $('#flow'); TPL_SHRUNK = false; tplScroll(false); if (tplFit() === 'scroll') { tplScroll(true); return; } ['--f-size', '--ttl-size', '--sub-size', '--n-size'].forEach(k => f.style.removeProperty(k));
   if (!FL || !FL.plan.length || !FL.R.fixed || tplFit() !== 'shrink') return;
   const st = S.style, T = S.title, lim = FL.R.h; let k = 1; const ch = () => { const c = contentBox(); return c.h; };
   for (let i = 0; i < 26 && ch() > lim + 1 && k > .4; i++) { k -= .03;
     f.style.setProperty('--f-size', f1(st.size * k) + 'px'); f.style.setProperty('--ttl-size', f1(T.size * k) + 'px'); f.style.setProperty('--sub-size', f1(T.subSize * k) + 'px'); f.style.setProperty('--n-size', f1(S.noteStyle.size * k) + 'px'); }
+  TPL_SHRUNK = k < 1;
 }
 /* 글 넘칠 때 · 스크롤(기본): 글 묶음의 최대 높이를 글자리에 맞추고 아래에 붙여 위쪽을 숨긴다 (채팅을 아래로 내린 것처럼).
    최대 높이는 글 양과 상관없이 글자리로 정하므로, 미리보기에서 글을 고쳐 길어져도 그대로 위로 밀려 올라간다 */
-function tplFit() { return S.tpl.fit || 'scroll'; }
+function tplFit() { if (S.tpl.fit) return S.tpl.fit; return S.tpl.id === 'phone' && ['imsg', 'kakao', 'line'].includes(phoneApp(S.tpl)) ? 'scroll' : 'shrink'; }   // 기본: 메신저 화면 템플릿만 스크롤, 나머지는 줄이기
 function tplScroll(on) { const st = $('#flow .stack'); if (!st) return; st.classList.remove('st-scroll'); st.style.maxHeight = '';
   if (!on || !FL || !FL.plan.length || !FL.R.fixed) return; const other = Math.max(0, contentBox().h - st.offsetHeight);
   st.style.maxHeight = Math.max(20, FL.R.h - other) + 'px'; st.classList.add('st-scroll'); }
@@ -2701,6 +2713,9 @@ function paraBodyHtml(p, m) {
   if (p.tok) return `<span class="tx tok-body" contenteditable="false">${tokenHtml(p, m)}</span>`;
   let tx = (m && m.html != null && htmlText(m.html) === p.text) ? m.html : (p.html || esc(p.text));
   const bubbled = !!(m && m.bub && charById(m.bub.char)), inl = S.fmt.mixDia !== false && !bubbled && (p.kind === 'narr' || (p.kind === 'dia' && p.mix));
+  if (p.kind === 'narr' && /^['‘’]/.test(p.text) && S.fmt.sqq && S.fmt.sqq !== 'keep') {   // ' ' 지문: 맨 앞 · 맨 뒤 홑따옴표만 굽은/숨김
+    const sp = (ch, to) => `<span class="q${S.fmt.sqq === 'hide' ? ' q-hide' : ''}" contenteditable="false" data-q="${esc(ch)}">${S.fmt.sqq === 'hide' ? '' : to}</span>`;
+    tx = tx.replace(/^((?:<[^>]+>|\s)*)(&#39;|&#x27;|&apos;|['‘’])/, (_, a, q) => a + sp("'", '‘')).replace(/(&#39;|&#x27;|&apos;|['‘’])((?:<[^>]+>|\s)*)$/, (_, q, a) => sp("'", '’') + a); }
   if (inl) tx = dqInline(tx, S.fmt.dq);   // 문단 속 대사만 대사 색
   else if (p.kind === 'dia') tx = dqWrap(tx, bubbled && S.bubble.dqHide !== false ? 'hide' : S.fmt.dq);   // 말풍선 안 따옴표는 기본 숨김
   const ps = paraStyle(p, m);
@@ -2760,7 +2775,7 @@ function pageHtml(list, pi, pc, measure) {
     const c = charById(bub.char), cont = (B.contHide || ST) && prevChar === c.id && prevTh === th; prevChar = c.id; prevTh = th;
     const side = c.side === 'R' ? 'R' : 'L';
     const [bc, fc] = ST && !B.charColor ? APP_COL[ST][side] : [c.bub, c.fg];
-    const vars = `--c-bub:${bc};--c-bubfg:${fc};--c-name:${th === 'log' ? c.logColor : c.nameColor}${c.qbar ? ';--c-qbar:' + c.qbar : ''}${ST === 'heart' ? ';--hc-tint:' + (c.bub || '#D6D6DC') : ''}`;
+    const vars = `--c-bub:${bc};--c-bubfg:${fc};--c-name:${th === 'log' ? c.logColor : c.nameColor}${';--c-qbar:' + (c.qbar && c.qbar !== S.colors.qbar && c.qbar !== 'bub' ? c.qbar : (c.bub && lum(c.bub) < .9 ? c.bub : S.colors.qbar))}${ST === 'heart' ? ';--hc-tint:' + (c.bub || '#D6D6DC') : ''}`;
     const noAv = ST ? (ST === 'imsg' || ST === 'heart' || side === 'R') : (B.showAv === false || c.hideAv);
     const cls = `pp dia bubp th-${th} side-${side}${cont ? ' cont' : ''}${B.tail ? ' tail' : ''}${noAv ? ' noface' : ''}${ST ? ' st-' + ST : ''}${p.tok ? ' tok tok-' + p.tok.t : ''}`;
     const body = paraBodyHtml(p, m), name = esc(c.name), time = timeText(bub.time);
@@ -2841,6 +2856,19 @@ function autoPack(chunks, ratio) {
   }
   return out.length ? out : [[]];
 }
+/* 형광펜: 글꼴마다 한글 글자가 실제로 그려지는 위·아래 끝을 재서 띠를 글자 한가운데에 */
+const HLM = {};
+function hlMetric(cs) {
+  const key = cs.fontStyle + '|' + cs.fontWeight + '|' + cs.fontFamily; if (HLM[key]) return HLM[key];
+  let asc = .8, dsc = .1, fa = 0;
+  try { const g = (hlMetric.cv || (hlMetric.cv = document.createElement('canvas'))).getContext('2d'); g.font = `${cs.fontStyle} ${cs.fontWeight} 100px ${cs.fontFamily}`;
+    const m = g.measureText('가한글말빛'); if (m.actualBoundingBoxAscent > 0) { asc = m.actualBoundingBoxAscent / 100; dsc = Math.max(0, m.actualBoundingBoxDescent / 100); fa = (m.fontBoundingBoxAscent || 0) / 100; } } catch (_) {}
+  const t = Math.min(1.3, Math.max(.95, asc + dsc + .3)), c = (asc - dsc) / 2, v = { o: -(c + t / 2), t, by: (fa || asc + .12) - (c + t / 2) };
+  if (!document.fonts || document.fonts.status === 'loaded') HLM[key] = v; return v; }
+function hlFit() { const cache = new Map();
+  document.querySelectorAll('#flow .hl').forEach(mk => { const cs = getComputedStyle(mk), m = hlMetric(cs);
+    mk.style.setProperty('--hl-o', m.o.toFixed(3) + 'em'); mk.style.setProperty('--hl-t', m.t.toFixed(3) + 'em'); mk.style.setProperty('--hl-by', m.by.toFixed(3) + 'em'); }); }
+try { document.fonts && document.fonts.addEventListener('loadingdone', () => { for (const k in HLM) delete HLM[k]; hlFit(); }); } catch (_) {}
 function renderBoard() {
   const flow = $('#flow'); flow.classList.toggle('narr-it', !!S.fmt.narrIt);
   const all = parse(S.src); PARAS = all.filter(p => p.kind !== 'break');
@@ -2860,7 +2888,7 @@ function renderBoard() {
   if (typeof onBoardRendered === 'function') onBoardRendered();
   updatePager();
   fitBoard();
-  renderTpl(); applySlotInk(); fitTpl(); imsShapes(); renderCard(); applyLayoutXf(); renderStickers(); if (LY.on) drawLySel();
+  renderTpl(); applySlotInk(); fitTpl(); imsShapes(); renderCard(); fitBoard(); applyLayoutXf(); hlFit(); renderStickers(); if (LY.on) drawLySel();
 }
 
 function applyVars() {
@@ -2876,7 +2904,7 @@ function applyVars() {
     '--f-body': famCss(st.font), '--f-size': st.size + 'px', '--f-lh': st.lh, '--f-ls': (st.ls / 100) + 'em',
     '--t-align': st.align, '--t-break': st.brk, '--p-gap': st.gap + 'px',
     '--c-dia': C.dia, '--c-narr': C.narr, '--c-trans': C.trans,
-    '--hl': rgbaOf(S.colors.hl, S.colors.hlA), '--c-qbar': S.colors.qbar,
+    '--hl': rgbaOf(S.colors.hl, S.colors.hlA), '--c-qbar': S.colors.qbar, '--bub-fs': S.bubble.fs ?? 1,
     '--f-title': T.font === 'same' ? famCss(st.font) : famCss(T.font), '--ttl-size': T.size + 'px', '--sub-size': T.subSize + 'px', '--ttl-align': T.align,
     '--c-ttl': T.color || C.dia, '--c-sub': T.subColor || C.narr, '--pad': st.pad + 'px', '--note-size': S.note.size + 'px', '--note-align': S.note.align,
     '--f-note': famCss(S.noteStyle.font === 'same' ? st.font : S.noteStyle.font), '--n-size': S.noteStyle.size + 'px', '--c-note': S.noteStyle.color || C.trans, '--n-bg': S.noteStyle.bg,
@@ -2911,7 +2939,11 @@ function fitBoard() {
   wrap.style.width = W * BOARD_SCALE + 'px'; wrap.style.height = H * BOARD_SCALE + 'px';
   const ratio = RATIO[S.board.ratio], over = ratio && H > Math.round(W * ratio) + 1, sn = $('#stageNote');
   sn.innerHTML = '';
-  if (over) sn.append('글이 판 비율보다 길어서 판이 아래로 늘어났어요', ...(S.pages.mode !== 'auto' ? [' ', h('button', { class: 'link-btn', onclick: () => { set('pages.mode', 'auto'); toast('판에 맞춰 여러 장으로 나눴어요'); } }, '자동으로 나누기')] : []));
+  const st = $('#flow .stack.st-scroll'), scrolled = st && st.scrollHeight > st.clientHeight + 4;
+  const fitLink = () => h('button', { class: 'link-btn', onclick: () => openSheet('card') }, '글 넘칠 때 설정');
+  if (scrolled) sn.append('글이 길어져서 위로 스크롤 되었어요', ' ', fitLink());
+  else if (TPL_SHRUNK) sn.append('글이 넘쳐서 비율에 맞게 줄어들었어요', ' ', fitLink());
+  else if (over) sn.append('글이 판 비율보다 길어서 판이 아래로 늘어났어요', ...(S.pages.mode !== 'auto' ? [' ', h('button', { class: 'link-btn', onclick: () => { set('pages.mode', 'auto'); toast('판에 맞춰 여러 장으로 나눴어요'); } }, '자동으로 나누기')] : []));
   const key = W + 'x' + H;
   if (key !== _bgSize) { _bgSize = key; scheduleBg(); }
 }
@@ -2982,7 +3014,9 @@ function updatePager() {
   pg.hidden = PAGE.count <= 1;
   $('#pgInfo').textContent = `${PAGE.cur + 1} / ${PAGE.count}`;
   $('#pgPrev').disabled = PAGE.cur <= 0; $('#pgNext').disabled = PAGE.cur >= PAGE.count - 1;
+  const sp = $('#pgSep'); if (sp) { sp.classList.toggle('on', !!S.pages.sep); sp.setAttribute('aria-pressed', String(!!S.pages.sep)); sp.onclick = () => { S.pages.sep = !S.pages.sep; pagesSepAfter(); renderBoard(); }; }
 }
+function pagesSepAfter() { if (S.pages.sep) { S.pageDeco = {}; pdSync(); toast('이제 장마다 배경 · 색 · 템플릿 · 카드 · 배치를 따로 정해요'); } else { S.pageDeco = {}; toast('모든 장이 지금 장 꾸미기로 같아졌어요'); } persist(); scheduleBg(); }
 function goPage(d) { const n = Math.max(0, Math.min(PAGE.count - 1, PAGE.cur + d)); if (n === PAGE.cur) return; usePage(n); if (LY.on) LY.sel = null; if (typeof hideTalk === 'function') hideTalk(); renderBoard(); scheduleBg(); }
 
 /* ═══════════ [메시지] ═══════════
@@ -3007,9 +3041,11 @@ let MULTI_T = 0, MULTI_TAP = 0, LAST_RANGE = null, LAST_RANGE_T = 0;
 let SEL_NOTE = null;        // 고른 주석 상자 id
 const flowEl = () => $('#flow');
 
-/* 주석 상자가 판 밖으로 나가지 않게 */
+/* 주석 상자가 아주 사라지지만 않게: 끌기와 같은 기준(20px은 글 칸 안에 남김). 그 안이면 놓은 자리 그대로 둔다 */
 function clampNotes() { const f = flowEl(), W = f.offsetWidth, Hh = f.offsetHeight;
-  $$('.note-box', f).forEach(b => { if (b.offsetLeft + b.offsetWidth > W) b.style.left = Math.max(0, W - b.offsetWidth) + 'px'; if (b.offsetTop + b.offsetHeight > Hh) b.style.top = Math.max(0, Hh - b.offsetHeight) + 'px'; }); }
+  $$('.note-box', f).forEach(b => { const w = b.offsetWidth, h = b.offsetHeight, x = b.offsetLeft, y = b.offsetTop;
+    if (x > W - 20 || x + w < 20) b.style.left = Math.max(20 - w, Math.min(W - 20, x)) + 'px';
+    if (y > Hh - 20 || y + h < 20) b.style.top = Math.max(20 - h, Math.min(Hh - 20, y)) + 'px'; }); }
 function onBoardRendered() {
   clampNotes();
   if (!selRange()) $('#fmtBar').hidden = true;
@@ -3565,7 +3601,7 @@ function pageControls(B) {
     row('장 번호', tog('pages.num.on')));
   if (P.num.on) B.append(row('모양', h('div', { class: 'chips' }, [['frac', '1 / 3'], ['pad', '01'], ['dots', '● ○ ○'], ['dash', '01 — 03']].map(([v, l]) => h('button', { class: 'chip' + (P.num.style === v ? ' on' : ''), onclick: () => { set('pages.num.style', v); reopen(); } }, l)))),
     row('위치', seg('pages.num.pos', [['bc', '아래 가운데'], ['br', '아래 오른쪽'], ['tr', '위 오른쪽']])));
-  B.append(row('장마다 따로 꾸미기', tog('pages.sep', { after: () => { if (S.pages.sep) { S.pageDeco = {}; pdSync(); toast('이제 장마다 배경 · 색 · 템플릿 · 카드 · 배치를 따로 정해요'); } else { S.pageDeco = {}; toast('모든 장이 지금 장 꾸미기로 같아졌어요'); } persist(); scheduleBg(); setTimeout(reopen, 0); } })),
+  B.append(row('장마다 따로 꾸미기', tog('pages.sep', { after: () => { pagesSepAfter(); updatePager(); setTimeout(reopen, 0); } })),
     h('p', { class: 'hint' }, S.pages.sep ? `지금 ${PAGE.cur + 1}장을 꾸미는 중이에요. 판 아래 ‹ › 로 장을 넘겨 각각 꾸며요. 글꼴 · 글씨 크기는 모든 장이 같아요.` : '제목은 첫 장에만 나와요. 꾸미기는 모든 장에 똑같이 적용돼요. 켜면 장마다 따로 꾸며요.'));
 }
 SHEETS.board = (B) => {
@@ -3738,7 +3774,7 @@ SHEETS.bubble = (B) => {
     row('이어 말하면', h('span', { class: 'hint', style: { margin: 0, flex: 1 } }, '프사·이름 생략'), tog('bubble.contHide')),
     row('“오늘” 붙이기', tog('bubble.today')),
     row('프사 크기', slider('bubble.avSize', 14, 52, 1, px)));
-  if (themesInUse().has('msg')) B.append(row('모서리', slider('bubble.radius', 4, 24, 1, px)), row('최대 너비', slider('bubble.maxw', 50, 92, 1, v => v + '%')), (S.bubble.style || 'basic') === 'basic' ? row('꼬리', tog('bubble.tail')) : '');
+  if (themesInUse().has('msg')) B.append(row('글자 크기', slider('bubble.fs', .8, 1.2, .01, v => Math.round(v * 100) + '%')), row('모서리', slider('bubble.radius', 4, 24, 1, px)), row('최대 너비', slider('bubble.maxw', 50, 92, 1, v => v + '%')), (S.bubble.style || 'basic') === 'basic' ? row('꼬리', tog('bubble.tail')) : '');
 };
 const PRESET_KEYS = ['name', 'handle', 'av', 'bub', 'fg', 'nameColor', 'logColor', 'qbar', 'xmas', 'showName'];
 function presetRow(B, c) {
@@ -3777,7 +3813,7 @@ function charEditor(B, c) {
     w.append(m); return row(label, w); };
   if (c.av.type !== 'img') B.append(csw('프사 바탕', 'av.bg', ['#E6E1D8', '#DCE4EE', '#E8DCE4', '#151515']), csw('프사 그림', 'av.fg', ['#B9B1A3', '#FFFFFF', '#151515']));
   if (TH.has('msg')) B.append(S.bubble.style === 'heart' ? csw('말풍선', 'bub', [...HEART_TINTS.map(([cc, nm]) => [cc.toUpperCase(), nm]), '#FFFFFF', '#DCEBFA'], true) : csw('말풍선', 'bub', ['#FFFFFF', '#F5E2B8', '#DDE8DA', '#E2E1F2', '#E9E9EB', '#0A84FF']), csw('말풍선 글자', 'fg', ['#151515', '#FFFFFF']), csw('이름 색', 'nameColor', ['#5E5E57', '#151515']));
-  if (TH.has('quote')) { if (!c.qbar) c.qbar = S.colors.qbar; B.append(csw('막대 색', 'qbar', ['#B08A33', '#151515', '#8FA7C9', '#B3202A']), csw('글자', 'fg', ['#151515', '#5E5E57']), csw('이름 색', 'nameColor', ['#5E5E57', '#B08A33'])); }
+  if (TH.has('quote')) { B.append(csw('막대 색', 'qbar', ['#B08A33', '#151515', '#8FA7C9', '#B3202A']), csw('글자', 'fg', ['#151515', '#5E5E57']), csw('이름 색', 'nameColor', ['#5E5E57', '#B08A33'])); }
   if (TH.has('log')) B.append(csw('이름 색', 'logColor', LOG_NAME.map(x => x.toUpperCase())));
   /* 크리스마스 소품 */
   const X = c.xmas;
@@ -3967,6 +4003,8 @@ SHEETS.fmt = (B, R) => {
     row('지문 기울이기', tog('fmt.narrIt')), h('p', { class: 'hint' }, '지문을 모두 기울여요. 지문 안의 *기울임*은 따로 바뀌지 않고, 굵게 · 형광펜 같은 다른 서식은 그대로 돼요.'),
     row('문단 속 대사', h('span', { class: 'hint', style: { margin: 0, flex: 1 } }, '지문 속 " "만 대사 색'), tog('fmt.mixDia')),
     row('대사 따옴표', seg('fmt.dq', [['keep', '그대로'], ['curly', '굽은 “ ”'], ['hide', '안 보이게']])), h('p', { class: 'hint' }, '대사 맨 앞 · 맨 뒤 따옴표만 바꿔요. 입력한 글은 그대로예요.'),
+    row("' ' 홑따옴표", seg('fmt.sq', [['narr', '지문'], ['dia', '대사']])), h('p', { class: 'hint' }, "' '로 시작하는 줄을 지문(속마음 등)으로 볼지 대사로 볼지 정해요."),
+    row('홑따옴표 표시', seg('fmt.sqq', [['keep', '그대로'], ['curly', "굽은 ‘ ’"], ['hide', '안 보이게']])), h('p', { class: 'hint' }, "지문으로 볼 때 맨 앞 · 맨 뒤 ' '만 바꿔요."),
     row('[메시지]', tog('sms.on')), h('p', { class: 'hint' }, '[ ] 로 감싼 줄은 메시지가 돼요. <[왼쪽] · [오른쪽]> 처럼 꺾쇠로 위치를 정해요.'),
     h('div', { class: 'divider' }), h('div', { class: 'sec-t' }, '가리기'),
     row('방식', seg('fmt.spoil', [['block', '막대로 가리기'], ['blur', '흐리게']])),
@@ -4175,7 +4213,7 @@ SHEETS.sticker = (B, R) => {
     const FS = [['noto-sans', 'Noto Sans'], ['noto-serif', 'Noto Serif'], ['gowun-dodum', '고운돋움'], ['en-dotgothic', 'DotGothic'], ['nanum-pen', '손글씨 펜'], ['en-playfair', 'Playfair']];
     B.append(stkPrev('player', o),
       row('앨범', h('button', { class: 'btn-sm', onclick: async () => { const f = await pickFile(); if (!f) return; const url = await readImage(f, 1400); openCrop(url, { shape: 'square', ratio: '1:1', lock: true }, out => stkChange(st, () => o.art = putImage(out))); } }, o.art ? '이미지 바꾸기 · 자르기' : '이미지 넣기 · 자르기'), ...(o.art ? [h('button', { class: 'btn-sm', onclick: () => C(() => o.art = null) }, '빼기')] : [])),
-      row('제목', txtS(o.t, '노래 제목', v => stkChange(st, () => o.t = v, true))), row('가수', txtS(o.a, '가수 이름', v => stkChange(st, () => o.a = v, true))),
+      row('제목', txtS(o.t, '노래 제목', v => stkChange(st, () => o.t = v, true))), row('가수', txtS(o.a, '가수 이름', v => stkChange(st, () => o.a = v, true))), row('가사 한 줄', txtS(o.ly || '', '비우면 안 보여요', v => stkChange(st, () => o.ly = v, true))),
       row('제목 글꼴', chipsEl(FS, o.tf, v => C(() => o.tf = v))), row('가수 글꼴', chipsEl(FS, o.af, v => C(() => o.af = v))),
       row('모양', h('div', { class: 'mseg' }, [['wide', '가로형'], ['tall', '세로형']].map(([v, l]) => h('button', { class: o.shape === v ? 'on' : '', onclick: () => C(() => o.shape = v) }, l)))),
       row('색', h('div', { class: 'mseg' }, [['white', '화이트'], ['black', '블랙'], ['glass', '반투명']].map(([v, l]) => h('button', { class: o.col === v ? 'on' : '', onclick: () => C(() => o.col = v) }, l)))),
@@ -4278,6 +4316,7 @@ function tplSheet(B) {
   if (T.id === 'player') B.append(row('플레이어 색', swRowS(T.pc || '#161616', [['#161616', '블랙'], ['#FAFAF8', '화이트'], ['#F3D9E2', '핑크'], ['#DCE6F2', '하늘']], (v, live) => { set('tpl.pc', v || '#161616', { merge: live }); if (!live) setTimeout(reopen, 0); })),
     row('노래 제목', tx('song', '노래 제목 (비우면 안 보여요)', 30)), row('가수', tx('artist', '가수 이름', 30)),
     row('판 채우기', tog('tpl.fill')), h('p', { class: 'hint' }, '켜면 판 전체를 플레이어 색으로 채워요(판 배경 대신).'));
+  if (T.id === 'card') B.append(row('모서리 둥글기', rngS(T.rad ?? 8, 0, 60, 1, v => set('tpl.rad', v, { merge: true }), v => v + 'px')));
   if (T.id === 'card') B.append(row('카드 색', swRowS(T.cardC, [['#F8F8F6', '흰색'], ['#F6F1E7', '크림'], ['#1C1C1E', '검정'], ['#DCE6F2', '하늘']], (v, live) => { set('tpl.cardC', v || '#F8F8F6', { merge: live }); if (!live) setTimeout(reopen, 0); })));
   if (T.id === 'feed') B.append(row('사진 칸', swRowS(T.feedC, [['#FFFFFF', '흰색'], ['#F3E9DD', '베이지'], ['#E2EEF8', '하늘'], ['#FBE3E8', '분홍']], (v, live) => { set('tpl.feedC', v || '#FFFFFF', { merge: live }); if (!live) setTimeout(reopen, 0); })));
   if (T.id === 'photo') B.append(row('날짜', tx('day', '오늘', 12)), row('시간', tx('time', '오후 8:15', 12)));
@@ -4400,7 +4439,10 @@ function cropFrame() { const S0 = CR.stage || 340, m = 26, ar = CR.ratio === 'fr
 /* 이미지가 틀을 다 덮는 최소 배율 × 확대 */
 function cropScale() { const f = cropFrame(), r90 = CR.rot % 180 !== 0, iw = r90 ? CR.img.naturalHeight : CR.img.naturalWidth, ih = r90 ? CR.img.naturalWidth : CR.img.naturalHeight; return Math.max(f.w / iw, f.h / ih) * CR.z; }
 function cropDrawImage(ctx, cx, cy, s) { ctx.save(); ctx.translate(cx, cy); ctx.rotate(CR.rot * Math.PI / 180); ctx.scale(CR.flip ? -s : s, s); ctx.drawImage(CR.img, -CR.img.naturalWidth / 2, -CR.img.naturalHeight / 2); ctx.restore(); }
-function cropPath(f) { const sh = CROP_SHAPES[CR.shape]; return sh && sh.path ? sh.path : null; }
+function cropPath(f) { const sh = CROP_SHAPES[CR.shape]; if (CR.shape === 'round' && f) {   // 둥근네모: 둥글기(짧은 변의 %)를 실제 크기로 — 가로세로 비율이 달라도 모서리는 원
+    const r = Math.min(f.w, f.h) * (CR.rr ?? 18) / 100, x = r / f.w * 100, y = r / f.h * 100, X = 100 - x, Y = 100 - y, n = v => f1(v);
+    return `M${n(x)} 0H${n(X)}A${n(x)} ${n(y)} 0 0 1 100 ${n(y)}V${n(Y)}A${n(x)} ${n(y)} 0 0 1 ${n(X)} 100H${n(x)}A${n(x)} ${n(y)} 0 0 1 0 ${n(Y)}V${n(y)}A${n(x)} ${n(y)} 0 0 1 ${n(x)} 0Z`; }
+  return sh && sh.path ? sh.path : null; }
 function drawCropStage() {
   const cv = $('#cropCv'); if (!cv) return; const S0 = CR.stage, d = Math.min(3, devicePixelRatio || 1); cv.width = S0 * d; cv.height = S0 * d;
   const x = cv.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.fillStyle = '#2A2A2C'; x.fillRect(0, 0, S0, S0);
@@ -4426,7 +4468,8 @@ function drawCropUi() {
   const tools = h('div', { class: 'crop-tools' },
     h('button', { class: 'crop-ib', 'aria-label': '90도 회전', onclick: () => { CR.rot = (CR.rot + 90) % 360; CR.ox = CR.oy = 0; drawCropUi(); }, html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/></svg>' }),
     h('button', { class: 'crop-ib', 'aria-label': '좌우 반전', onclick: () => { CR.flip = !CR.flip; CR.ox = -CR.ox; drawCropStage(); }, html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3v18"/><path d="M9 6L3 18h6z"/><path d="M15 6l6 12h-6z" stroke-dasharray="2 2"/></svg>' }),
-    h('label', { class: 'crop-zoom' }, h('span', null, '확대'), zoom));
+    h('label', { class: 'crop-zoom' }, h('span', null, '확대'), zoom),
+    CR.shape === 'round' ? (() => { const rr = h('input', { type: 'range', min: 2, max: 50, step: 1, value: CR.rr ?? 18, 'aria-label': '둥글기' }); rr.addEventListener('input', () => { CR.rr = +rr.value; drawCropStage(); }); return h('label', { class: 'crop-zoom' }, h('span', null, '둥글기'), rr); })() : null);
   const border = h('div', { class: 'mseg' }, [['none', '없음'], ['white', '흰 테두리'], ['shadow', '그림자']].map(([k, l]) => h('button', { class: CR.border === k ? 'on' : '', onclick: () => { CR.border = k; drawCropUi(); } }, l)));
   v.append(head, stage, h('div', { class: 'crop-sec' }, h('span', null, '모양'), shapes), h('div', { class: 'crop-sec' }, h('span', null, '비율'), ratios), tools, h('div', { class: 'crop-row' }, h('span', null, '테두리'), border));
   bindCropStage(stage); drawCropStage();
@@ -4635,6 +4678,7 @@ function h2cShift(mk, lineTop, k = 1) {
     pr.style.cssText = 'display:inline-block;width:0;height:0;margin:0;padding:0;border:0;vertical-align:baseline'; t.parentNode.insertBefore(pr, t);
     const real = pr.getBoundingClientRect().top; pr.remove();
     const d = h2cBaseline(cs.fontFamily, cs.fontSize) - (real - lineTop) * k; return Math.abs(d) < 8 ? d : 0; } catch (_) { return 0; } }
+let GY_ON = false;
 async function captureBoard(h2c) {
   const board = $('#board');
   let SC = S.board.scale;
@@ -4650,6 +4694,8 @@ async function captureBoard(h2c) {
   try { document.fonts && document.fonts.addEventListener('loadingdone', onDone); } catch (_) {}
   /* 답장 인용의 줄 수 자르기(-webkit-box)는 html2canvas가 모르고, 글자를 굳히면 높이도 바뀐다 →
      지금 보이는 높이 그대로 보통 블록 + 넘침 숨김으로 바꿔 둔다 (화면 모양은 같다) */
+  /* 주석: 저장용 복사본에서 폭이 달라져 줄이 바뀌지 않게 지금 폭으로 고정 */
+  F().querySelectorAll('.note-box').forEach(b => { b.style.width = getComputedStyle(b).width; b.style.maxWidth = 'none'; b.style.whiteSpace = 'pre'; b.style.overflowWrap = 'normal'; b.style.wordBreak = 'keep-all'; b.dataset.nbw = b.style.width; });   // 줄은 굳힌 자리에서만 바뀐다
   F().querySelectorAll('.rp-n, .rp-t, .rp-h, .rp-qt').forEach(e => { const rr = e.getBoundingClientRect(), hh = rr.height * (e.offsetWidth / (rr.width || 1)); if (!hh) return;
     e.style.display = 'block'; e.style.webkitLineClamp = 'none'; e.style.boxSizing = 'border-box'; e.style.height = hh.toFixed(3) + 'px'; e.style.maxHeight = hh.toFixed(3) + 'px'; e.style.overflow = 'hidden'; });
   await raf2();
@@ -4686,7 +4732,13 @@ async function captureBoard(h2c) {
   /* 형광펜 · 가리기 배경: html2canvas는 글자를 감싼 인라인 배경을 위로 밀려 그릴 때가 있다(굵게가 없는 형광펜).
      그래서 화면에서 줄마다 자리를 재 두고, 복사본에서는 그 자리에 상자를 글자 아래(z-index:-1)로 직접 깔아 준다 */
   const hlHosts = []; const HOST = '.bub, .q-body, .pp, .ttl, .sub, .note-box, .note-block, .credit-block';
-  F().querySelectorAll('.hl, .spoil').forEach(mk => { const isHl = mk.classList.contains('hl'), mcs = getComputedStyle(mk), bg = isHl ? (mk.closest('.no-ulo') ? mcs.backgroundColor : (mcs.textDecorationColor || mcs.webkitTextDecorationColor || mcs.getPropertyValue('--hl').trim())) : mcs.backgroundColor; if (!bg || bg === 'transparent' || /rgba\(.*,\s*0\)$/.test(bg)) return;
+  /* 글자 높이: html2canvas는 자기 기준선에 글자를 그려 말풍선 안 글자가 살짝 내려간다 → 굳힌 글자 칸마다 차이를 재서 복사본에서 그만큼 올린다 */
+  GY_ON = false;
+  if (frozen) { const gyC = {}, rg = document.createRange(), gk = scaleK();
+    F().querySelectorAll('[data-glyph]').forEach(g => { const t = g.firstChild; if (!t || t.nodeType !== 3 || !t.textContent.trim()) return; const cs = getComputedStyle(g), key = cs.fontFamily + '|' + cs.fontSize + '|' + cs.lineHeight;
+      if (!(key in gyC)) { rg.selectNodeContents(t); const r = rg.getClientRects()[0]; gyC[key] = r ? h2cShift(g, r.top, gk) : 0; }
+      if (gyC[key]) { g.dataset.gy = gyC[key].toFixed(2); GY_ON = true; } }); }
+  F().querySelectorAll('.hl, .spoil').forEach(mk => { const isHl = mk.classList.contains('hl'), mcs = getComputedStyle(mk), bg = isHl ? (mk.closest('.no-ulo') ? (mcs.getPropertyValue('--hl').trim() || mcs.backgroundColor) : (mcs.textDecorationColor || mcs.webkitTextDecorationColor || mcs.getPropertyValue('--hl').trim())) : mcs.backgroundColor; if (!bg || bg === 'transparent' || /rgba\(.*,\s*0\)$/.test(bg)) return;
     const host = mk.closest(HOST) || mk.parentElement; if (!host) return; let i = host.dataset.hlh; if (i == null) { i = host.dataset.hlh = String(hlHosts.length); hlHosts.push({ boxes: [] }); }
     const hr = host.getBoundingClientRect(), k = host.offsetWidth / (hr.width || host.offsetWidth || 1), rad = getComputedStyle(mk).borderTopLeftRadius;
     /* 줄 자리는 형광펜 상자(getClientRects) 대신 안의 글자 자리로 잰다. Safari는 줄바꿈(<br>) 때문에 빈 줄 · 줄 전체 폭 상자를 돌려줄 때가 있다 */
@@ -4697,8 +4749,10 @@ async function captureBoard(h2c) {
         else lines.push({ left: r.left, right: r.right, top: r.top, bottom: r.bottom }); } }
     if (isHl) {   // 형광펜: html2canvas가 글자 기준선을 그리는 자리에서 화면 CSS와 같은 띠(기준선 위 .98em ~ 아래 .24em)
       const tn0 = firstText(mk), fz = tn0 ? getComputedStyle(tn0.parentElement) : mcs, fs = parseFloat(fz.fontSize) || 12, base = h2cBaseline(fz.fontFamily, fz.fontSize);
-      for (const r of lines) hlHosts[i].boxes.push({ x: (r.left - hr.left) * k - host.clientLeft, y: (r.top - hr.top) * k + base - .98 * fs - host.clientTop, w: (r.right - r.left) * k, h: 1.22 * fs, bg, rad: '0px' });
-    } else { const dy = lines.length ? h2cShift(mk, lines[0].top, k) : 0;
+      const hlO = parseFloat(mk.style.getPropertyValue('--hl-o')) || -.88, hlT = parseFloat(mk.style.getPropertyValue('--hl-t')) || 1.16;
+      const bse = GY_ON ? base - (lines.length ? h2cShift(mk, lines[0].top, k) : 0) : base;   // 글자를 화면 기준선으로 올렸으면 띠도 화면 기준선에
+      for (const r of lines) hlHosts[i].boxes.push({ x: (r.left - hr.left) * k - host.clientLeft, y: (r.top - hr.top) * k + bse + hlO * fs - host.clientTop, w: (r.right - r.left) * k, h: hlT * fs, bg, rad: '0px' });
+    } else { const dy = GY_ON ? 0 : (lines.length ? h2cShift(mk, lines[0].top, k) : 0);
       for (const r of lines) hlHosts[i].boxes.push({ x: (r.left - hr.left) * k - host.clientLeft, y: (r.top - hr.top) * k + dy - host.clientTop, w: (r.right - r.left) * k, h: (r.bottom - r.top) * k, bg, rad }); }
     mk.dataset.hlk = '1'; });
   /* 하트챗 그라데이션: html2canvas는 둥근 테두리 칸의 CSS 그라데이션을 아래로 밀려 그려 위에 흰 띠가 남는다 → 같은 크기 그림으로 바꿔 깐다 */
@@ -4710,7 +4764,10 @@ async function captureBoard(h2c) {
     b.dataset.hcg = String(hcG.length); hcG.push(cv.toDataURL('image/png')); });
   const shot = await h2c(board, { scale: SC, backgroundColor: null, useCORS: true, logging: false, width: W, height: Hh, windowWidth: W, windowHeight: Hh, scrollX: 0, scrollY: 0,
     ignoreElements: el => ['boardBg', 'safeGuide', 'stkBelow', 'stkAbove', 'lySel', 'lyGv', 'lyGh', 'tplBack', 'tplOver'].includes(el.id),
-    onclone: doc => { doc.querySelectorAll('[data-hcg]').forEach(b => { const u = hcG[+b.dataset.hcg]; if (!u) return; b.style.backgroundImage = `url(${u})`; b.style.backgroundSize = '100% 100%'; b.style.backgroundRepeat = 'no-repeat'; b.style.backgroundOrigin = 'border-box'; b.style.backgroundColor = '#FFFFFF'; });
+    onclone: doc => { /* 주석: 판 밖으로 나가도 줄이 바뀌지 않게 (복사본 창 폭 · 회전과 상관없이) */
+      doc.querySelectorAll('.note-box').forEach(b => { b.style.whiteSpace = 'pre'; b.style.maxWidth = 'none'; b.style.overflowWrap = 'normal'; if (b.dataset.nbw) b.style.width = b.dataset.nbw; b.querySelectorAll('[data-glyph]').forEach(g => { g.style.whiteSpace = 'pre'; }); });
+      doc.querySelectorAll('[data-gy]').forEach(g => { g.style.position = 'relative'; g.style.top = (-parseFloat(g.dataset.gy)) + 'px'; });
+      doc.querySelectorAll('[data-hcg]').forEach(b => { const u = hcG[+b.dataset.hcg]; if (!u) return; b.style.backgroundImage = `url(${u})`; b.style.backgroundSize = '100% 100%'; b.style.backgroundRepeat = 'no-repeat'; b.style.backgroundOrigin = 'border-box'; b.style.backgroundColor = '#FFFFFF'; });
       doc.querySelectorAll('[data-hlk]').forEach(mk => { mk.style.background = 'transparent'; mk.style.backgroundImage = 'none'; mk.style.textDecoration = 'none'; });
       doc.querySelectorAll('[data-hlh]').forEach(host => { const H = hlHosts[+host.dataset.hlh]; if (!H) return; const cs = doc.defaultView.getComputedStyle(host);
         if (cs.position === 'static') host.style.position = 'relative'; if (cs.zIndex === 'auto') host.style.zIndex = '0';
@@ -5149,34 +5206,41 @@ SHEETS.library = (B, R) => {
     const day = dayLabel(d.updated); if (day !== lastDay) { B.append(h('div', { class: 'lib-group' }, day)); lastDay = day; }
     const meta = [timeLabel(d.updated), d.bubbles ? `말풍선 ${d.bubbles}` : '', (d.pages || 1) > 1 ? `${d.pages}장` : ''].filter(Boolean).join(' · ');
     const open = SHEET.tab.libMore === d.id;
-    const item = h('div', { class: 'lib-item' + (d.id === S.ui.docId ? ' cur' : ''), role: 'button', tabindex: 0, onclick: () => d.id === S.ui.docId ? closeSheet() : openDoc(d.id) },
+    const pick = SHEET.tab.libPick, PK = SHEET.tab.libSel || (SHEET.tab.libSel = []), on = PK.includes(d.id);
+    const item = h('div', { class: 'lib-item' + (d.id === S.ui.docId ? ' cur' : '') + (pick ? ' picking' : '') + (on ? ' picked' : ''), role: 'button', tabindex: 0, onclick: () => pick ? (on ? PK.splice(PK.indexOf(d.id), 1) : PK.push(d.id), reopen()) : d.id === S.ui.docId ? closeSheet() : openDoc(d.id) },
+      pick ? h('span', { class: 'lib-check' + (on ? ' on' : '') }, on ? '✓' : '') : '',
       h('span', { class: 'lib-thumb', style: d.thumb ? { backgroundImage: `url(${d.thumb})` } : null }),
       h('span', { class: 'lib-mid' }, h('b', null, d.title || '제목 없음'), h('small', null, d.id === S.ui.docId ? '지금 여는 중 · ' + meta : meta), h('small', null, (d.preview || '').slice(0, 40))),
       h('button', { class: 'lib-star' + (d.star ? ' on' : ''), 'aria-label': '즐겨찾기', onclick: e => { e.stopPropagation(); starDoc(d.id); } }, d.star ? '★' : '☆'),
       h('button', { class: 'lib-more', 'aria-label': '더 보기', onclick: e => { e.stopPropagation(); SHEET.tab.libMore = open ? null : d.id; reopen(); } }, '⋯'));
     B.append(item);
-    if (open) B.append(h('div', { class: 'lib-acts' }, h('button', { class: 'btn-sm', onclick: () => dupDoc(d.id) }, '복제'), h('button', { class: 'btn-sm danger', onclick: () => delDoc(d.id) }, '지우기')));
+    if (open) B.append(h('div', { class: 'lib-acts' }, h('button', { class: 'btn-sm', onclick: () => dupDoc(d.id) }, '복제'), h('button', { class: 'btn-sm', onclick: () => exportBackup([d.id]) }, '이 글만 백업'), h('button', { class: 'btn-sm danger', onclick: () => delDoc(d.id) }, '지우기')));
   }
   const lb = S.ui.lastBackup;
   B.append(h('div', { class: 'divider' }), h('div', { class: 'sec-t' }, '백업', h('small', null, lb ? `마지막 백업 ${dayLabel(lb)} ${timeLabel(lb)}` : '아직 백업 안 함')),
-    h('div', { class: 'btn-row' }, h('button', { class: 'btn-sm pri', onclick: exportBackup }, '백업 내보내기'), h('button', { class: 'btn-sm', onclick: importBackup }, '백업 불러오기')),
+    SHEET.tab.libPick
+      ? h('div', { class: 'btn-row' }, h('button', { class: 'btn-sm pri', onclick: () => { const ids = (SHEET.tab.libSel || []).slice(); if (!ids.length) return toast('백업할 글을 골라 주세요'); SHEET.tab.libPick = false; SHEET.tab.libSel = []; exportBackup(ids); } }, `고른 ${(SHEET.tab.libSel || []).length}개 백업`), h('button', { class: 'btn-sm', onclick: () => { SHEET.tab.libPick = false; SHEET.tab.libSel = []; reopen(); } }, '취소'))
+      : h('div', { class: 'btn-row' }, h('button', { class: 'btn-sm pri', onclick: () => exportBackup() }, '전체 백업'), h('button', { class: 'btn-sm', onclick: () => { SHEET.tab.libPick = true; SHEET.tab.libSel = []; reopen(); } }, '골라서 백업'), h('button', { class: 'btn-sm', onclick: importBackup }, '백업 불러오기')),
+    SHEET.tab.libPick ? h('p', { class: 'hint' }, '위 목록에서 백업할 글을 눌러 고르세요. 글 하나만은 ⋯ › 이 글만 백업으로도 돼요.') : '',
     h('p', { class: 'hint' }, '글은 이 기기 브라우저에만 저장돼요. 사이트 데이터를 지우거나 기기 정리를 하면 사라질 수 있어서 가끔 백업 파일(.json)로 내보내 두세요. 사진 · 프리셋도 함께 담겨요.'));
 };
 
 /* 백업 */
-async function exportBackup() {
+async function exportBackup(ids) {   // ids: 고른 글만 (없으면 전체 + 프리셋 · 내 스티커)
   await libSaveNow();
-  const myStk = S.ui.myStk || [], favStk = S.ui.favStk || [];
-  const refs = new Set([...LIB.list.flatMap(d => d.refs || []), ...docRefs(S), ...(S.ui.presets || []).flatMap(p => [p.av.img, p.av.src]), ...myStk.flatMap(m => [m.id, m.src]), ...favStk.flatMap(r => stkRefs({ stickers: [r] })), ...(S.ui.looks || []).flatMap(p => lookRefs(p.look))].filter(Boolean));
+  const part = Array.isArray(ids) && ids.length, docs = part ? LIB.list.filter(d => ids.includes(d.id)) : LIB.list;
+  const myStk = part ? [] : S.ui.myStk || [], favStk = part ? [] : S.ui.favStk || [];
+  const refs = new Set([...docs.flatMap(d => d.refs || []), ...(part ? [] : docRefs(S)), ...(part ? [] : S.ui.presets || []).flatMap(p => [p.av.img, p.av.src]), ...myStk.flatMap(m => [m.id, m.src]), ...favStk.flatMap(r => stkRefs({ stickers: [r] })), ...(part ? [] : S.ui.looks || []).flatMap(p => lookRefs(p.look))].filter(Boolean));
   const images = {}; refs.forEach(k => { if (IMG[k]) images[k] = IMG[k]; });
-  const data = { app: 'darlog', v: 2, exported: Date.now(), docs: LIB.list, images, presets: S.ui.presets || [], myStk, favStk, looks: S.ui.looks || [] };
+  const data = { app: 'darlog', v: 2, exported: Date.now(), docs, images, presets: part ? [] : S.ui.presets || [], myStk, favStk, looks: part ? [] : S.ui.looks || [] };
   const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
-  const d = new Date(), p2 = n => String(n).padStart(2, '0'), name = `darlog_backup_${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}.json`;
+  const d = new Date(), p2 = n => String(n).padStart(2, '0'), ymd = `${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}`, safe = t => String(t || '글').replace(/[^\p{L}\p{N} _.-]/gu, '').trim().slice(0, 20) || '글';
+  const name = !part ? `darlog_backup_${ymd}.json` : docs.length === 1 ? `darlog_${safe(docs[0].title)}_${ymd}.json` : `darlog_backup_${docs.length}개_${ymd}.json`;
   const file = new File([blob], name, { type: 'application/json' });
   let done = false;
   if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'DARLOG 백업' }); done = true; } catch (e) { if (e && e.name === 'AbortError') return; } }
   if (!done) { const url = URL.createObjectURL(blob), a = h('a', { href: url, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); }
-  S.ui.lastBackup = Date.now(); persist(); toast(`글 ${LIB.list.length}개${myStk.length ? ` · 내 스티커 ${myStk.length}개` : ''}를 백업했어요`); reopen();
+  if (!part) S.ui.lastBackup = Date.now(); persist(); toast(`글 ${docs.length}개${myStk.length ? ` · 내 스티커 ${myStk.length}개` : ''}를 백업했어요`); reopen();
 }
 async function importBackup() {
   const f = await pickFile('application/json,.json'); if (!f) return;
@@ -5280,7 +5344,7 @@ function applyCombo(cb) {
   lookApply(comboLook(cb));
   if (!REC.lock.stk) {   // 추천이 붙인 스티커는 바꿀 때 갈아 끼운다
     S.stickers = S.stickers.filter(s => !(s.rec && s.page === PAGE.cur));
-    if (cb.stk) { addSticker(cb.stk.t, cb.stk.o); const st = S.stickers.at(-1); st.rec = true; st.x = S.board.width - st.w / 2 - 22; st.y = st.h / 2 + 26; persist(); renderStickers(); }
+    if (cb.stk) { addSticker(cb.stk.t, cb.stk.o); const st = S.stickers[S.stickers.length - 1]; st.rec = true; st.x = S.board.width - st.w / 2 - 22; st.y = st.h / 2 + 26; persist(); renderStickers(); }
   }
   REC.on = cb.id; toast(`“${cb.name}” 적용 — 되돌리기로 돌아가요`); reopen();
 }
