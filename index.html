@@ -396,7 +396,7 @@ textarea.txt{height:auto;min-height:64px;padding:9px 12px;resize:vertical;line-h
 .char-chip.on{color:var(--ink);font-weight:600}
 .char-chip.on .bub-face::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--gold)}
 .char-chip{position:relative}
-.char-chip .pdel{position:absolute;top:-4px;right:4px;width:20px;height:20px;border-radius:50%;background:#C0392B;color:#fff;font-size:13px;line-height:20px;text-align:center;z-index:2}
+.char-chip .pedit{position:absolute;top:-4px;left:4px;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--surf);font-size:11px;line-height:20px;text-align:center;z-index:2;pointer-events:none}.pe-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 2px;padding:9px 12px;border-radius:10px;background:rgba(176,138,51,.13);font-size:13px}.char-chip .pdel{position:absolute;top:-4px;right:4px;width:20px;height:20px;border-radius:50%;background:#C0392B;color:#fff;font-size:13px;line-height:20px;text-align:center;z-index:2}
 .char-chip.add .plus{width:40px;height:40px;border-radius:50%;background:var(--sunk);display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--sub)}
 .av-editor{display:flex;gap:14px;align-items:center}
 .av-big{position:relative;flex:0 0 auto;width:104px;height:104px;border-radius:14px;background:var(--sunk);display:flex;align-items:center;justify-content:center;touch-action:none}
@@ -819,7 +819,7 @@ span.tok-call.ico{min-width:0;padding:.05em .1em}
 .nm-hint{display:block;color:var(--sub);font-size:12px;margin-top:4px}
 
 /* 기본(그대로) 대사: 이름 + 기호 + 대사. 줄이 넘치면 대사끼리 맞춤(hang) */
-.th-plain .pl-sep{margin:0 .3em}.th-plain .pl-sep.col{margin-left:0}
+.th-plain .pl-sep{margin:0 .55em}.th-plain .pl-sep.col{margin-left:0}
 .th-plain .pl-pre{white-space:nowrap}
 .th-plain.hang .pl-row{display:flex;align-items:baseline}
 .th-plain.hang .pl-pre{flex:none}
@@ -1125,7 +1125,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-111';
+const APP_VER = 'p2d-115';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -2597,7 +2597,7 @@ const IC = {
   half: '<svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 2.8a10.2 10.2 0 0 1 0 20.4Z" fill="currentColor"/><circle cx="13" cy="13" r="9.4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
   sun: SV('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>'),
   moonSm: SV('<path d="M19.5 14.2A7.8 7.8 0 1 1 9.8 4.5a6.2 6.2 0 0 0 9.7 9.7Z"/>'),
-  gear: SV('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>'),
+  gear: SV('<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>'),
   close: SV('<path d="M6 6l12 12M18 6L6 18"/>'),
   undo: SV('<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>'),
   redo: SV('<path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>'),
@@ -2746,10 +2746,10 @@ function askNames() {
 }
 function plainBlock(p, m, c, B, pick, body) {
       const P = Object.assign({ show: 'raw', bold: true, sep: 'raw', col: 'char', gap: 4, hang: true }, B.pl || {}), ps = paraStyle(p, m);
-      const nm = esc(p.spk || c.name), raw = p.spkRaw || '';
+      const nm = esc(c.id ? c.name : (p.spk || c.name)), raw = p.spkRaw || '';   // 인물로 찾은 이름(별칭 포함)은 인물 이름으로 표시
       const rawSep = raw ? raw.slice(raw.indexOf(p.spk) + p.spk.length).replace(/^\]/, '').trim() : '|';
-      const sc = P.sep === 'none' ? '' : P.sep === '|' ? '|' : P.sep === ':' ? ':' : rawSep;
-      const br = P.sep === 'raw' && /^\[/.test(raw);
+      const sc = rawSep;   // 기호는 입력 그대로 (이름만 · 숨기기는 '이름 표시'에서)
+      const br = /^\[/.test(raw);
       const ncol = P.col === 'char' ? c.nameColor : P.col === 'custom' ? P.color : null;
       const nameH = `<span class="pl-name" style="${P.bold ? 'font-weight:700;' : ''}${ncol ? 'color:' + ncol : ''}">${br ? '[' : ''}${nm}${br ? ']' : ''}</span>`;
       const sepH = P.show === 'raw' && sc ? `<span class="pl-sep${/^[:：]$/.test(sc) ? ' col' : ''}">${esc(sc)}</span>` : '';
@@ -3836,7 +3836,6 @@ SHEETS.bubble = (B) => {
   if (themesInUse().has('plain') || S.bubble.plNoChar !== false) { S.bubble.pl = Object.assign({ show: 'raw', bold: true, sep: 'raw', col: 'char', color: '#151515', gap: 4, hang: true }, S.bubble.pl || {});
     B.append(h('div', { class: 'sec-t' }, '기본 모양', h('small', null, '말풍선 없이 글 그대로 · 앞에 이름')),
       row('이름 표시', seg('bubble.pl.show', [['raw', '이름 + 기호'], ['name', '이름만'], ['hide', '숨기기']])),
-      row('구분 기호', seg('bubble.pl.sep', [['raw', '입력 그대로'], ['|', ' | '], [':', ' : '], ['none', '생략']])),
       row('이름과 대사 사이', slider('bubble.pl.gap', 0, 24, 1, px)),
       row('줄이 넘치면', seg('bubble.pl.hang', [[true, '대사끼리 맞춤'], [false, '이름 아래로']])),
       row('이름 굵게', tog('bubble.pl.bold')),
@@ -3904,7 +3903,7 @@ SHEETS.bubble = (B) => {
   B.append(h('div', { class: 'divider' }), h('div', { class: 'sec-t' }, '인물', h('button', { class: 'link-btn', onclick: () => { SHEET.tab.charEdit = !cEdit; reopen(); } }, cEdit ? '다 했어요' : '지우기')));
   if (!charById(SHEET.tab.char)) SHEET.tab.char = bub ? bub.char : S.chars[0].id;
   const cr2 = h('div', { class: 'char-row' });
-  S.chars.forEach(c => { const chip = h('button', { class: 'char-chip' + (c.id === SHEET.tab.char ? ' on' : ''), onclick: () => { if (cEdit) return; SHEET.tab.char = c.id; reopen(); }, html: faceHtml(c, 40) + `<span>${esc(c.name)}</span>` });
+  S.chars.forEach(c => { const chip = h('button', { class: 'char-chip' + (c.id === SHEET.tab.char ? ' on' : ''), onclick: () => { if (cEdit) return; SHEET.tab.char = c.id; SHEET.tab.presetOpen = null; reopen(); }, html: faceHtml(c, 40) + `<span>${esc(c.name)}</span>` });
     if (cEdit) chip.append(h('span', { class: 'pdel', role: 'button', 'aria-label': c.name + ' 지우기', onclick: e => { e.stopPropagation(); delCharAsk(c); } }, '×'));
     cr2.append(chip); });
   cr2.append(h('button', { class: 'char-chip add', onclick: () => { checkpoint(); const c = newChar('인물' + (S.chars.length + 1)); S.chars.push(c); SHEET.tab.char = c.id; persist(); reopen(); }, html: '<span class="plus">+</span><span>추가</span>' }));
@@ -3925,18 +3924,30 @@ function presetRow(B, c) {
   const r = h('div', { class: 'char-row' });
   r.append(h('button', { class: 'char-chip add', onclick: () => { const p = { id: 'p' + uid() }; PRESET_KEYS.forEach(k => { if (c[k] !== undefined) p[k] = JSON.parse(JSON.stringify(c[k])); }); P.push(p); persist(); toast(`“${c.name}” 프리셋을 만들었어요`); reopen(); }, html: '<span class="plus">+</span><span>지금 인물 저장</span>' }));
   P.forEach(p => {
-    const chip = h('button', { class: 'char-chip preset', onclick: () => {
-      if (edit) return;
+    const chip = h('button', { class: 'char-chip preset' + (edit && SHEET.tab.presetOpen === p.id ? ' on' : ''), onclick: () => {
+      if (edit) { SHEET.tab.presetOpen = SHEET.tab.presetOpen === p.id ? null : p.id; reopen(); return; }
       showDialog(`“${p.name}” 프리셋을 적용할까요?`, `지금 고른 인물 “${c.name}”의 이름 · 프사 · 색이 프리셋으로 바뀌어요. 되돌리기로 되돌릴 수 있어요.`,
         [['취소', null], ['적용', () => { checkpoint(); PRESET_KEYS.forEach(k => { if (p[k] !== undefined) c[k] = JSON.parse(JSON.stringify(p[k])); }); persist(); renderBoard(); toast(`“${p.name}” 적용`); reopen(); }, true]]); }, html: faceHtml(Object.assign({ side: c.side }, p), 40) + `<span>${esc(p.name)}</span>` });
-    if (edit) chip.append(h('span', { class: 'pdel', role: 'button', 'aria-label': '프리셋 지우기', onclick: e => { e.stopPropagation(); S.ui.presets = P.filter(x => x !== p); _gcDirty = true; persist(); reopen(); } }, '×'));
+    if (edit) chip.append(h('span', { class: 'pdel', role: 'button', 'aria-label': '프리셋 지우기', onclick: e => { e.stopPropagation(); S.ui.presets = P.filter(x => x !== p); if (SHEET.tab.presetOpen === p.id) SHEET.tab.presetOpen = null; _gcDirty = true; persist(); reopen(); } }, '×'));
+    if (edit) chip.append(h('span', { class: 'pedit', 'aria-hidden': 'true' }, '✎'));
     r.append(chip);
   });
-  B.append(h('div', { class: 'sec-t' }, '프리셋', P.length ? h('button', { class: 'link-btn', onclick: () => { SHEET.tab.presetEdit = !edit; reopen(); } }, edit ? '다 했어요' : '지우기') : h('small', null, '인물 모양을 저장해 두고 눌러서 적용')), r);
+  B.append(h('div', { class: 'sec-t' }, '프리셋', P.length ? h('button', { class: 'link-btn', onclick: () => { SHEET.tab.presetEdit = !edit; SHEET.tab.presetOpen = null; reopen(); } }, edit ? '다 했어요' : '편집') : h('small', null, '인물 모양을 저장해 두고 눌러서 적용')), r);
 }
 function charEditor(B, c) {
   if (!c) return;
   presetRow(B, c);
+  const pe = SHEET.tab.presetEdit && SHEET.tab.presetOpen && (S.ui.presets || []).find(x => x.id === SHEET.tab.presetOpen);
+  if (SHEET.tab.presetEdit && !pe) { B.append(h('p', { class: 'hint' }, '✎ 프리셋을 누르면 고칠 수 있어요. × 는 지우기예요. 이미 적용한 인물은 바뀌지 않아요.')); return; }
+  if (pe) {   // 프리셋 고치기: 인물 편집 화면을 그대로 쓰고, 프리셋에 없는 값은 기본으로 채움
+    const d = newChar(pe.name);
+    ['bub', 'fg', 'nameColor', 'logColor', 'side'].forEach(k => { if (pe[k] === undefined) pe[k] = d[k]; });
+    pe.av = Object.assign({}, d.av, pe.av || {}); pe.xmas = Object.assign({}, d.xmas, pe.xmas || {});
+    B.append(h('div', { class: 'pe-bar' }, h('span', null, '✎ ', h('b', null, `“${pe.name}”`), ' 프리셋 고치는 중'), h('button', { class: 'link-btn', onclick: () => { SHEET.tab.presetOpen = null; reopen(); } }, '닫기')),
+      h('p', { class: 'hint' }, '고친 내용은 프리셋에 바로 저장돼요. 이미 적용한 인물은 그대로예요.'));
+    c = pe;
+  }
+  const isP = !!pe;
   const cp = (k, v, how = {}) => { if (!how.merge) checkpoint(); else checkpoint(true); setPath(c, k, v); persist(); how.render === false ? 0 : scheduleRender(); };
   const name = h('input', { class: 'txt', value: c.name, maxlength: 16 }); name.oninput = () => cp('name', name.value, { merge: true });
   B.append(row('이름', name, tog2(c.showName !== false, v => { cp('showName', v); reopen(); }, '이름 표시')));
@@ -3944,14 +3955,14 @@ function charEditor(B, c) {
     B.append(row('같이 인식되는 이름', al), h('p', { class: 'hint' }, '입력에서 이름 | "대사" 처럼 쓴 줄을 이 인물 말풍선으로 넣어요. 여러 개는 쉼표로 나눠요.')); }
   const TH = themesInUse();
   if (TH.has('tl')) { const hd = h('input', { class: 'txt', value: c.handle || '', placeholder: '아이디 (비우면 숨김)' }); hd.oninput = () => cp('handle', hd.value.replace(/^@/, ''), { merge: true }); B.append(row('@아이디', hd)); }
-  B.append(row('위치', h('div', { class: 'mseg' }, [['L', '왼쪽'], ['R', '오른쪽']].map(([v, l]) => h('button', { class: c.side === v ? 'on' : '', onclick: () => { cp('side', v); reopen(); } }, l)))));
+  if (!isP) B.append(row('위치', h('div', { class: 'mseg' }, [['L', '왼쪽'], ['R', '오른쪽']].map(([v, l]) => h('button', { class: c.side === v ? 'on' : '', onclick: () => { cp('side', v); reopen(); } }, l)))));
   B.append(row('프사', h('div', { class: 'mseg' }, [['default', '기본'], ['text', '텍스트'], ['img', '이미지']].map(([v, l]) => h('button', { class: c.av.type === v ? 'on' : '', onclick: async () => {
     if (v === 'img' && (c.av.src || c.av.img)) { cp('av.type', 'img'); reopen(); return; }
     if (v === 'img') { await pickAvatar(c); return; }
     cp('av.type', v); reopen(); } }, l)))));
   if (c.av.type === 'img') avatarCropper(B, c);
   if (c.av.type === 'text') { const t = h('input', { class: 'txt', value: c.av.text || '', maxlength: 2, placeholder: '두 글자까지' }); t.oninput = () => cp('av.text', t.value, { merge: true }); B.append(row('프사 글자', t)); }
-  B.append(row('이 인물 프사', h('div', { class: 'mseg' }, [[false, '보이기'], [true, '숨기기']].map(([v, l]) => h('button', { class: !!c.hideAv === v ? 'on' : '', onclick: () => { cp('hideAv', v); reopen(); } }, l)))));
+  if (!isP) B.append(row('이 인물 프사', h('div', { class: 'mseg' }, [[false, '보이기'], [true, '숨기기']].map(([v, l]) => h('button', { class: !!c.hideAv === v ? 'on' : '', onclick: () => { cp('hideAv', v); reopen(); } }, l)))));
   B.append(row('프사 모양', h('div', { class: 'mseg' }, [['circle', '원'], ['round', '둥근 네모'], ['square', '정사각']].map(([v, l]) => h('button', { class: c.av.shape === v ? 'on' : '', onclick: () => { cp('av.shape', v); reopen(); } }, l)))));
   const csw = (label, key, pal, grad) => { const cur = getPath(c, key); const w = h('div', { style: { display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' } });
     pal.forEach(col => { const [cc, nm] = Array.isArray(col) ? col : [col]; w.append(h('button', { class: 'sw' + (cur && cur.toUpperCase() === cc ? ' on' : ''), title: nm || cc, 'aria-label': nm || cc, style: { background: grad ? `linear-gradient(${cc},#fff)` : cc }, onclick: () => { cp(key, cc); reopen(); } })); });
@@ -3989,7 +4000,9 @@ function charEditor(B, c) {
     if (X.scarf) B.append(csw('목도리 색', 'xmas.scarfColor', ['#2E6B4A', '#D2353A', '#F4E6CE', '#2F4F9A']));
     B.append(h('div', { class: 'btn-row' }, h('button', { class: 'btn-sm', onclick: () => { checkpoint(); S.chars.forEach(o => { if (o !== c) o.xmas = JSON.parse(JSON.stringify(c.xmas)); }); persist(); renderBoard(); toast('모든 인물에 씌웠어요'); } }, '모든 인물에 똑같이')));
   }
-  B.append(h('div', { class: 'btn-row', style: { justifyContent: 'flex-end' } }, h('button', { class: 'btn-sm danger', onclick: () => delCharAsk(c) }, '이 인물 지우기')));
+  B.append(h('div', { class: 'btn-row', style: { justifyContent: 'flex-end' } }, isP
+    ? h('button', { class: 'btn-sm danger', onclick: () => showDialog(`“${c.name}” 프리셋을 지울까요?`, '이미 적용한 인물은 그대로예요.', [['취소', null], ['지우기', () => { S.ui.presets = S.ui.presets.filter(x => x !== c); SHEET.tab.presetOpen = null; _gcDirty = true; persist(); reopen(); toast('프리셋을 지웠어요'); }, true]]) }, '이 프리셋 지우기')
+    : h('button', { class: 'btn-sm danger', onclick: () => delCharAsk(c) }, '이 인물 지우기')));
 }
 function delCharAsk(c) {
   if (S.chars.length <= 1) return toast('인물은 한 명 이상 있어야 해요');
@@ -4768,7 +4781,7 @@ function freezeTextLayout() {
       if (blockOf(prev.node) !== blockOf(cur.node)) continue;
       let hasBr = false; try { chk.setStart(prev.node, prev.off + prev.len); chk.setEnd(cur.node, cur.off); hasBr = !!chk.cloneContents().querySelector('br'); } catch (e) {}
       cur.needBr = !hasBr; }
-    const cont = n => n.parentElement && n.parentElement.closest('.pl-pre, .pl-body');   // 기본 모양: 이름 칸 끝 글자 폭에 이름-대사 간격이 들어가지 않게
+    const cont = n => n.parentElement && n.parentElement.closest('.pl-name, .pl-sep, .pl-body');   // 이름 · 기호 · 대사를 따로: 기호 여백이 앞 글자 폭에 들어가 두 번 잡히던 것   // 기본 모양: 이름 칸 끝 글자 폭에 이름-대사 간격이 들어가지 않게
     for (let i = 0; i < met.length; i++) { const m = met[i], nx = met[i + 1]; const same = nx && Math.abs(nx.top - m.top) <= 2 && nx.left >= m.left && cont(nx.node) === cont(m.node); m.adv = Math.round((same ? (nx.left - m.left) : Math.max(0, m.right - m.left)) * k * 100) / 100; }
     for (let i = 0; i < met.length; i++) { if (!met[i].lineStart) continue; let j = i - 1; while (j >= 0 && (met[j].ch === ' ' || met[j].ch === '\t')) { met[j].skip = true; j--; } }
     const byNode = new Map(); met.forEach(m => { if (!byNode.has(m.node)) byNode.set(m.node, []); byNode.get(m.node).push(m); });
