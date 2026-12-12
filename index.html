@@ -1125,7 +1125,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-115';
+const APP_VER = 'p2d-116';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -4799,6 +4799,8 @@ function freezeTextLayout() {
       s.textContent = m.ch; frag.appendChild(s); }
     if (node.parentNode) node.parentNode.replaceChild(frag, node); }
   boxes.forEach(([el, w]) => { if (w > 0) { el.style.boxSizing = 'border-box'; el.style.width = w + 'px'; el.style.flex = '0 0 auto'; el.style.maxWidth = 'none'; } });
+  /* 기본 모양: 줄바꿈은 위에서 <br>로 다 박아 뒀으니, 폭이 소수점만큼 넘쳐도 다시 접히지 않게 (iOS에서 '대사 아래로'가 한 줄 더 생기던 것) */
+  F().querySelectorAll('.th-plain').forEach(el => { el.style.whiteSpace = 'nowrap'; });
   F().style.letterSpacing = 'normal'; F().style.wordSpacing = 'normal';
   return true;
 }
