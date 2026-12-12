@@ -1125,7 +1125,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-110';
+const APP_VER = 'p2d-111';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -3900,10 +3900,13 @@ SHEETS.bubble = (B) => {
     B.append(h('p', { class: 'hint' }, '미리보기에서 대사를 누르고 “talk 말풍선”을 누르면 말풍선이 돼요. 길게 누르면 여러 개를 한 번에 바꿀 수 있어요.'));
   }
   /* 인물 */
-  B.append(h('div', { class: 'divider' }), h('div', { class: 'sec-t' }, '인물'));
+  const cEdit = !!SHEET.tab.charEdit;
+  B.append(h('div', { class: 'divider' }), h('div', { class: 'sec-t' }, '인물', h('button', { class: 'link-btn', onclick: () => { SHEET.tab.charEdit = !cEdit; reopen(); } }, cEdit ? '다 했어요' : '지우기')));
   if (!charById(SHEET.tab.char)) SHEET.tab.char = bub ? bub.char : S.chars[0].id;
   const cr2 = h('div', { class: 'char-row' });
-  S.chars.forEach(c => cr2.append(h('button', { class: 'char-chip' + (c.id === SHEET.tab.char ? ' on' : ''), onclick: () => { SHEET.tab.char = c.id; reopen(); }, html: faceHtml(c, 40) + `<span>${esc(c.name)}</span>` })));
+  S.chars.forEach(c => { const chip = h('button', { class: 'char-chip' + (c.id === SHEET.tab.char ? ' on' : ''), onclick: () => { if (cEdit) return; SHEET.tab.char = c.id; reopen(); }, html: faceHtml(c, 40) + `<span>${esc(c.name)}</span>` });
+    if (cEdit) chip.append(h('span', { class: 'pdel', role: 'button', 'aria-label': c.name + ' 지우기', onclick: e => { e.stopPropagation(); delCharAsk(c); } }, '×'));
+    cr2.append(chip); });
   cr2.append(h('button', { class: 'char-chip add', onclick: () => { checkpoint(); const c = newChar('인물' + (S.chars.length + 1)); S.chars.push(c); SHEET.tab.char = c.id; persist(); reopen(); }, html: '<span class="plus">+</span><span>추가</span>' }));
   B.append(cr2);
   charEditor(B, charById(SHEET.tab.char));
@@ -3924,7 +3927,8 @@ function presetRow(B, c) {
   P.forEach(p => {
     const chip = h('button', { class: 'char-chip preset', onclick: () => {
       if (edit) return;
-      checkpoint(); PRESET_KEYS.forEach(k => { if (p[k] !== undefined) c[k] = JSON.parse(JSON.stringify(p[k])); }); persist(); renderBoard(); toast(`“${p.name}” 적용`); reopen(); }, html: faceHtml(Object.assign({ side: c.side }, p), 40) + `<span>${esc(p.name)}</span>` });
+      showDialog(`“${p.name}” 프리셋을 적용할까요?`, `지금 고른 인물 “${c.name}”의 이름 · 프사 · 색이 프리셋으로 바뀌어요. 되돌리기로 되돌릴 수 있어요.`,
+        [['취소', null], ['적용', () => { checkpoint(); PRESET_KEYS.forEach(k => { if (p[k] !== undefined) c[k] = JSON.parse(JSON.stringify(p[k])); }); persist(); renderBoard(); toast(`“${p.name}” 적용`); reopen(); }, true]]); }, html: faceHtml(Object.assign({ side: c.side }, p), 40) + `<span>${esc(p.name)}</span>` });
     if (edit) chip.append(h('span', { class: 'pdel', role: 'button', 'aria-label': '프리셋 지우기', onclick: e => { e.stopPropagation(); S.ui.presets = P.filter(x => x !== p); _gcDirty = true; persist(); reopen(); } }, '×'));
     r.append(chip);
   });
@@ -3985,10 +3989,12 @@ function charEditor(B, c) {
     if (X.scarf) B.append(csw('목도리 색', 'xmas.scarfColor', ['#2E6B4A', '#D2353A', '#F4E6CE', '#2F4F9A']));
     B.append(h('div', { class: 'btn-row' }, h('button', { class: 'btn-sm', onclick: () => { checkpoint(); S.chars.forEach(o => { if (o !== c) o.xmas = JSON.parse(JSON.stringify(c.xmas)); }); persist(); renderBoard(); toast('모든 인물에 씌웠어요'); } }, '모든 인물에 똑같이')));
   }
-  B.append(h('div', { class: 'btn-row', style: { justifyContent: 'flex-end' } }, h('button', { class: 'btn-sm danger', onclick: () => {
-    if (S.chars.length <= 1) return toast('인물은 한 명 이상 있어야 해요');
-    if (!confirm(`“${c.name}”을 지울까요? 이 인물 말풍선은 풀려요.`)) return;
-    checkpoint(); S.chars = S.chars.filter(o => o !== c); for (const k in S.meta) if (S.meta[k].bub && S.meta[k].bub.char === c.id) delete S.meta[k].bub; SHEET.tab.char = null; persist(); renderBoard(); reopen(); } }, '이 인물 지우기')));
+  B.append(h('div', { class: 'btn-row', style: { justifyContent: 'flex-end' } }, h('button', { class: 'btn-sm danger', onclick: () => delCharAsk(c) }, '이 인물 지우기')));
+}
+function delCharAsk(c) {
+  if (S.chars.length <= 1) return toast('인물은 한 명 이상 있어야 해요');
+  showDialog(`“${c.name}”을 지울까요?`, '이 인물로 정한 말풍선은 풀려요. 되돌리기로 되돌릴 수 있어요.',
+    [['취소', null], ['지우기', () => { checkpoint(); S.chars = S.chars.filter(o => o !== c); for (const k in S.meta) if (S.meta[k] && S.meta[k].bub && S.meta[k].bub.char === c.id) delete S.meta[k].bub; if (SHEET.tab.char === c.id) SHEET.tab.char = null; persist(); renderBoard(); reopen(); toast('인물을 지웠어요'); }, true]]);
 }
 function tog2(on, fn, label) { const b = h('button', { class: 'tog' + (on ? ' on' : ''), role: 'switch', 'aria-checked': String(on), 'aria-label': label || '' }); b.onclick = () => fn(!on); return b; }
 
