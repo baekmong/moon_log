@@ -820,7 +820,7 @@ span.tok-call.ico{min-width:0;padding:.05em .1em}
 .nm-hint{display:block;color:var(--sub);font-size:12px;margin-top:4px}
 
 /* 기본(그대로) 대사: 이름 + 기호 + 대사. 줄이 넘치면 대사끼리 맞춤(hang) */
-.th-plain .pl-sep{margin:0 .55em}.th-plain .pl-sep.col{margin-left:0}
+.th-plain .pl-sep{margin:0 .55em;color:var(--c-dia0,inherit)}   /* 인물 대사 색을 바꿔도 기호는 기본 글자색 */.th-plain .pl-sep.col{margin-left:0}
 .th-plain .pl-pre{white-space:nowrap}
 .th-plain.hang .pl-row{display:flex;align-items:baseline}
 .th-plain.hang .pl-pre{flex:none}
@@ -1126,7 +1126,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-117';
+const APP_VER = 'p2d-118';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -3017,7 +3017,7 @@ function applyVars() {
   const v = {
     '--f-body': famCss(st.font), '--f-size': st.size + 'px', '--f-lh': st.lh, '--f-ls': (st.ls / 100) + 'em',
     '--t-align': st.align, '--t-break': st.brk, '--p-gap': st.gap + 'px',
-    '--c-dia': C.dia, '--c-narr': C.narr, '--c-trans': C.trans,
+    '--c-dia': C.dia, '--c-dia0': C.dia, '--c-narr': C.narr, '--c-trans': C.trans,
     '--hl': rgbaOf(S.colors.hl, S.colors.hlA), '--c-qbar': S.colors.qbar, '--bub-fs': S.bubble.fs ?? 1,
     '--f-title': T.font === 'same' ? famCss(st.font) : famCss(T.font), '--ttl-size': T.size + 'px', '--sub-size': T.subSize + 'px', '--ttl-align': T.align,
     '--c-ttl': T.color || C.dia, '--c-sub': T.subColor || C.narr, '--pad': st.pad + 'px', '--note-size': S.note.size + 'px', '--note-align': S.note.align,
