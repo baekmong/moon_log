@@ -798,6 +798,7 @@ span.tok-call.ico{min-width:0;padding:.05em .1em}
 .note-box .nb-t1,.note-box .nb-t2{position:absolute;display:block;border-radius:50%;background:var(--nb-bg);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .note-box .nb-t1{width:.62em;height:.62em;bottom:-.42em}.note-box .nb-t2{width:.36em;height:.36em;bottom:-.88em}
 .note-box.nb-L .nb-t1{left:.25em}.note-box.nb-L .nb-t2{left:-.12em}.note-box.nb-R .nb-t1{right:.25em}.note-box.nb-R .nb-t2{right:-.12em}
+.flow.n-nosh .note-box,.flow.n-nosh .note-box .nb-t1,.flow.n-nosh .note-box .nb-t2{box-shadow:none}
 .note-card .nb-rows{width:100%;margin-top:6px}.nb-seg{flex-wrap:wrap}
 .ly-mini[hidden],.ly-sel[hidden]{display:none!important}   /* hidden이 display:flex에 덮이지 않게 */
 .lib-check{flex:none;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--line,#ccc);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff}.lib-check.on{background:var(--ink);box-shadow:none}.lib-item.picked{background:var(--sunk)}
@@ -1125,7 +1126,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-116';
+const APP_VER = 'p2d-117';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -1147,7 +1148,7 @@ const DEFAULT = {
   notes: [],
   pageDeco: {}, stkV: 2,
   pages: { mode: 'manual', sep: false, num: { on: true, style: 'frac', pos: 'bc' } },
-  noteStyle: { font: 'same', size: 9, color: null, bgOn: false, bg: '#FFFFFF', bgA: 1, arrow: true },
+  noteStyle: { font: 'same', size: 9, color: null, bgOn: false, bg: '#FFFFFF', bgA: 1, arrow: true, shadow: true },
   fmt: { spoil: 'block', qtext: null, dq: 'keep', sq: 'narr', sqq: 'keep', nmBar: true, nmColon: true, nmBr: true, narrIt: false, mixDia: true },
   sms: { on: true, style: 'bubble', side: 'R', bg: '#E9E9EB', fg: '#151515', accent: '#5B8DEF', brackets: false, head: true, maxw: 78 },
   hr: { map: { star: 'stars', dash: 'short' }, color: null, weight: 1, gap: 14, sym: 'diamond', symText: '♥', text: '시간이 흐르고' },
@@ -2982,7 +2983,7 @@ function hlFit() { const cache = new Map();
     mk.style.setProperty('--hl-o', m.o.toFixed(3) + 'em'); mk.style.setProperty('--hl-t', m.t.toFixed(3) + 'em'); mk.style.setProperty('--hl-by', m.by.toFixed(3) + 'em'); }); }
 try { document.fonts && document.fonts.addEventListener('loadingdone', () => { for (const k in HLM) delete HLM[k]; hlFit(); }); } catch (_) {}
 function renderBoard() {
-  const flow = $('#flow'); flow.classList.toggle('narr-it', !!S.fmt.narrIt);
+  const flow = $('#flow'); flow.classList.toggle('narr-it', !!S.fmt.narrIt); flow.classList.toggle('n-nosh', S.noteStyle.shadow === false);
   const all = parse(S.src); PARAS = all.filter(p => p.kind !== 'break');
   applyVars();
   let pages = splitPages(all);
@@ -3747,6 +3748,7 @@ SHEETS.board = (B) => {
 };
 
 SHEETS.note = (B) => {
+  if (S.noteStyle.shadow === undefined) S.noteStyle.shadow = true;
   const [tb, cur] = tabs('note', [['note', '주석'], ['credit', '출처']], 'note'); B.append(tb);
   if (cur === 'credit') {
     const N = S.note, prev = h('div', { class: 'credit-preview' });
@@ -3779,7 +3781,8 @@ SHEETS.note = (B) => {
     h('div', { class: 'sec-t' }, '주석 글꼴'), fontField('noteStyle.font', true),
     row('크기', slider('noteStyle.size', 4, 22, 0.5, px)), h('p', { class: 'hint' }, '모든 주석의 기본 크기예요. 배치에서 핸들로 주석 하나만 키우거나 줄일 수 있어요.'),
     row('글자색', colorSw('noteStyle.color', { allowAuto: true, auto: () => textColors().trans, pal: ['#151515', '#B08A33', '#B3202A'] })),
-    row('배경', tog('noteStyle.bgOn')));
+    row('배경', tog('noteStyle.bgOn')),
+    row('그림자', h('span', { class: 'hint', style: { margin: 0, flex: 1 } }, '배경 · 말풍선 뒤'), tog('noteStyle.shadow')));
   if (S.noteStyle.bgOn) B.append(row('배경색', colorSw('noteStyle.bg', { pal: ['#FFFFFF', '#FFF3A8', '#F5E2B8', '#151515'] })), row('불투명도', slider('noteStyle.bgA', 0, 1, 0.05, v => Math.round(v * 100) + '%')));
 };
 /* 글꼴 고르기 칸: 이름을 그 글꼴로 보여 주고, 누르면 목록이 펼쳐진다 */
@@ -4948,6 +4951,20 @@ async function captureBoard(h2c) {
     cv.width = Math.ceil(w * z); cv.height = Math.ceil(h * z); const g = cv.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, cv.height);
     gr.addColorStop(0, tint); gr.addColorStop(.58, '#FFFFFF'); gr.addColorStop(1, '#FFFFFF'); g.fillStyle = gr; g.fillRect(0, 0, cv.width, cv.height);
     b.dataset.hcg = String(hcG.length); hcG.push(cv.toDataURL('image/png')); });
+  /* 주석 그림자: html2canvas는 배율을 키우면 그림자를 엉뚱한 곳에 그려 사라진다 → 그림자만 그림으로 미리 만들어 깐다 (상자 안은 비워 둠) */
+  const shG = [];
+  F().querySelectorAll('.note-box, .note-box .nb-t1, .note-box .nb-t2').forEach(el => { const cs = getComputedStyle(el), bs = cs.boxShadow; if (!bs || bs === 'none' || /inset/.test(bs)) return;
+    const w = el.offsetWidth, hh = el.offsetHeight; if (!w || !hh) return;
+    const sh = bs.split(/,(?![^()]*\))/).map(one => { const col = (one.match(/rgba?\([^)]*\)|#[0-9a-f]+/i) || ['rgba(0,0,0,.1)'])[0], n = (one.replace(col, '').match(/-?[\d.]+px/g) || []).map(parseFloat); return { col, ox: n[0] || 0, oy: n[1] || 0, b: n[2] || 0, s: n[3] || 0 }; });
+    const P = Math.ceil(Math.max(...sh.map(o => o.b * 1.5 + Math.abs(o.ox) + Math.abs(o.oy) + Math.abs(o.s))) + 2), z = Math.max(2, SC || 2);
+    const rad = ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'].map(k => { const v = cs['border' + k + 'Radius'] || '0'; const f = parseFloat(v) || 0; return Math.min(/%/.test(v) ? f / 100 * Math.min(w, hh) : f, w / 2, hh / 2); });
+    const rr = (g, x, y, W2, H2, R) => { const [a, b, c, d] = R; g.beginPath(); g.moveTo(x + a, y); g.lineTo(x + W2 - b, y); g.arcTo(x + W2, y, x + W2, y + b, b); g.lineTo(x + W2, y + H2 - c); g.arcTo(x + W2, y + H2, x + W2 - c, y + H2, c); g.lineTo(x + d, y + H2); g.arcTo(x, y + H2, x, y + H2 - d, d); g.lineTo(x, y + a); g.arcTo(x, y, x + a, y, a); g.closePath(); };
+    const cv = document.createElement('canvas'); cv.width = Math.ceil((w + P * 2) * z); cv.height = Math.ceil((hh + P * 2) * z); const g = cv.getContext('2d'); g.scale(z, z);
+    const M = w + P * 4 + 50;   // 모양은 캔버스 밖에 그리고 그림자만 안으로 들인다 (그림자 위치 · 흐림은 배율 안 먹으니 z를 곱함)
+    for (const o of sh) { g.save(); g.shadowColor = o.col; g.shadowBlur = o.b * z; g.shadowOffsetX = (M + o.ox) * z; g.shadowOffsetY = o.oy * z; g.fillStyle = '#000';
+      rr(g, P - o.s - M, P - o.s, w + o.s * 2, hh + o.s * 2, rad.map(r => r ? r + o.s : 0)); g.fill(); g.restore(); }
+    g.globalCompositeOperation = 'destination-out'; rr(g, P, P, w, hh, rad); g.fill();
+    el.dataset.shg = String(shG.length); shG.push({ u: cv.toDataURL('image/png'), P, w, hh, bl: parseFloat(cs.borderLeftWidth) || 0, bt: parseFloat(cs.borderTopWidth) || 0 }); });
   const shot = await h2c(board, { scale: SC, backgroundColor: null, useCORS: true, logging: false, width: W, height: Hh, windowWidth: W, windowHeight: Hh, scrollX: 0, scrollY: 0,
     ignoreElements: el => ['boardBg', 'safeGuide', 'stkBelow', 'stkAbove', 'lySel', 'lyGv', 'lyGh', 'tplBack', 'tplOver'].includes(el.id),
     onclone: doc => { /* 주석: 판 밖으로 나가도 줄이 바뀌지 않게 (복사본 창 폭 · 회전과 상관없이) */
@@ -4955,6 +4972,9 @@ async function captureBoard(h2c) {
       /* 그림자: html2canvas는 캔버스 그림자를 배율 없이 그려서 거의 안 보인다 → 위치 · 흐림을 저장 배율만큼 키운다 (번짐 크기는 그대로) */
       doc.querySelectorAll('#flow *').forEach(e => { const bs = doc.defaultView.getComputedStyle(e).boxShadow; if (!bs || bs === 'none' || /inset/.test(bs)) return;
         e.style.boxShadow = bs.split(/,(?![^()]*\))/).map(one => { let i = 0; return one.replace(/(-?[\d.]+)px/g, (m, v) => (i++ < 3 ? (+v * SC).toFixed(2) : v) + 'px'); }).join(','); });
+      doc.querySelectorAll('[data-shg]').forEach(el => { const o = shG[+el.dataset.shg]; if (!o) return; el.style.boxShadow = 'none';
+        const d = doc.createElement('div'); d.style.cssText = `position:absolute;left:${-o.P - o.bl}px;top:${-o.P - o.bt}px;width:${o.w + o.P * 2}px;height:${o.hh + o.P * 2}px;background:url(${o.u}) 0 0/100% 100% no-repeat;pointer-events:none;margin:0;padding:0;border:0`;
+        el.insertBefore(d, el.firstChild); });
       doc.querySelectorAll('[data-gy]').forEach(g => { g.style.position = 'relative'; g.style.top = (-parseFloat(g.dataset.gy)) + 'px'; });
       doc.querySelectorAll('[data-hcg]').forEach(b => { const u = hcG[+b.dataset.hcg]; if (!u) return; b.style.backgroundImage = `url(${u})`; b.style.backgroundSize = '100% 100%'; b.style.backgroundRepeat = 'no-repeat'; b.style.backgroundOrigin = 'border-box'; b.style.backgroundColor = '#FFFFFF'; });
       doc.querySelectorAll('[data-hlk]').forEach(mk => { mk.style.background = 'transparent'; mk.style.backgroundImage = 'none'; mk.style.textDecoration = 'none'; });
@@ -4965,7 +4985,7 @@ async function captureBoard(h2c) {
       const f = doc.getElementById('flow'); if (f) { if (frozen) { f.style.letterSpacing = 'normal'; f.style.wordSpacing = 'normal'; } f.style.whiteSpace = 'pre'; f.style.wordBreak = 'normal'; f.style.overflowWrap = 'normal'; }
       doc.querySelectorAll('.pick').forEach(x => x.remove());
       doc.querySelectorAll('.spoil').forEach(x => { x.style.filter = 'none'; }); } });
-  document.querySelectorAll('[data-hlh], [data-hlk], [data-hcg]').forEach(e => { delete e.dataset.hlh; delete e.dataset.hlk; delete e.dataset.hcg; });
+  document.querySelectorAll('[data-hlh], [data-hlk], [data-hcg], [data-shg]').forEach(e => { delete e.dataset.hlh; delete e.dataset.hlk; delete e.dataset.hcg; delete e.dataset.shg; });
   const canvas = document.createElement('canvas'); canvas.width = Math.round(W * SC); canvas.height = Math.round(Hh * SC);
   const cx = canvas.getContext('2d'); cx.fillStyle = boardColor(); cx.fillRect(0, 0, canvas.width, canvas.height);
   if (bgCv) cx.drawImage(bgCv, 0, 0, canvas.width, canvas.height);
