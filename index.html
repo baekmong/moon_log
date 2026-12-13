@@ -591,7 +591,7 @@ body.exporting .ly-sel,body.exporting .ly-guide,body.exporting .ly-mini,body.exp
 .tpl-layer.over{z-index:2}
 .tpl-layer svg{position:absolute;left:0;top:0;display:block}
 .frame-el{position:absolute;pointer-events:none}
-.frame-el.fr-back{z-index:-1}.frame-el.fr-over{z-index:1}
+.frame-el.fr-back{z-index:-2}   /* 글 안 스티커(-1)와 값이 같으면 저장 도구가 순서를 뒤집어 스티커가 틀 밑에 깔린다 */.frame-el.fr-over{z-index:1}
 .fr-svg{position:absolute;display:block;overflow:visible}
 .fr-tx{position:absolute;white-space:nowrap;line-height:1;font-family:'Noto Sans KR',sans-serif;letter-spacing:0;font-style:normal}
 body.ly-on .frame-el.fr-back{pointer-events:auto}
@@ -1126,7 +1126,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-118';
+const APP_VER = 'p2d-119';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -1215,8 +1215,8 @@ function putImage(dataUrl) {
 }
 function gcImages() {
   if (typeof LIB !== 'undefined' && !LIB.loaded) return;   // 보관함을 다 읽기 전엔 지우지 않는다
-  const used = new Set([...(S.ui.myFonts || []).map(m => m.img), S.bg.image.id, ...S.chars.map(c => c.av.img), ...S.chars.map(c => c.av.src), ...stkRefs(S), S.tpl && S.tpl.av, S.deco.band.im && S.deco.band.im.av, ...(S.ui.looks || []).flatMap(p => lookRefs(p.look)), ...(S.ui.myStk || []).flatMap(m => [m.id, m.src]), ...(S.ui.favStk || []).flatMap(r => stkRefs({ stickers: [r] })), ...Object.entries(S.ui.stkOpt || {}).flatMap(([t, o]) => stkRefs({ stickers: [{ t, o: o || {} }] })),   /* 만들고 있는 스티커(폴라로이드 사진 · 플레이어 앨범) */ ...(S.ui.recentStk || []).flatMap(r => stkRefs({ stickers: [r] })), ...(S.ui.presets || []).flatMap(p => [p.av.img, p.av.src]), ...(typeof LIB !== 'undefined' ? LIB.list.flatMap(d => d.refs || []) : [])]);
-  for (const st of HIST.undo.concat(HIST.redo)) { try { const o = JSON.parse(st); used.add(o.bg.image.id); o.chars.forEach(c => { used.add(c.av.img); used.add(c.av.src); }); stkRefs(o).forEach(k => used.add(k)); if (o.tpl && o.tpl.av) used.add(o.tpl.av); if (o.deco && o.deco.band && o.deco.band.im) used.add(o.deco.band.im.av); } catch (_) {} }
+  const used = new Set([...(S.ui.myFonts || []).map(m => m.img), S.bg.image.id, ...S.chars.map(c => c.av.img), ...S.chars.map(c => c.av.src), ...stkRefs(S), S.tpl && S.tpl.av, S.tpl && S.tpl.scr && S.tpl.scr.img, S.deco.band.im && S.deco.band.im.av, ...(S.ui.looks || []).flatMap(p => lookRefs(p.look)), ...(S.ui.myStk || []).flatMap(m => [m.id, m.src]), ...(S.ui.favStk || []).flatMap(r => stkRefs({ stickers: [r] })), ...Object.entries(S.ui.stkOpt || {}).flatMap(([t, o]) => stkRefs({ stickers: [{ t, o: o || {} }] })),   /* 만들고 있는 스티커(폴라로이드 사진 · 플레이어 앨범) */ ...(S.ui.recentStk || []).flatMap(r => stkRefs({ stickers: [r] })), ...(S.ui.presets || []).flatMap(p => [p.av.img, p.av.src]), ...(typeof LIB !== 'undefined' ? LIB.list.flatMap(d => d.refs || []) : [])]);
+  for (const st of HIST.undo.concat(HIST.redo)) { try { const o = JSON.parse(st); used.add(o.bg.image.id); o.chars.forEach(c => { used.add(c.av.img); used.add(c.av.src); }); stkRefs(o).forEach(k => used.add(k)); if (o.tpl && o.tpl.av) used.add(o.tpl.av); if (o.tpl && o.tpl.scr && o.tpl.scr.img) used.add(o.tpl.scr.img); if (o.deco && o.deco.band && o.deco.band.im) used.add(o.deco.band.im.av); } catch (_) {} }
   const gone = Object.keys(IMG).filter(k => !used.has(k));
   gone.forEach(k => delete IMG[k]);
   if (gone.length) { if (IDB_OK) idbTx('img', 'readwrite', st => gone.forEach(k => st.delete(k))).catch(() => {}); else _imgDirty = true; }
@@ -2254,10 +2254,18 @@ const DEV_SVG = {
   phone: (p, F, o) => { const B = { black: ['#1C1C1E', '#3A3A3C'], silver: ['#D7D8DA', '#B4B6B9'], white: ['#F4F4F2', '#D9D9D6'] }[o.bezel] || ['#1C1C1E', '#3A3A3C'];
     return `<g fill="${B[0]}"><rect x="27" y="46" width="2" height="12" rx="1"/><rect x="27" y="64" width="2" height="20" rx="1"/><rect x="27" y="88" width="2" height="20" rx="1"/><rect x="138" y="70" width="2" height="30" rx="1"/></g>
 <g${F}><rect x="29" y="8" width="109" height="207" rx="15" fill="${B[0]}" stroke="${B[1]}"/></g>
-<rect x="32.5" y="11.5" width="102" height="200" rx="11.5" fill="${phoneApp(o) && o.appBg && APP_BG[phoneApp(o)] ? APP_BG[phoneApp(o)] : '#FFF'}"/><rect x="68.5" y="16.7" width="30" height="7" rx="3.5" fill="#000"/>
+<rect x="32.5" y="11.5" width="102" height="200" rx="11.5" fill="${phoneApp(o) && o.appBg && APP_BG[phoneApp(o)] ? APP_BG[phoneApp(o)] : scrFill(o)}"/>${phoneApp(o) ? '' : scrPhotoSvg(p, o)}<rect x="68.5" y="16.7" width="30" height="7" rx="3.5" fill="#000"/>
 <g transform="translate(111.4 17.5) scale(.7)"><rect x="0" y="4.5" width="1.4" height="2.2" rx=".4" fill="#111"/><rect x="2" y="3.3" width="1.4" height="3.4" rx=".4" fill="#111"/><rect x="4" y="2" width="1.4" height="4.7" rx=".4" fill="#111"/><rect x="6" y=".6" width="1.4" height="6.1" rx=".4" fill="#111"/><g fill="none" stroke="#111" stroke-width=".95" stroke-linecap="round"><path d="M9.2 2.9a5.2 5.2 0 0 1 7 0"/><path d="M10.7 4.5a2.9 2.9 0 0 1 4 0"/></g><circle cx="12.7" cy="6.1" r=".75" fill="#111"/><rect x="18" y=".9" width="7.2" height="5.2" rx="1.6" fill="none" stroke="#111" stroke-opacity=".45" stroke-width=".7"/><rect x="19" y="1.9" width="5.2" height="3.2" rx=".9" fill="#111"/></g>
 ${phoneApp(o) === 'imsg' ? imsPhoneSvg(p, o) : phoneApp(o) === 'kakao' ? kakaoPhoneSvg(o) : phoneApp(o) === 'line' ? linePhoneSvg(o) : ''}${callPhoneSvg(o)}<rect x="64.5" y="205" width="38" height="2.6" rx="1.3" fill="#111"/>`; },
 };
+/* 휴대폰 화면 배경(빈 화면일 때): S.tpl.scr = { bg: 'none'|'color'|'photo', c, img, ar(세로/가로), s(꽉 채움 기준 배율), x, y(화면 가운데에서 떨어진 만큼, 기기 좌표) } */
+const SCR = { x: 32.5, y: 11.5, w: 102, h: 200, rx: 11.5 };
+const scrOf = o => (o && o.scr) || {};
+const scrFill = o => { const c = scrOf(o); return c.bg === 'color' && c.c ? c.c : '#FFF'; };
+const scrHasPhoto = o => { const c = scrOf(o); return c.bg === 'photo' && !!IMG[c.img]; };
+function scrGeom(c) { const ar = c.ar || 1, cw = Math.max(SCR.w, SCR.h / ar), s = c.s || 1, w = cw * s, h = cw * ar * s, cx = SCR.x + SCR.w / 2 + (c.x || 0), cy = SCR.y + SCR.h / 2 + (c.y || 0); return { x: cx - w / 2, y: cy - h / 2, w, h, cx, cy }; }
+function scrPhotoSvg(p, o) { if (!scrHasPhoto(o)) return ''; const c = scrOf(o), g = scrGeom(c), src = IMG[c.img];
+  return `<clipPath id="${p}scr"><rect x="${SCR.x}" y="${SCR.y}" width="${SCR.w}" height="${SCR.h}" rx="${SCR.rx}"/></clipPath><image class="scr-ph" href="${src}" xlink:href="${src}" x="${f1(g.x)}" y="${f1(g.y)}" width="${f1(g.w)}" height="${f1(g.h)}" preserveAspectRatio="none" clip-path="url(#${p}scr)"/>`; }
 const DEV_OVER = { cam: p => `<rect x="17" y="82" width="88" height="70" fill="url(#${p}gl2)"/><rect x="17" y="82" width="88" height="70" fill="none" stroke="#1C1D1F" stroke-width="1.2"/>` };
 /* 플레이어 몸체 색: 어두우면 흰 아이콘, 밝으면 검은 아이콘 */
 function plCol(o) { const bg = (o && o.pc) || '#161616', dk = lum(bg) < .3, sh = (k) => { const [r, g, b] = hex2rgb(bg); return dk ? rgb2hex(r + (255 - r) * k, g + (255 - g) * k, b + (255 - b) * k) : rgb2hex(r * (1 - k), g * (1 - k), b * (1 - k)); };
@@ -4475,6 +4483,18 @@ function frameSizeRows(B, who) { const base = who + '.g.', g = S[who].g || {}, d
   B.append(row('높이', chipsEl([['auto', '본문에 맞게'], ['fix', '직접']], g.h === 'auto' ? 'auto' : 'fix', v => { set(base + 'h', v === 'auto' ? 'auto' : .8); setTimeout(reopen, 0); })));
   if (g.h !== 'auto') B.append(row('', slider(base + 'h', .2, 1, .01, pct)), h('p', { class: 'hint' }, '높이를 정하면 글이 넘칠 때 글씨를 줄여요.'));
 }
+/* 휴대폰 화면 사진 넣기 · 바꾸기: 바꿀 때는 위치 · 크기를 그대로 둔다 */
+async function scrPickPhoto() { const f = await pickFile(); if (!f) return; let url; try { url = await readImage(f, 2000); } catch (_) { return toast('사진을 읽지 못했어요', 'err'); }
+  let ar = 1; try { const im = await loadImgEl(url); ar = (im.naturalHeight || 1) / (im.naturalWidth || 1); } catch (_) {}
+  checkpoint(); const old = S.tpl.scr || {}, had = old.bg === 'photo' && old.img; S.tpl.scr = Object.assign({ x: 0, y: 0, s: 1 }, had ? old : {}, { bg: 'photo', img: putImage(url), ar });
+  persist(); renderAll(); if (LY.on) { LY.sel = { t: 'scr' }; drawLySel(); } if (SHEET.cur === 'card') setTimeout(reopen, 0); toast(had ? '사진을 바꿨어요 · 자리는 그대로예요' : '화면 사진을 넣었어요 · 배치에서 옮기고 키워요'); }
+function scrRows(B, T) { const c = T.scr || {}, cur = c.bg === 'photo' && IMG[c.img] ? 'photo' : c.bg === 'color' ? 'color' : 'none';
+  const setBg = v => { checkpoint(); S.tpl.scr = Object.assign({}, S.tpl.scr || {}, { bg: v }); if (v === 'color' && !S.tpl.scr.c) S.tpl.scr.c = '#F3F2EE'; persist(); renderAll(); setTimeout(reopen, 0); if (v === 'photo' && !IMG[S.tpl.scr.img]) scrPickPhoto(); };
+  B.append(row('화면 배경', chipsEl([['none', '흰색'], ['color', '색'], ['photo', '사진']], cur, setBg)));
+  if (cur === 'color') B.append(row('', swRowS(c.c || '#F3F2EE', [['#F3F2EE', '연회색'], ['#151515', '검정'], ['#F3D9E2', '분홍'], ['#DCE6F2', '하늘']], (v, live) => { S.tpl.scr.c = v || '#FFFFFF'; persist(); renderAll(); if (!live) setTimeout(reopen, 0); })));
+  if (cur === 'photo') { B.append(row('', h('button', { class: 'btn-sm', onclick: () => scrPickPhoto() }, '사진 바꾸기'), h('button', { class: 'btn-sm', onclick: () => { closeSheet(); setLy(true); LY.sel = { t: 'scr' }; drawLySel(); toast('끌어서 옮기고 모서리로 크기를 맞춰요'); } }, '위치 · 크기 맞추기'),
+      h('button', { class: 'btn-sm', onclick: () => { checkpoint(); Object.assign(S.tpl.scr, { x: 0, y: 0, s: 1 }); persist(); renderAll(); toast('화면에 꽉 채웠어요'); } }, '꽉 채우기')),
+    h('p', { class: 'hint' }, '배치에서 휴대폰을 누르고 \'화면 사진\'을 고르면 끌어서 옮기고 모서리로 키우거나 줄일 수 있어요. 화면 밖은 잘려 보여요.')); } }
 function tplSheet(B) {
   const T = S.tpl, upd = (k, v) => { set('tpl.' + k, v); setTimeout(reopen, 0); };
   /* 틀 종류를 바꾸면 기본 여백: 카드형 바깥 50 · 글 35 / 기기형(플레이어 · 디카 · 휴대폰) 24 · 16 */
@@ -4486,7 +4506,7 @@ function tplSheet(B) {
   if (T.id === 'phone') { B.append(row('테두리', chipsEl([['black', '블랙'], ['silver', '실버'], ['white', '화이트']], T.bezel, v => upd('bezel', v))),
     row('화면', chipsEl([['plain', '빈 화면'], ['imsg', '메시지'], ['kakao', '카톡'], ['line', '라인']], phoneApp(T) || 'plain', v => { checkpoint(); S.tpl.app = v === 'plain' ? null : v; S.tpl.ims = v === 'imsg'; persist(); renderAll(); setTimeout(reopen, 0); if (v !== 'plain') askApp3(v, 'phone'); })));
     if (phoneApp(T)) imsRows(B, { ...(T.tx || {}), name: (T.tx || {}).imName, av: T.av }, (k, v, live) => k === 'av' ? set('tpl.av', v) : set('tpl.tx.' + (k === 'name' ? 'imName' : k), v, { merge: !!live }), false, phoneApp(T));
-    else B.append(row('시간', tx('clock', '9:41', 8))); }
+    else { B.append(row('시간', tx('clock', '9:41', 8))); scrRows(B, T); } }
   if (T.id === 'player') B.append(row('플레이어 색', swRowS(T.pc || '#161616', [['#161616', '블랙'], ['#FAFAF8', '화이트'], ['#F3D9E2', '핑크'], ['#DCE6F2', '하늘']], (v, live) => { set('tpl.pc', v || '#161616', { merge: live }); if (!live) setTimeout(reopen, 0); })),
     row('노래 제목', tx('song', '노래 제목 (비우면 안 보여요)', 30)), row('가수', tx('artist', '가수 이름', 30)),
     row('판 채우기', tog('tpl.fill')), h('p', { class: 'hint' }, '켜면 판 전체를 플레이어 색으로 채워요(판 배경 대신).'));
@@ -4972,6 +4992,10 @@ async function captureBoard(h2c) {
       /* 그림자: html2canvas는 캔버스 그림자를 배율 없이 그려서 거의 안 보인다 → 위치 · 흐림을 저장 배율만큼 키운다 (번짐 크기는 그대로) */
       doc.querySelectorAll('#flow *').forEach(e => { const bs = doc.defaultView.getComputedStyle(e).boxShadow; if (!bs || bs === 'none' || /inset/.test(bs)) return;
         e.style.boxShadow = bs.split(/,(?![^()]*\))/).map(one => { let i = 0; return one.replace(/(-?[\d.]+)px/g, (m, v) => (i++ < 3 ? (+v * SC).toFixed(2) : v) + 'px'); }).join(','); });
+      /* 저장 도구(html2canvas)는 z-index가 음수인 칸들을 나중 것부터 깔아(순서 뒤집힘) 글 안 스티커가 휴대폰 · 카드 틀 밑에 묻힌다 →
+         화면과 같은 순서로 그려지게, 음수 칸을 '나중에 그릴 것이 앞'이 되도록 다시 늘어놓는다 (절대 위치라 자리는 그대로) */
+      { const fl = doc.getElementById('flow'); if (fl) { const neg = [...fl.children].map((e, i) => ({ e, i, z: parseInt(doc.defaultView.getComputedStyle(e).zIndex, 10) })).filter(o => o.z < 0 && doc.defaultView.getComputedStyle(o.e).position !== 'static');
+        neg.sort((a, b2) => a.z - b2.z || a.i - b2.i).reverse().forEach(o => fl.appendChild(o.e)); } }
       doc.querySelectorAll('[data-shg]').forEach(el => { const o = shG[+el.dataset.shg]; if (!o) return; el.style.boxShadow = 'none';
         const d = doc.createElement('div'); d.style.cssText = `position:absolute;left:${-o.P - o.bl}px;top:${-o.P - o.bt}px;width:${o.w + o.P * 2}px;height:${o.hh + o.P * 2}px;background:url(${o.u}) 0 0/100% 100% no-repeat;pointer-events:none;margin:0;padding:0;border:0`;
         el.insertBefore(d, el.firstChild); });
@@ -5100,6 +5124,16 @@ function applyLayoutXf() {
   $$('[data-k]', f).forEach(el => { el.style.transform = xfCss(S.layout.para[el.dataset.k]); });
   if (typeof syncFreeXf === 'function') syncFreeXf();
 }
+/* 휴대폰 화면 사진: 기기 좌표 → 판 좌표 (틀은 글 묶음 안에 있어 글 묶음 변형을 따른다) */
+function scrFrame() { if (!tplOn() || S.tpl.id !== 'phone' || phoneApp(S.tpl)) return null; const el = $('#flow > .fr-back[data-who="tpl"]'), P = FL && FL.plan && FL.plan.find(q => q.sp.who === 'tpl'); if (!el || !P) return null;
+  const b = rawBox(el), [cx0, cy0] = FRAMES.phone.crop; return { b, k: P.k, cx0, cy0 }; }
+function scrToBoard(F, x, y) { return grpMap({ x: F.b.x + (x - F.cx0) * F.k, y: F.b.y + (y - F.cy0) * F.k }); }
+function scrGeo(which) { const F = scrFrame(); if (!F) return null; const T = S.layout.txt, kk = F.k * (T.s || 1);
+  if (which === 'screen') { const m = scrToBoard(F, SCR.x + SCR.w / 2, SCR.y + SCR.h / 2); return { cx: m.x, cy: m.y, w: SCR.w * kk, h: SCR.h * kk, r: T.r || 0 }; }
+  if (!scrHasPhoto(S.tpl)) return null; const g = scrGeom(scrOf(S.tpl)), m = scrToBoard(F, g.cx, g.cy); return { cx: m.x, cy: m.y, w: g.w * kk, h: g.h * kk, r: T.r || 0 }; }
+/* 화면 사진 자리만 바로 고치기 (끌 때마다 틀 전체를 다시 그리면 큰 사진을 계속 다시 읽어 느리다) */
+function scrPlace() { const im = $('#flow > .fr-back[data-who="tpl"] image.scr-ph'); if (!im) { if (typeof renderFrames === 'function') renderFrames(); return; }
+  const g = scrGeom(scrOf(S.tpl)); im.setAttribute('x', f1(g.x)); im.setAttribute('y', f1(g.y)); im.setAttribute('width', f1(g.w)); im.setAttribute('height', f1(g.h)); }
 /* 지금 고른 것의 화면 모양: 가운데 · 크기 · 각도 (판 좌표) */
 function selGeo(sel = LY.sel) {
   if (sel && sel.t === 'G') { const g = gById(sel.id); if (!g) return null; const bs = gItems(g).map(m => selGeoOne(m)).filter(Boolean).map(aabb); if (!bs.length) return null;
@@ -5107,6 +5141,7 @@ function selGeo(sel = LY.sel) {
   return selGeoOne(sel); }
 function selGeoOne(sel) {
   if (!sel) return null; const T = S.layout.txt;
+  if (sel.t === 'scr') return scrGeo('photo');
   if (sel.t === 'grp') { const c = grpBox(), m = grpMap({ x: c.x + c.w / 2, y: c.y + c.h / 2 }); return { cx: m.x, cy: m.y, w: c.w * (T.s || 1), h: c.h * (T.s || 1), r: T.r || 0 }; }
   if (sel.t === 'para') { const el = $(`#flow [data-k="${CSS.escape(sel.k)}"]`); if (!el) return null; const b = rawBox(el), P = S.layout.para[sel.k] || XF0;
     const m = grpMap({ x: b.x + b.w / 2 + (P.dx || 0), y: b.y + b.h / 2 + (P.dy || 0) }), k = (T.s || 1) * (P.s || 1); return { cx: m.x, cy: m.y, w: b.w * k, h: b.h * k, r: (T.r || 0) + (P.r || 0) }; }
@@ -5132,16 +5167,17 @@ function drawLySel() {
   const k = 1 / BOARD_SCALE;
   Object.assign(box.style, { left: f1(g.cx - g.w / 2) + 'px', top: f1(g.cy - g.h / 2) + 'px', width: f1(g.w) + 'px', height: f1(g.h) + 'px', transform: `rotate(${f1(g.r)}deg)`, '--hk': k });
   box.classList.toggle('grp', LY.sel.t === 'grp'); box.classList.toggle('free', LY.sel.t === 'stk' && ['shape', 'tape'].includes((stkById(LY.sel.id) || {}).t));
-  box.querySelector('.ly-rs').hidden = false; box.querySelector('.ly-rt').hidden = false;   // 주석: 돌리기만
+  box.querySelector('.ly-rs').hidden = false; box.querySelector('.ly-rt').hidden = LY.sel.t === 'scr';   // 주석: 돌리기만
   /* 도구줄 */
   mini.innerHTML = ''; const B = (t, fn, cls) => mini.append(h('button', { class: cls || '', onclick: e => { e.stopPropagation(); fn(); } }, t)), SEP = () => mini.append(h('span', { class: 'sep' }));
   const s = LY.sel;
   box.classList.toggle('gsel', s.t === 'G');
   if (LY.multi) { B(`그룹 만들기 (${LY.multi.length})`, makeGroup, LY.multi.length > 1 ? 'on' : ''); SEP(); B('취소', () => { LY.multi = null; drawLySel(); }); }
   else if (s.t === 'G') { B('함께 고르기', () => lyStartMulti()); SEP(); B('그룹 풀기', () => { checkpoint(); S.groups = S.groups.filter(g => g.id !== s.id); LY.sel = null; afterLy(); toast('그룹을 풀었어요'); }, 'danger'); }
-  else if (s.t === 'grp') { B('템플릿', () => openSheet('card')); B('틀 크기', () => openSheet('frame')); SEP(); B('문단씩 옮기기', () => setLyMode('para')); if (!isIdent(S.layout.txt)) { SEP(); B('원래 자리', () => { checkpoint(); S.layout.txt = { ...XF0 }; afterLy(); }); } }
-  if (!LY.multi && s.t !== 'G') { mini.prepend(h('span', { class: 'sep' })); mini.prepend(h('button', { onclick: e => { e.stopPropagation(); lyStartMulti(); } }, '함께 고르기')); }
-  if (LY.multi || s.t === 'G' || s.t === 'grp') {}
+  else if (s.t === 'scr') { B('사진 바꾸기', () => scrPickPhoto()); B('꽉 채우기', () => { checkpoint(); Object.assign(S.tpl.scr, { x: 0, y: 0, s: 1 }); scrPlace(); persist(); drawLySel(); }); SEP(); B('다 했어요', () => { LY.sel = { t: 'grp' }; drawLySel(); }, 'on'); }
+  else if (s.t === 'grp') { if (scrFrame()) { B(scrHasPhoto(S.tpl) ? '화면 사진' : '화면 사진 넣기', () => scrHasPhoto(S.tpl) ? (LY.sel = { t: 'scr' }, drawLySel(), toast('끌어서 옮기고 모서리로 크기를 맞춰요')) : scrPickPhoto()); SEP(); } B('템플릿', () => openSheet('card')); B('틀 크기', () => openSheet('frame')); SEP(); B('문단씩 옮기기', () => setLyMode('para')); if (!isIdent(S.layout.txt)) { SEP(); B('원래 자리', () => { checkpoint(); S.layout.txt = { ...XF0 }; afterLy(); }); } }
+  if (!LY.multi && s.t !== 'G' && s.t !== 'scr') { mini.prepend(h('span', { class: 'sep' })); mini.prepend(h('button', { onclick: e => { e.stopPropagation(); lyStartMulti(); } }, '함께 고르기')); }
+  if (LY.multi || s.t === 'G' || s.t === 'grp' || s.t === 'scr') {}
   else if (s.t === 'para') { B('전체로 옮기기', () => setLyMode('all')); if (!isIdent(S.layout.para[s.k])) { SEP(); B('원래 자리', () => { checkpoint(); delete S.layout.para[s.k]; afterLy(); }); } }
   else if (s.t === 'note') { B('주석 고치기', () => { setLy(false); setView('preview'); if (typeof selectNote === 'function') selectNote(s.id); openSheet('note'); }); }
   else { const st = stkById(s.id); if (!st) return;
@@ -5201,9 +5237,11 @@ function hitRaw(e) {
 }
 /* 지금 값 꺼내기 / 넣기 — 끌기 · 크기 · 돌리기가 같은 모양으로 다룬다 */
 function lyGet(s) { if (s.t === 'G') { const g = gById(s.id), G = selGeo(s); return { c: { x: G.cx, y: G.cy }, items: gItems(g).map(m => ({ m, v: lyGet(m), g: selGeoOne(m) })) }; }
+  if (s.t === 'scr') { const c = scrOf(S.tpl); return { x: c.x || 0, y: c.y || 0, s: c.s || 1 }; }
   if (s.t === 'grp') return { ...XF0, ...S.layout.txt }; if (s.t === 'para') return { ...XF0, ...(S.layout.para[s.k] || {}) };
   if (s.t === 'note') { const n = S.notes.find(x => x.id === s.id), el = $(`#flow .note-box[data-id="${s.id}"]`); return { px: n.px != null ? n.px : el ? el.offsetLeft : 0, py: n.py != null ? n.py : el ? el.offsetTop : 0, r: n.r || 0, fs: n.fs || S.noteStyle.size }; } const st = stkById(s.id); return { x: st.x, y: st.y, w: st.w, h: st.h, r: st.r || 0 }; }
 function lySet(s, v) { if (s.t === 'G') { v.items.forEach(it => lySet(it.m, it.v)); return; }
+  if (s.t === 'scr') { Object.assign(S.tpl.scr, v); scrPlace(); return; }
   if (s.t === 'grp') S.layout.txt = v; else if (s.t === 'para') S.layout.para[s.k] = v;
   else if (s.t === 'note') { const n = S.notes.find(x => x.id === s.id); n.px = v.px; n.py = v.py; if (v.r != null) n.r = v.r; if (v.fs != null) n.fs = v.fs; const el = $(`#flow .note-box[data-id="${s.id}"]`), f = $('#flow'); if (f) { n.fx = v.px / (f.offsetWidth || 1); n.fy = v.py / (f.offsetHeight || 1); } if (el) { if (n.fs) el.style.fontSize = f1(n.fs) + 'px'; el.style.left = f1(v.px) + 'px'; el.style.top = f1(v.py) + 'px'; el.style.transform = n.r ? `rotate(${f1(n.r)}deg)` : ''; } }
   else { Object.assign(stkById(s.id), v); placeSticker(stkById(s.id)); }
@@ -5212,6 +5250,7 @@ function lySet(s, v) { if (s.t === 'G') { v.items.forEach(it => lySet(it.m, it.v
 function lyMove(s, v0, dx, dy) {
   const T = S.layout.txt;
   if (s.t === 'G') return { ...v0, c: { x: v0.c.x + dx, y: v0.c.y + dy }, items: v0.items.map(it => ({ ...it, v: lyMove(it.m, it.v, dx, dy) })) };
+  if (s.t === 'scr') { const F = scrFrame(), l = rot(dx, dy, -(T.r || 0)), kk = (F ? F.k : 1) * (T.s || 1); return { ...v0, x: v0.x + l.x / kk, y: v0.y + l.y / kk }; }
   if (s.t === 'grp') return { ...v0, dx: v0.dx + dx, dy: v0.dy + dy };
   if (s.t === 'para' || s.t === 'note') { const l = rot(dx, dy, -(T.r || 0)), k = T.s || 1;
     if (s.t === 'para') return { ...v0, dx: v0.dx + l.x / k, dy: v0.dy + l.y / k };
@@ -5222,6 +5261,7 @@ function lyMove(s, v0, dx, dy) {
 function lyScaleRot(s, v0, k, da) {
   if (s.t === 'G') return { ...v0, items: v0.items.map(it => { if (!it.g) return it; const o = rot((it.g.cx - v0.c.x) * k, (it.g.cy - v0.c.y) * k, da);
     return { ...it, v: lyScaleRot(it.m, lyMove(it.m, it.v, v0.c.x + o.x - it.g.cx, v0.c.y + o.y - it.g.cy), k, da) }; }) };
+  if (s.t === 'scr') return { ...v0, s: Math.max(.1, Math.min(8, (v0.s || 1) * k)) };   // 화면보다 작게도 (돌리기는 없음)
   if (s.t === 'note') return { ...v0, fs: Math.max(4, Math.min(80, (v0.fs || S.noteStyle.size) * k)), r: (v0.r || 0) + da };
   if (s.t === 'grp' || s.t === 'para') return { ...v0, s: Math.max(.2, Math.min(6, (v0.s || 1) * k)), r: (v0.r || 0) + da };
   const w = Math.max(8, Math.min(S.board.width * 2.5, v0.w * k)); return { ...v0, w, h: v0.h * w / v0.w, r: v0.r + da };
@@ -5234,14 +5274,21 @@ function lySnap(s, v) {
   const mine = s.t === 'G' ? gItems(gById(s.id)) : [s], isMine = o => mine.some(m => selEq(m, o));
   const others = [];
   if (!isMine({ t: 'grp' }) && (S.layout.mode === 'all' || s.t !== 'para')) others.push({ t: 'grp' });
-  (S.stickers || []).filter(stkOnPage).forEach(st => others.push({ t: 'stk', id: st.id }));
-  if (S.layout.mode === 'para') txtBlocks().forEach(el => others.push({ t: 'para', k: el.dataset.k }));
-  $$('#flow .note-box').forEach(el => others.push({ t: 'note', id: el.dataset.id }));
-  const OB = others.filter(o => !isMine(o)).map(o => { const g = selGeoOne(o); return g ? aabb(g) : null; }).filter(Boolean);
-  const xs = [W / 2], ys = [H / 2]; OB.forEach(b => { xs.push(b.x0, b.cx, b.x1); ys.push(b.y0, b.cy, b.y1); });
+  /* 글 묶음(틀 포함)을 옮길 때는 함께 따라 움직이는 주석 · 묶은 스티커 · 문단은 기준에서 뺀다 (같이 움직여서 늘 붙어 있는 걸로 잡혀 엉뚱한 선이 뜨던 것) */
+  const withTxt = mine.some(m => m.t === 'grp');
+  (S.stickers || []).filter(stkOnPage).filter(st => !(withTxt && st.bind)).forEach(st => others.push({ t: 'stk', id: st.id }));
+  if (S.layout.mode === 'para' && !withTxt) txtBlocks().forEach(el => others.push({ t: 'para', k: el.dataset.k }));
+  if (!withTxt) $$('#flow .note-box').forEach(el => others.push({ t: 'note', id: el.dataset.id }));
+  const scrM = s.t === 'scr';   // 화면 사진: 화면 가장자리 · 가운데에만 맞춘다
+  const OB = scrM ? [scrGeo('screen')].filter(Boolean).map(aabb) : others.filter(o => !isMine(o)).map(o => { const g = selGeoOne(o); return g ? aabb(g) : null; }).filter(Boolean);
+  const xs = [], ys = []; OB.forEach(b => { xs.push(b.x0, b.cx, b.x1); ys.push(b.y0, b.cy, b.y1); });
   let bx = null, by = null;
-  for (const t of xs) for (const m of [me.x0, me.cx, me.x1]) if (Math.abs(m - t) < T && (!bx || Math.abs(m - t) < Math.abs(bx.d))) bx = { d: m - t, g: t };
-  for (const t of ys) for (const m of [me.y0, me.cy, me.y1]) if (Math.abs(m - t) < T && (!by || Math.abs(m - t) < Math.abs(by.d))) by = { d: m - t, g: t };
+  /* 판 가운데는 가운데끼리만 (가장자리가 판 가운데에 닿을 때 선이 떠서 '가운데가 아닌데 뜬다'로 보이던 것) */
+  const tryX = (t, ms) => { for (const m of ms) if (Math.abs(m - t) < T && (!bx || Math.abs(m - t) < Math.abs(bx.d))) bx = { d: m - t, g: t }; };
+  const tryY = (t, ms) => { for (const m of ms) if (Math.abs(m - t) < T && (!by || Math.abs(m - t) < Math.abs(by.d))) by = { d: m - t, g: t }; };
+  if (!scrM) { tryX(W / 2, [me.cx]); tryY(H / 2, [me.cy]); }
+  for (const t of xs) tryX(t, [me.x0, me.cx, me.x1]);
+  for (const t of ys) tryY(t, [me.y0, me.cy, me.y1]);
   /* 같은 간격: 이미 있는 두 요소 사이 간격과 같아지는 자리에서 잠깐 멈춘다 */
   const ov = (a0, a1, b0, b1) => Math.min(a1, b1) - Math.max(a0, b0) > 0;
   const gapSnap = ax => { const [p0, p1, q0, q1] = ax === 'x' ? ['x0', 'x1', 'y0', 'y1'] : ['y0', 'y1', 'x0', 'x1']; const gaps = [];
@@ -5249,7 +5296,7 @@ function lySnap(s, v) {
     let best = null; OB.filter(o => ov(o[q0], o[q1], me[q0], me[q1])).forEach(o => gaps.forEach(G => {
       [[me[p0] - (o[p1] + G.g), 'after'], [me[p1] - (o[p0] - G.g), 'before']].forEach(([d, side]) => { if (Math.abs(d) < T && (!best || Math.abs(d) < Math.abs(best.d))) best = { d, o, G, side }; }); }));
     return best; };
-  const sx = gapSnap('x'), sy = gapSnap('y');
+  const sx = scrM ? null : gapSnap('x'), sy = scrM ? null : gapSnap('y');
   const useSx = sx && (!bx || Math.abs(sx.d) <= Math.abs(bx.d)), useSy = sy && (!by || Math.abs(sy.d) <= Math.abs(by.d));
   const dx = useSx ? sx.d : bx ? bx.d : 0, dy = useSy ? sy.d : by ? by.d : 0;
   if (!dx && !dy && !bx && !by && !sx && !sy) return v;
@@ -5279,6 +5326,7 @@ function bindLayout() {
     if (LP.size === 2 && LY.sel) { const [a, b] = [...LP.values()]; LG = { kind: 'pinch', d: Math.hypot(a.cx - b.cx, a.cy - b.cy), ang: Math.atan2(b.cy - a.cy, b.cx - a.cx), v0: lyGet(LY.sel), cp: false }; return; }
     let hit = hitSel(e);
     if (LY.multi) { if (hit) lyToggleMulti(hit); LG = null; return; }
+    if (LY.sel && LY.sel.t === 'scr' && hit && (hit.t === 'grp' || (hit.t === 'G' && (gById(hit.id) || { items: [] }).items.some(m => m.t === 'grp')))) hit = { t: 'scr' };   // 화면 사진 조절 중: 휴대폰 안을 끌면 사진이 움직인다
     if (hit && hit.t === 'stk' && (stkById(hit.id) || {}).bind) { checkpoint(); const g = bindToGroup(stkById(hit.id)); hit = { t: 'G', id: g.id }; toast('예전 "글과 묶기"를 그룹으로 바꿨어요'); }
     if (!hit) { LY.sel = null; LG = null; drawLySel(); return; }
     LY.sel = hit; drawLySel();
@@ -5366,7 +5414,7 @@ async function libLoad() {
   LIB.loaded = true;
 }
 function snapshotDoc() { const st = JSON.parse(JSON.stringify(S)); delete st.ui; return st; }
-function docRefs(st) { return [st.bg && st.bg.image && st.bg.image.id, ...(st.chars || []).flatMap(c => [c.av && c.av.img, c.av && c.av.src]), ...stkRefs(st), st.tpl && st.tpl.av].filter(Boolean); }
+function docRefs(st) { return [st.bg && st.bg.image && st.bg.image.id, ...(st.chars || []).flatMap(c => [c.av && c.av.img, c.av && c.av.src]), ...stkRefs(st), st.tpl && st.tpl.av, st.tpl && st.tpl.scr && st.tpl.scr.img].filter(Boolean); }
 function cleanLine(t) { return t.replace(/^["“”'‘’「『*\s]+|["“”'’」』*\s]+$/g, ''); }
 function docTitle() {
   if (S.title.on && S.title.text.trim()) return S.title.text.trim().slice(0, 40);
@@ -5537,7 +5585,7 @@ const TITLE_TEXT = ['on', 'text', 'sub', 'html', 'subHtml'];
 const clone = o => JSON.parse(JSON.stringify(o));
 function lookPick() {
   const L = {}; LOOK_KEYS.forEach(k => L[k] = clone(S[k]));
-  delete L.tpl.av; delete L.tpl.cm; delete L.tpl.cmOn;
+  delete L.tpl.av; delete L.tpl.cm; delete L.tpl.cmOn; delete L.tpl.scr;
   L.title = clone(S.title); TITLE_TEXT.forEach(k => delete L.title[k]);
   if (L.card) L.card.kind = 'none';
   if (!L.tpl.ani) L.tpl.ani = Object.assign({}, ANI_DEF);
@@ -5545,7 +5593,7 @@ function lookPick() {
 }
 function lookApply(L, msg) {
   checkpoint();
-  LOOK_KEYS.forEach(k => { if (!L[k]) return; const keep = k === 'tpl' ? { av: S.tpl.av, cm: S.tpl.cm, cmOn: S.tpl.cmOn } : {};
+  LOOK_KEYS.forEach(k => { if (!L[k]) return; const keep = k === 'tpl' ? { av: S.tpl.av, cm: S.tpl.cm, cmOn: S.tpl.cmOn, scr: S.tpl.scr } : {};
     S[k] = deepMerge(DEFAULT[k], Object.assign(clone(L[k]), keep)); });
   if (L.title) { const t = {}; TITLE_TEXT.forEach(k => t[k] = S.title[k]); S.title = deepMerge(DEFAULT.title, Object.assign(clone(L.title), t)); }
   if (typeof migCard === 'function') migCard(S);
