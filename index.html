@@ -552,7 +552,7 @@ body.ly-on .flow .pick{display:none}
 .ly-gap b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--hk,1));background:#FF3D8B;color:#fff;font:600 10px/1 system-ui,sans-serif;padding:2px 4px;border-radius:4px;white-space:nowrap}
 .ly-mbox{position:absolute;outline:calc(1.5px * var(--hk,1)) dashed #FF3D8B;outline-offset:calc(2px * var(--hk,1));background:rgba(255,61,139,.06)}
 .ly-sel.gsel{outline-style:dashed}
-.ly-mini{position:fixed;z-index:35;display:flex;align-items:center;gap:2px;padding:4px;border-radius:13px;white-space:nowrap}
+.ly-mini{position:fixed;z-index:35;display:flex;align-items:center;gap:2px;padding:4px;border-radius:13px;white-space:nowrap;max-width:calc(100vw - 16px);overflow-x:auto;scrollbar-width:none}.ly-mini::-webkit-scrollbar{display:none}.ly-mini button{flex:none}
 .ly-mini button{height:34px;padding:0 10px;border-radius:9px;font-size:12px;color:var(--ink)}
 .ly-mini button:active{background:var(--sunk)}
 .ly-mini button.danger{color:#C0392B}
@@ -1126,7 +1126,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-119';
+const APP_VER = 'p2d-120';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -2264,6 +2264,8 @@ const scrOf = o => (o && o.scr) || {};
 const scrFill = o => { const c = scrOf(o); return c.bg === 'color' && c.c ? c.c : '#FFF'; };
 const scrHasPhoto = o => { const c = scrOf(o); return c.bg === 'photo' && !!IMG[c.img]; };
 function scrGeom(c) { const ar = c.ar || 1, cw = Math.max(SCR.w, SCR.h / ar), s = c.s || 1, w = cw * s, h = cw * ar * s, cx = SCR.x + SCR.w / 2 + (c.x || 0), cy = SCR.y + SCR.h / 2 + (c.y || 0); return { x: cx - w / 2, y: cy - h / 2, w, h, cx, cy }; }
+/* 너비 맞춤: 사진 너비 = 화면 너비. 화면보다 길면 위를 화면 위에 붙인다 (긴 캡처 화면용) */
+function scrFitW(c) { const ar = c.ar || 1, cw = Math.max(SCR.w, SCR.h / ar), s = SCR.w / cw, h = SCR.w * ar; return { x: 0, y: h > SCR.h ? (h - SCR.h) / 2 : 0, s }; }
 function scrPhotoSvg(p, o) { if (!scrHasPhoto(o)) return ''; const c = scrOf(o), g = scrGeom(c), src = IMG[c.img];
   return `<clipPath id="${p}scr"><rect x="${SCR.x}" y="${SCR.y}" width="${SCR.w}" height="${SCR.h}" rx="${SCR.rx}"/></clipPath><image class="scr-ph" href="${src}" xlink:href="${src}" x="${f1(g.x)}" y="${f1(g.y)}" width="${f1(g.w)}" height="${f1(g.h)}" preserveAspectRatio="none" clip-path="url(#${p}scr)"/>`; }
 const DEV_OVER = { cam: p => `<rect x="17" y="82" width="88" height="70" fill="url(#${p}gl2)"/><rect x="17" y="82" width="88" height="70" fill="none" stroke="#1C1D1F" stroke-width="1.2"/>` };
@@ -4493,8 +4495,9 @@ function scrRows(B, T) { const c = T.scr || {}, cur = c.bg === 'photo' && IMG[c.
   B.append(row('화면 배경', chipsEl([['none', '흰색'], ['color', '색'], ['photo', '사진']], cur, setBg)));
   if (cur === 'color') B.append(row('', swRowS(c.c || '#F3F2EE', [['#F3F2EE', '연회색'], ['#151515', '검정'], ['#F3D9E2', '분홍'], ['#DCE6F2', '하늘']], (v, live) => { S.tpl.scr.c = v || '#FFFFFF'; persist(); renderAll(); if (!live) setTimeout(reopen, 0); })));
   if (cur === 'photo') { B.append(row('', h('button', { class: 'btn-sm', onclick: () => scrPickPhoto() }, '사진 바꾸기'), h('button', { class: 'btn-sm', onclick: () => { closeSheet(); setLy(true); LY.sel = { t: 'scr' }; drawLySel(); toast('끌어서 옮기고 모서리로 크기를 맞춰요'); } }, '위치 · 크기 맞추기'),
-      h('button', { class: 'btn-sm', onclick: () => { checkpoint(); Object.assign(S.tpl.scr, { x: 0, y: 0, s: 1 }); persist(); renderAll(); toast('화면에 꽉 채웠어요'); } }, '꽉 채우기')),
-    h('p', { class: 'hint' }, '배치에서 휴대폰을 누르고 \'화면 사진\'을 고르면 끌어서 옮기고 모서리로 키우거나 줄일 수 있어요. 화면 밖은 잘려 보여요.')); } }
+      h('button', { class: 'btn-sm', onclick: () => { checkpoint(); Object.assign(S.tpl.scr, { x: 0, y: 0, s: 1 }); persist(); renderAll(); toast('화면에 꽉 채웠어요'); } }, '꽉 채우기'),
+      h('button', { class: 'btn-sm', onclick: () => { checkpoint(); Object.assign(S.tpl.scr, scrFitW(S.tpl.scr)); persist(); renderAll(); toast('화면 너비에 맞췄어요'); } }, '너비 맞춤')),
+    h('p', { class: 'hint' }, '배치에서 휴대폰을 누르고 \'배경 편집\'을 고르면 끌어서 옮기고 모서리로 키우거나 줄일 수 있어요. 화면 밖은 잘려 보여요.')); } }
 function tplSheet(B) {
   const T = S.tpl, upd = (k, v) => { set('tpl.' + k, v); setTimeout(reopen, 0); };
   /* 틀 종류를 바꾸면 기본 여백: 카드형 바깥 50 · 글 35 / 기기형(플레이어 · 디카 · 휴대폰) 24 · 16 */
@@ -5174,8 +5177,8 @@ function drawLySel() {
   box.classList.toggle('gsel', s.t === 'G');
   if (LY.multi) { B(`그룹 만들기 (${LY.multi.length})`, makeGroup, LY.multi.length > 1 ? 'on' : ''); SEP(); B('취소', () => { LY.multi = null; drawLySel(); }); }
   else if (s.t === 'G') { B('함께 고르기', () => lyStartMulti()); SEP(); B('그룹 풀기', () => { checkpoint(); S.groups = S.groups.filter(g => g.id !== s.id); LY.sel = null; afterLy(); toast('그룹을 풀었어요'); }, 'danger'); }
-  else if (s.t === 'scr') { B('사진 바꾸기', () => scrPickPhoto()); B('꽉 채우기', () => { checkpoint(); Object.assign(S.tpl.scr, { x: 0, y: 0, s: 1 }); scrPlace(); persist(); drawLySel(); }); SEP(); B('다 했어요', () => { LY.sel = { t: 'grp' }; drawLySel(); }, 'on'); }
-  else if (s.t === 'grp') { if (scrFrame()) { B(scrHasPhoto(S.tpl) ? '화면 사진' : '화면 사진 넣기', () => scrHasPhoto(S.tpl) ? (LY.sel = { t: 'scr' }, drawLySel(), toast('끌어서 옮기고 모서리로 크기를 맞춰요')) : scrPickPhoto()); SEP(); } B('템플릿', () => openSheet('card')); B('틀 크기', () => openSheet('frame')); SEP(); B('문단씩 옮기기', () => setLyMode('para')); if (!isIdent(S.layout.txt)) { SEP(); B('원래 자리', () => { checkpoint(); S.layout.txt = { ...XF0 }; afterLy(); }); } }
+  else if (s.t === 'scr') { B('사진 바꾸기', () => scrPickPhoto()); B('꽉 채우기', () => { checkpoint(); Object.assign(S.tpl.scr, { x: 0, y: 0, s: 1 }); scrPlace(); persist(); drawLySel(); }); B('너비 맞춤', () => { checkpoint(); Object.assign(S.tpl.scr, scrFitW(S.tpl.scr)); scrPlace(); persist(); drawLySel(); }); SEP(); B('다 했어요', () => { LY.sel = { t: 'grp' }; drawLySel(); }, 'on'); }
+  else if (s.t === 'grp') { if (scrFrame()) { B(scrHasPhoto(S.tpl) ? '배경 편집' : '배경 넣기', () => scrHasPhoto(S.tpl) ? (LY.sel = { t: 'scr' }, drawLySel(), toast('끌어서 옮기고 모서리로 크기를 맞춰요')) : scrPickPhoto()); SEP(); } B('템플릿', () => openSheet('card')); B('틀 크기', () => openSheet('frame')); if (!isIdent(S.layout.txt)) { SEP(); B('원래 자리', () => { checkpoint(); S.layout.txt = { ...XF0 }; afterLy(); }); } }
   if (!LY.multi && s.t !== 'G' && s.t !== 'scr') { mini.prepend(h('span', { class: 'sep' })); mini.prepend(h('button', { onclick: e => { e.stopPropagation(); lyStartMulti(); } }, '함께 고르기')); }
   if (LY.multi || s.t === 'G' || s.t === 'grp' || s.t === 'scr') {}
   else if (s.t === 'para') { B('전체로 옮기기', () => setLyMode('all')); if (!isIdent(S.layout.para[s.k])) { SEP(); B('원래 자리', () => { checkpoint(); delete S.layout.para[s.k]; afterLy(); }); } }
@@ -5190,8 +5193,10 @@ function drawLySel() {
   lyDrawMulti();
   const r = box.getBoundingClientRect(), mw = mini.offsetWidth || 220, mh = mini.offsetHeight || 42, hb = $('#lyHead').getBoundingClientRect().bottom;
   /* 도구줄은 고른 것과 겹치지 않게: 주석처럼 작은 건 아래, 나머지는 위 (자리가 없으면 반대쪽) */
-  const above = r.top - mh - 14, below = r.bottom + 14, pgEl = $('#pager'), pgTop = pgEl && !pgEl.hidden ? pgEl.getBoundingClientRect().top : innerHeight, room = Math.min(innerHeight - 140, pgTop - 8);   // 장 넘기기와 겹치지 않게
-  const top = s.t === 'note' ? (below + mh <= room ? below : above) : (above < hb + 4 ? below : above);
+  /* rtGap: 위 돌리기 손잡이를 가리지 않게 */
+  const rtGap = $('#lySel .ly-rt').hidden ? 14 : 50, above = r.top - mh - rtGap, below = r.bottom + 14, pgEl = $('#pager'), pgTop = pgEl && !pgEl.hidden ? pgEl.getBoundingClientRect().top : innerHeight, room = Math.min(innerHeight - 140, pgTop - 8);   // 장 넘기기와 겹치지 않게
+  /* 위아래 다 자리가 없으면(판을 꽉 채운 것) 아래 막대 바로 위에 띄운다 — 위 돌리기 손잡이를 덮지 않게 */
+  const top = s.t === 'note' ? (below + mh <= room ? below : above) : above >= hb + 4 ? above : below + mh <= room ? below : room - mh;
   mini.style.left = Math.max(8, Math.min(innerWidth - mw - 8, r.left + r.width / 2 - mw / 2)) + 'px'; mini.style.top = Math.max(hb + 4, Math.min(room - mh, top)) + 'px';
 }
 function lyDrawMulti() { const w = $('#lyMulti'); if (!w) return; w.innerHTML = ''; w.style.setProperty('--hk', 1 / BOARD_SCALE);
