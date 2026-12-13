@@ -1126,7 +1126,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-120';
+const APP_VER = 'p2d-121';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -5286,14 +5286,14 @@ function lySnap(s, v) {
   if (!withTxt) $$('#flow .note-box').forEach(el => others.push({ t: 'note', id: el.dataset.id }));
   const scrM = s.t === 'scr';   // 화면 사진: 화면 가장자리 · 가운데에만 맞춘다
   const OB = scrM ? [scrGeo('screen')].filter(Boolean).map(aabb) : others.filter(o => !isMine(o)).map(o => { const g = selGeoOne(o); return g ? aabb(g) : null; }).filter(Boolean);
-  const xs = [], ys = []; OB.forEach(b => { xs.push(b.x0, b.cx, b.x1); ys.push(b.y0, b.cy, b.y1); });
+  const xs = [], ys = []; OB.forEach(b => { xs.push(b.cx, b.x0, b.x1); ys.push(b.cy, b.y0, b.y1); });   // 가운데 먼저: 가장자리와 같이 맞으면 가운데 선을 보여 준다
   let bx = null, by = null;
   /* 판 가운데는 가운데끼리만 (가장자리가 판 가운데에 닿을 때 선이 떠서 '가운데가 아닌데 뜬다'로 보이던 것) */
   const tryX = (t, ms) => { for (const m of ms) if (Math.abs(m - t) < T && (!bx || Math.abs(m - t) < Math.abs(bx.d))) bx = { d: m - t, g: t }; };
   const tryY = (t, ms) => { for (const m of ms) if (Math.abs(m - t) < T && (!by || Math.abs(m - t) < Math.abs(by.d))) by = { d: m - t, g: t }; };
   if (!scrM) { tryX(W / 2, [me.cx]); tryY(H / 2, [me.cy]); }
-  for (const t of xs) tryX(t, [me.x0, me.cx, me.x1]);
-  for (const t of ys) tryY(t, [me.y0, me.cy, me.y1]);
+  for (const t of xs) tryX(t, [me.cx, me.x0, me.x1]);
+  for (const t of ys) tryY(t, [me.cy, me.y0, me.y1]);
   /* 같은 간격: 이미 있는 두 요소 사이 간격과 같아지는 자리에서 잠깐 멈춘다 */
   const ov = (a0, a1, b0, b1) => Math.min(a1, b1) - Math.max(a0, b0) > 0;
   const gapSnap = ax => { const [p0, p1, q0, q1] = ax === 'x' ? ['x0', 'x1', 'y0', 'y1'] : ['y0', 'y1', 'x0', 'x1']; const gaps = [];
