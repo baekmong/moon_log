@@ -1126,7 +1126,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-123';
+const APP_VER = 'p2d-124';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -2261,8 +2261,8 @@ ${phoneApp(o) === 'imsg' ? imsPhoneSvg(p, o) : phoneApp(o) === 'kakao' ? kakaoPh
 /* 휴대폰 화면 배경(빈 화면일 때): S.tpl.scr = { bg: 'none'|'color'|'photo', c, img, ar(세로/가로), s(꽉 채움 기준 배율), x, y(화면 가운데에서 떨어진 만큼, 기기 좌표) } */
 const SCR = { x: 32.5, y: 11.5, w: 102, h: 200, rx: 11.5 };
 const scrOf = o => (o && o.scr) || {};
-/* 상단바(시간 · 신호 · 배터리 줄): 빈 화면은 글씨 색(sbar), 메신저 화면은 그 줄 바탕 색(hbar: 흰 · 검정, 글씨는 반대색). 이름이 있는 위 막대는 그대로 */
-const sbarStrip = o => hbarDk(o) ? '<path d="M32.5 26.5V23a11.5 11.5 0 0 1 11.5-11.5H123a11.5 11.5 0 0 1 11.5 11.5V26.5Z" fill="#111111"/>' : '';
+/* 상단바(시간 · 신호 · 배터리 줄): 빈 화면은 글씨 색(sbar), 메신저 화면은 그 줄 바탕 색(hbar: 흰 · 검정, 글씨는 반대색). 이름이 있는 위 막대는 그대로. 화면보다 살짝 크게 칠해 둥근 모서리에 흰 테두리가 비치지 않게 */
+const sbarStrip = o => hbarDk(o) ? '<path d="M32 26.5V23a12 12 0 0 1 12-12H123a12 12 0 0 1 12 12V26.5Z" fill="#111111"/>' : '';
 const hbarDk = o => !!(o && phoneApp(o) && o.hbar === 'dark');
 const sbarCol = o => phoneApp(o) ? (hbarDk(o) ? '#FFFFFF' : '#111111') : o && o.sbar === 'light' ? '#FFFFFF' : '#111111';
 const scrFill = o => { const c = scrOf(o); return c.bg === 'color' && c.c ? c.c : '#FFF'; };
