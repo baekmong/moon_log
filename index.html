@@ -1126,7 +1126,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-124';
+const APP_VER = 'p2d-125';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -2254,7 +2254,7 @@ const DEV_SVG = {
   phone: (p, F, o) => { const B = { black: ['#1C1C1E', '#3A3A3C'], silver: ['#D7D8DA', '#B4B6B9'], white: ['#F4F4F2', '#D9D9D6'] }[o.bezel] || ['#1C1C1E', '#3A3A3C'];
     return `<g fill="${B[0]}"><rect x="27" y="46" width="2" height="12" rx="1"/><rect x="27" y="64" width="2" height="20" rx="1"/><rect x="27" y="88" width="2" height="20" rx="1"/><rect x="138" y="70" width="2" height="30" rx="1"/></g>
 <g${F}><rect x="29" y="8" width="109" height="207" rx="15" fill="${B[0]}" stroke="${B[1]}"/></g>
-<rect x="32.5" y="11.5" width="102" height="200" rx="11.5" fill="${scrOf(o).bg === 'color' ? scrFill(o) : phoneApp(o) && o.appBg && APP_BG[phoneApp(o)] ? APP_BG[phoneApp(o)] : '#FFF'}"/>${scrPhotoSvg(p, o)}<rect x="68.5" y="16.7" width="30" height="7" rx="3.5" fill="#000"/>
+<rect x="32.5" y="11.5" width="102" height="200" rx="11.5" fill="${scrOf(o).bg === 'color' ? scrFill(o) : phoneApp(o) && o.appBg && APP_BG[phoneApp(o)] ? APP_BG[phoneApp(o)] : '#FFF'}"/>${scrPhotoSvg(p, o)}${phoneApp(o) ? '' : sbarStrip(o)}<rect x="68.5" y="16.7" width="30" height="7" rx="3.5" fill="#000"/>
 ${phoneIcons(sbarCol(o))}
 ${phoneApp(o) === 'imsg' ? imsPhoneSvg(p, o) : phoneApp(o) === 'kakao' ? kakaoPhoneSvg(o) : phoneApp(o) === 'line' ? linePhoneSvg(o) : ''}${callPhoneSvg(o)}<rect x="64.5" y="205" width="38" height="2.6" rx="1.3" fill="#111"/>`; },
 };
@@ -2262,9 +2262,14 @@ ${phoneApp(o) === 'imsg' ? imsPhoneSvg(p, o) : phoneApp(o) === 'kakao' ? kakaoPh
 const SCR = { x: 32.5, y: 11.5, w: 102, h: 200, rx: 11.5 };
 const scrOf = o => (o && o.scr) || {};
 /* 상단바(시간 · 신호 · 배터리 줄): 빈 화면은 글씨 색(sbar), 메신저 화면은 그 줄 바탕 색(hbar: 흰 · 검정, 글씨는 반대색). 이름이 있는 위 막대는 그대로. 화면보다 살짝 크게 칠해 둥근 모서리에 흰 테두리가 비치지 않게 */
-const sbarStrip = o => hbarDk(o) ? '<path d="M32 26.5V23a12 12 0 0 1 12-12H123a12 12 0 0 1 12 12V26.5Z" fill="#111111"/>' : '';
-const hbarDk = o => !!(o && phoneApp(o) && o.hbar === 'dark');
-const sbarCol = o => phoneApp(o) ? (hbarDk(o) ? '#FFFFFF' : '#111111') : o && o.sbar === 'light' ? '#FFFFFF' : '#111111';
+/* o.bar: 'white'(기본 · 흰 바탕 검정 글씨) | 'black'(검정 바탕 흰 글씨) | 'clear'(바탕 없이 화면이 비침, 글씨는 o.sbar: dark · light)
+   예전 값: 메신저 hbar 'dark' → black, 빈 화면에 배경(색 · 사진)이 있으면 → clear (보이던 모양 그대로) */
+const barOf = o => { if (!o) return 'white'; if (o.bar) return o.bar; if (phoneApp(o)) return o.hbar === 'dark' ? 'black' : 'white'; const c = scrOf(o); return c.bg === 'photo' || c.bg === 'color' ? 'clear' : 'white'; };
+const hbarDk = o => barOf(o) === 'black';
+const sbarStrip = o => { const b = barOf(o); if (b === 'clear' || (b === 'white' && phoneApp(o))) return '';   // 메신저 흰색은 원래 위 막대가 그 자리
+  return `<path d="M32 26.5V23a12 12 0 0 1 12-12H123a12 12 0 0 1 12 12V26.5Z" fill="${b === 'black' ? '#111111' : '#FFFFFF'}"/>`; };
+const sbarCol = o => { const b = barOf(o); return b === 'black' ? '#FFFFFF' : b === 'white' ? '#111111' : o.sbar === 'light' ? '#FFFFFF' : '#111111'; };
+const barClr = o => barOf(o) === 'clear';
 const scrFill = o => { const c = scrOf(o); return c.bg === 'color' && c.c ? c.c : '#FFF'; };
 const scrHasPhoto = o => { const c = scrOf(o); return c.bg === 'photo' && !!IMG[c.img]; };
 function scrGeom(c) { const ar = c.ar || 1, cw = Math.max(SCR.w, SCR.h / ar), s = c.s || 1, w = cw * s, h = cw * ar * s, cx = SCR.x + SCR.w / 2 + (c.x || 0), cy = SCR.y + SCR.h / 2 + (c.y || 0); return { x: cx - w / 2, y: cy - h / 2, w, h, cx, cy }; }
@@ -2293,7 +2298,7 @@ const DEV_TEXTS = { player: o => { const K = plCol(o), tx = (o && o.tx) || {}, L
     return L; } };
 /* 휴대폰 · 카톡 화면: 위(뒤로 · 이름 · 검색 · 메뉴) + 아래(＋ · 둥근 입력창 · 이모티콘 · #) */
 function kakaoPhoneSvg(o) { const dk = hbarDk(o), bg = o.appBg ? APP_BG.kakao : '#FFF', ink = '#191919', hi = ink;
-  return `<path d="M32.5 23H134.5V43H32.5Z" fill="${bg}"/><rect x="32.5" y="11.5" width="102" height="20" rx="11.5" fill="${bg}"/>${sbarStrip(o)}<rect x="68.5" y="16.7" width="30" height="7" rx="3.5" fill="#000"/>${phoneIcons(sbarCol(o))}
+  return `<path d="M32.5 ${barClr(o) ? 26.5 : 23}H134.5V43H32.5Z" fill="${bg}"/>${barClr(o) ? '' : `<rect x="32.5" y="11.5" width="102" height="20" rx="11.5" fill="${bg}"/>`}${sbarStrip(o)}<rect x="68.5" y="16.7" width="30" height="7" rx="3.5" fill="#000"/>${phoneIcons(sbarCol(o))}
 <g transform="translate(0 -5)"><path d="M39.5 36.6 l-2.6 2.6 2.6 2.6" fill="none" stroke="${hi}" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round"/>
 <g fill="none" stroke="${hi}" stroke-width=".65" stroke-linecap="round"><circle cx="115.5" cy="38.6" r="2.2"/><path d="M117.1 40.2 l1.6 1.6"/><path d="M124.3 37h5.2M124.3 39.2h5.2M124.3 41.4h5.2"/></g></g>
 <path d="M32.5 187H134.5V200a11.5 11.5 0 0 1 -11.5 11.5H44a11.5 11.5 0 0 1 -11.5 -11.5Z" fill="#FFF"/>
@@ -2303,7 +2308,7 @@ function kakaoPhoneSvg(o) { const dk = hbarDk(o), bg = o.appBg ? APP_BG.kakao : 
 <text x="127.6" y="197.3" font-size="5.2" font-weight="700" text-anchor="middle" fill="${ink}" font-family="sans-serif">#</text>`; }
 /* 휴대폰 · 라인 화면(새 디자인): 위(대화방 색 · 뒤로 · 이름 · 검색 · 전화 · 메뉴) + 아래(＋ · 카메라 · 사진 · Aa 입력 · 마이크) */
 function linePhoneSvg(o) { const dk = hbarDk(o), top = o.appBg ? APP_BG.line : '#FFF', ink = '#1C1C1C', hi = ink, g = '#7D8696';
-  return `<path d="M32.5 23H134.5V45H32.5Z" fill="${top}"/><rect x="32.5" y="11.5" width="102" height="20" rx="11.5" fill="${top}"/>${sbarStrip(o)}<rect x="68.5" y="16.7" width="30" height="7" rx="3.5" fill="#000"/>${phoneIcons(sbarCol(o))}
+  return `<path d="M32.5 ${barClr(o) ? 26.5 : 23}H134.5V45H32.5Z" fill="${top}"/>${barClr(o) ? '' : `<rect x="32.5" y="11.5" width="102" height="20" rx="11.5" fill="${top}"/>`}${sbarStrip(o)}<rect x="68.5" y="16.7" width="30" height="7" rx="3.5" fill="#000"/>${phoneIcons(sbarCol(o))}
 <g transform="translate(0 -5)"><path d="M39.6 36.4 l-2.7 2.7 2.7 2.7" fill="none" stroke="${hi}" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round"/>
 <g fill="none" stroke="${hi}" stroke-width=".55" stroke-linecap="round" stroke-linejoin="round"><circle cx="106.5" cy="38.6" r="2.4"/><path d="M106.5 37.3v1.3l.9.6M108.3 40.4l1.4 1.4"/>
 <path d="M113.6 36.6c-.7.4-.6 1.4 0 2.4.8 1.4 1.9 2.4 3.1 2.8.8.3 1.4 0 1.6-.6l-1.3-1-.8.6c-.9-.4-1.5-1.1-1.9-2l.6-.7-.9-1.4z"/><path d="M124.4 37h5.2M124.4 39.2h5.2M124.4 41.4h5.2"/></g></g>
@@ -2326,7 +2331,7 @@ function imsPhoneSvg(p, o) { const src = o.av && IMG[o.av], cx = 83.5, cy = 35, 
   const av = src ? `<clipPath id="${p}ima"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath><image href="${src}" xlink:href="${src}" x="${cx - r}" y="${cy - r}" width="${2 * r}" height="${2 * r}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${p}ima)"/>`
     : `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#A5AAB3"/><circle cx="${cx}" cy="${cy - 1.6}" r="2.3" fill="#fff"/><path d="M${cx - 4} ${cy + 4.6}c1-2.8 7-2.8 8 0" fill="#fff"/>`;
   const hb = '#F6F6F6';
-  return `<path d="M32.5 23 V30 H134.5 V23 Z M32.5 30 H134.5 V47 H32.5 Z" fill="${hb}"/><rect x="32.5" y="11.5" width="102" height="20" rx="11.5" fill="${hb}"/>${sbarStrip(o)}<rect x="68.5" y="16.7" width="30" height="7" rx="3.5" fill="#000"/>
+  return `<path d="${barClr(o) ? 'M32.5 26.5 H134.5 V47 H32.5 Z' : 'M32.5 23 V30 H134.5 V23 Z M32.5 30 H134.5 V47 H32.5 Z'}" fill="${hb}"/>${barClr(o) ? '' : `<rect x="32.5" y="11.5" width="102" height="20" rx="11.5" fill="${hb}"/>`}${sbarStrip(o)}<rect x="68.5" y="16.7" width="30" height="7" rx="3.5" fill="#000"/>
 ${phoneIcons(sbarCol(o))}
 <rect x="32.5" y="47" width="102" height=".3" fill="#D1D1D6"/>
 <path d="M40.6 31.4 l-3.4 3.6 3.4 3.6" fill="none" stroke="#0A84FF" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round"/>${av}
@@ -4509,9 +4514,10 @@ function scrRows(B, T) { const c = T.scr || {}, cur = c.bg === 'photo' && IMG[c.
       row('맞추기', h('button', { class: 'btn-sm', onclick: () => scrSet(s => Object.assign(s, { x: 0, y: 0, s: 1 })) }, '꽉 채우기'), h('button', { class: 'btn-sm', onclick: () => scrSet(s => Object.assign(s, scrFitW(s))) }, '너비 맞춤')),
       row('불투명도', rngS(c.a ?? 1, .1, 1, .05, v => scrSet(s => { s.a = v; }, true), v => Math.round(v * 100) + '%')),
       h('p', { class: 'hint' }, '배치에서 휴대폰을 누르고 \'배경 편집\'을 고르면 끌어서 옮기고 모서리로 키우거나 줄일 수 있어요. 화면 밖은 잘려 보여요.' + (phoneApp(T) ? ' 메신저 화면에서는 위 · 아래 막대 사이에 보여요.' : ''))); }
-  const app = !!phoneApp(T), key = app ? 'hbar' : 'sbar', curB = app ? (T.hbar === 'dark' ? 'dark' : 'light') : (T.sbar === 'light' ? 'light' : 'dark');
-  B.append(row('상단바', chipsEl(app ? [['light', '흰색'], ['dark', '검정']] : [['dark', '검정 글씨'], ['light', '흰 글씨']], curB, v => { checkpoint(); S.tpl[key] = v; persist(); renderAll(); setTimeout(reopen, 0); })),
-    h('p', { class: 'hint' }, app ? '시간 · 신호 · 배터리 줄의 바탕색이에요. 글씨는 반대색으로 바뀌어요.' : '시간 · 신호 · 배터리 색이에요. 어두운 사진 위에는 흰 글씨가 잘 보여요.'));
+  const bar = barOf(T), setBar = (k, v) => { checkpoint(); S.tpl[k] = v; persist(); renderAll(); setTimeout(reopen, 0); };
+  B.append(row('상단바', chipsEl([['white', '흰색'], ['black', '검정'], ['clear', '투명']], bar, v => setBar('bar', v))));
+  if (bar === 'clear') B.append(row('글씨', chipsEl([['dark', '검정'], ['light', '흰색']], T.sbar === 'light' ? 'light' : 'dark', v => setBar('sbar', v))));
+  B.append(h('p', { class: 'hint' }, bar === 'clear' ? '시간 · 신호 · 배터리 줄에 바탕 없이 화면 배경이 비쳐요. 어두운 사진 위에는 흰 글씨가 잘 보여요.' : '시간 · 신호 · 배터리 줄의 바탕이에요. 글씨는 반대색이에요.'));
 }
 function tplSheet(B) {
   const T = S.tpl, upd = (k, v) => { set('tpl.' + k, v); setTimeout(reopen, 0); };
