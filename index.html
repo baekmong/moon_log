@@ -1032,14 +1032,14 @@ function svgPhotos(root, toXY) {
       if (sh.tagName.toLowerCase() === 'circle') { const [cx, cy] = g(q('cx'), q('cy')), [ex] = g(q('cx') + q('r'), q('cy')); clip = { circle: true, cx, cy, r: Math.abs(ex - cx) }; }
       else { const [a0, b0] = g(q('x'), q('y')), [a1, b1] = g(q('x') + q('width'), q('y') + q('height')); clip = { x: a0, y: b0, w: a1 - a0, h: b1 - b0, rx: Math.abs(g(q('x') + q('rx'), q('y'))[0] - a0) }; }
       break; }
-    out.push({ src, x: x0, y: y0, w: x1 - x0, h: y1 - y0, par: (el.getAttribute('preserveAspectRatio') || '').trim(), clip });
+    const op = el.getAttribute('opacity'); out.push({ src, x: x0, y: y0, w: x1 - x0, h: y1 - y0, par: (el.getAttribute('preserveAspectRatio') || '').trim(), clip, mid: !!(el.classList && el.classList.contains('scr-ph')), op: op == null ? 1 : parseFloat(op) });
     el.remove();
   }
   return out;
 }
 async function drawPhotos(cx, list) {
   for (const p of list) { let im; try { im = await loadImgEl(p.src); } catch (_) { continue; } const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height; if (!iw || !ih || !p.w || !p.h) continue;
-    cx.save();
+    cx.save(); if (p.op != null && p.op < 1) cx.globalAlpha = Math.max(0, p.op);
     if (p.clip) { cx.beginPath(); if (p.clip.circle) cx.arc(p.clip.cx, p.clip.cy, p.clip.r, 0, Math.PI * 2); else { const { x, y, w, h } = p.clip, r = Math.min(p.clip.rx || 0, w / 2, h / 2); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); } cx.clip(); }
     if (p.par === 'none') cx.drawImage(im, p.x, p.y, p.w, p.h);
     else { const sl = /slice/.test(p.par) || !p.par, s = sl ? Math.max(p.w / iw, p.h / ih) : Math.min(p.w / iw, p.h / ih), dw = iw * s, dh = ih * s;
@@ -1126,7 +1126,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-121';
+const APP_VER = 'p2d-122';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -1215,8 +1215,8 @@ function putImage(dataUrl) {
 }
 function gcImages() {
   if (typeof LIB !== 'undefined' && !LIB.loaded) return;   // 보관함을 다 읽기 전엔 지우지 않는다
-  const used = new Set([...(S.ui.myFonts || []).map(m => m.img), S.bg.image.id, ...S.chars.map(c => c.av.img), ...S.chars.map(c => c.av.src), ...stkRefs(S), S.tpl && S.tpl.av, S.tpl && S.tpl.scr && S.tpl.scr.img, S.deco.band.im && S.deco.band.im.av, ...(S.ui.looks || []).flatMap(p => lookRefs(p.look)), ...(S.ui.myStk || []).flatMap(m => [m.id, m.src]), ...(S.ui.favStk || []).flatMap(r => stkRefs({ stickers: [r] })), ...Object.entries(S.ui.stkOpt || {}).flatMap(([t, o]) => stkRefs({ stickers: [{ t, o: o || {} }] })),   /* 만들고 있는 스티커(폴라로이드 사진 · 플레이어 앨범) */ ...(S.ui.recentStk || []).flatMap(r => stkRefs({ stickers: [r] })), ...(S.ui.presets || []).flatMap(p => [p.av.img, p.av.src]), ...(typeof LIB !== 'undefined' ? LIB.list.flatMap(d => d.refs || []) : [])]);
-  for (const st of HIST.undo.concat(HIST.redo)) { try { const o = JSON.parse(st); used.add(o.bg.image.id); o.chars.forEach(c => { used.add(c.av.img); used.add(c.av.src); }); stkRefs(o).forEach(k => used.add(k)); if (o.tpl && o.tpl.av) used.add(o.tpl.av); if (o.tpl && o.tpl.scr && o.tpl.scr.img) used.add(o.tpl.scr.img); if (o.deco && o.deco.band && o.deco.band.im) used.add(o.deco.band.im.av); } catch (_) {} }
+  const used = new Set([...(S.ui.myFonts || []).map(m => m.img), S.bg.image.id, ...S.chars.map(c => c.av.img), ...S.chars.map(c => c.av.src), ...stkRefs(S), S.tpl && S.tpl.av, S.tpl && S.tpl.scr && S.tpl.scr.img, S.tpl && S.tpl.scr && S.tpl.scr.src, S.deco.band.im && S.deco.band.im.av, ...(S.ui.looks || []).flatMap(p => lookRefs(p.look)), ...(S.ui.myStk || []).flatMap(m => [m.id, m.src]), ...(S.ui.favStk || []).flatMap(r => stkRefs({ stickers: [r] })), ...Object.entries(S.ui.stkOpt || {}).flatMap(([t, o]) => stkRefs({ stickers: [{ t, o: o || {} }] })),   /* 만들고 있는 스티커(폴라로이드 사진 · 플레이어 앨범) */ ...(S.ui.recentStk || []).flatMap(r => stkRefs({ stickers: [r] })), ...(S.ui.presets || []).flatMap(p => [p.av.img, p.av.src]), ...(typeof LIB !== 'undefined' ? LIB.list.flatMap(d => d.refs || []) : [])]);
+  for (const st of HIST.undo.concat(HIST.redo)) { try { const o = JSON.parse(st); used.add(o.bg.image.id); o.chars.forEach(c => { used.add(c.av.img); used.add(c.av.src); }); stkRefs(o).forEach(k => used.add(k)); if (o.tpl && o.tpl.av) used.add(o.tpl.av); if (o.tpl && o.tpl.scr) { used.add(o.tpl.scr.img); used.add(o.tpl.scr.src); } if (o.deco && o.deco.band && o.deco.band.im) used.add(o.deco.band.im.av); } catch (_) {} }
   const gone = Object.keys(IMG).filter(k => !used.has(k));
   gone.forEach(k => delete IMG[k]);
   if (gone.length) { if (IDB_OK) idbTx('img', 'readwrite', st => gone.forEach(k => st.delete(k))).catch(() => {}); else _imgDirty = true; }
@@ -2254,20 +2254,23 @@ const DEV_SVG = {
   phone: (p, F, o) => { const B = { black: ['#1C1C1E', '#3A3A3C'], silver: ['#D7D8DA', '#B4B6B9'], white: ['#F4F4F2', '#D9D9D6'] }[o.bezel] || ['#1C1C1E', '#3A3A3C'];
     return `<g fill="${B[0]}"><rect x="27" y="46" width="2" height="12" rx="1"/><rect x="27" y="64" width="2" height="20" rx="1"/><rect x="27" y="88" width="2" height="20" rx="1"/><rect x="138" y="70" width="2" height="30" rx="1"/></g>
 <g${F}><rect x="29" y="8" width="109" height="207" rx="15" fill="${B[0]}" stroke="${B[1]}"/></g>
-<rect x="32.5" y="11.5" width="102" height="200" rx="11.5" fill="${phoneApp(o) && o.appBg && APP_BG[phoneApp(o)] ? APP_BG[phoneApp(o)] : scrFill(o)}"/>${phoneApp(o) ? '' : scrPhotoSvg(p, o)}<rect x="68.5" y="16.7" width="30" height="7" rx="3.5" fill="#000"/>
-<g transform="translate(111.4 17.5) scale(.7)"><rect x="0" y="4.5" width="1.4" height="2.2" rx=".4" fill="#111"/><rect x="2" y="3.3" width="1.4" height="3.4" rx=".4" fill="#111"/><rect x="4" y="2" width="1.4" height="4.7" rx=".4" fill="#111"/><rect x="6" y=".6" width="1.4" height="6.1" rx=".4" fill="#111"/><g fill="none" stroke="#111" stroke-width=".95" stroke-linecap="round"><path d="M9.2 2.9a5.2 5.2 0 0 1 7 0"/><path d="M10.7 4.5a2.9 2.9 0 0 1 4 0"/></g><circle cx="12.7" cy="6.1" r=".75" fill="#111"/><rect x="18" y=".9" width="7.2" height="5.2" rx="1.6" fill="none" stroke="#111" stroke-opacity=".45" stroke-width=".7"/><rect x="19" y="1.9" width="5.2" height="3.2" rx=".9" fill="#111"/></g>
+<rect x="32.5" y="11.5" width="102" height="200" rx="11.5" fill="${scrOf(o).bg === 'color' ? scrFill(o) : phoneApp(o) && o.appBg && APP_BG[phoneApp(o)] ? APP_BG[phoneApp(o)] : '#FFF'}"/>${scrPhotoSvg(p, o)}<rect x="68.5" y="16.7" width="30" height="7" rx="3.5" fill="#000"/>
+${phoneIcons(sbarCol(o))}
 ${phoneApp(o) === 'imsg' ? imsPhoneSvg(p, o) : phoneApp(o) === 'kakao' ? kakaoPhoneSvg(o) : phoneApp(o) === 'line' ? linePhoneSvg(o) : ''}${callPhoneSvg(o)}<rect x="64.5" y="205" width="38" height="2.6" rx="1.3" fill="#111"/>`; },
 };
 /* 휴대폰 화면 배경(빈 화면일 때): S.tpl.scr = { bg: 'none'|'color'|'photo', c, img, ar(세로/가로), s(꽉 채움 기준 배율), x, y(화면 가운데에서 떨어진 만큼, 기기 좌표) } */
 const SCR = { x: 32.5, y: 11.5, w: 102, h: 200, rx: 11.5 };
 const scrOf = o => (o && o.scr) || {};
+/* 상단바: 빈 화면은 시간 · 신호 · 배터리 글씨 색(sbar), 메신저 화면은 위 막대 색(hbar: 흰 · 검정, 글씨는 반대색) */
+const hbarDk = o => !!(o && phoneApp(o) && o.hbar === 'dark');
+const sbarCol = o => phoneApp(o) ? (hbarDk(o) ? '#FFFFFF' : '#111111') : o && o.sbar === 'light' ? '#FFFFFF' : '#111111';
 const scrFill = o => { const c = scrOf(o); return c.bg === 'color' && c.c ? c.c : '#FFF'; };
 const scrHasPhoto = o => { const c = scrOf(o); return c.bg === 'photo' && !!IMG[c.img]; };
 function scrGeom(c) { const ar = c.ar || 1, cw = Math.max(SCR.w, SCR.h / ar), s = c.s || 1, w = cw * s, h = cw * ar * s, cx = SCR.x + SCR.w / 2 + (c.x || 0), cy = SCR.y + SCR.h / 2 + (c.y || 0); return { x: cx - w / 2, y: cy - h / 2, w, h, cx, cy }; }
 /* 너비 맞춤: 사진 너비 = 화면 너비. 화면보다 길면 위를 화면 위에 붙인다 (긴 캡처 화면용) */
 function scrFitW(c) { const ar = c.ar || 1, cw = Math.max(SCR.w, SCR.h / ar), s = SCR.w / cw, h = SCR.w * ar; return { x: 0, y: h > SCR.h ? (h - SCR.h) / 2 : 0, s }; }
 function scrPhotoSvg(p, o) { if (!scrHasPhoto(o)) return ''; const c = scrOf(o), g = scrGeom(c), src = IMG[c.img];
-  return `<clipPath id="${p}scr"><rect x="${SCR.x}" y="${SCR.y}" width="${SCR.w}" height="${SCR.h}" rx="${SCR.rx}"/></clipPath><image class="scr-ph" href="${src}" xlink:href="${src}" x="${f1(g.x)}" y="${f1(g.y)}" width="${f1(g.w)}" height="${f1(g.h)}" preserveAspectRatio="none" clip-path="url(#${p}scr)"/>`; }
+  return `<clipPath id="${p}scr"><rect x="${SCR.x}" y="${SCR.y}" width="${SCR.w}" height="${SCR.h}" rx="${SCR.rx}"/></clipPath><image class="scr-ph" href="${src}" xlink:href="${src}" x="${f1(g.x)}" y="${f1(g.y)}" width="${f1(g.w)}" height="${f1(g.h)}" preserveAspectRatio="none"${(c.a ?? 1) < 1 ? ` opacity="${f1(c.a)}"` : ''} clip-path="url(#${p}scr)"/>`; }
 const DEV_OVER = { cam: p => `<rect x="17" y="82" width="88" height="70" fill="url(#${p}gl2)"/><rect x="17" y="82" width="88" height="70" fill="none" stroke="#1C1D1F" stroke-width="1.2"/>` };
 /* 플레이어 몸체 색: 어두우면 흰 아이콘, 밝으면 검은 아이콘 */
 function plCol(o) { const bg = (o && o.pc) || '#161616', dk = lum(bg) < .3, sh = (k) => { const [r, g, b] = hex2rgb(bg); return dk ? rgb2hex(r + (255 - r) * k, g + (255 - g) * k, b + (255 - b) * k) : rgb2hex(r * (1 - k), g * (1 - k), b * (1 - k)); };
@@ -2280,28 +2283,28 @@ const DEV_TEXTS = { player: o => { const K = plCol(o), tx = (o && o.tx) || {}, L
     if (tx.artist) L.push([22, tx.song ? 158.5 : 154, cutT(tx.artist, 23), 4.8, 400, K.tx]);
     return L; },
   cam: () => [[120.5, 76, 'W', 4, 400, '#55585D'], [144, 76, 'T', 4, 400, '#55585D'], [122, 104.4, 'MENU', 2.9, 400, '#5F6267', 'middle'], [138, 121.6, 'FUNC', 2.6, 400, '#5F6267', 'middle'], [138, 124.4, 'SET', 2.6, 400, '#5F6267', 'middle']],
-  phone: o => { const tx = o.tx || {}, a = phoneApp(o), L = [[37.5, 21.9, cutT(tx.clock || '9:41', 6), 4.8, 700, '#111111']];
+  phone: o => { const tx = o.tx || {}, a = phoneApp(o), L = [[37.5, 21.9, cutT(tx.clock || '9:41', 6), 4.8, 700, sbarCol(o)]];
     if (tx.call) { const c = callPos(tx); L.push([c.x + 4.6, 21.0, c.t, 3.3, 500, '#FFFFFF']); }
-    if (a === 'kakao') { L.push([43.5, 36.05, cutT(tx.imName || '이름', 12), 4.6, 500, '#191919']); L.push([49.5, 197.2, cutT(tx.imIn || '메시지 입력', 18), 3.7, 400, tx.imIn ? '#191919' : '#A0A0A0']); }
-    if (a === 'line') { L.push([43.5, 36.15, cutT(tx.imName || '이름', 11), 4.6, 700, '#1C1C1C']); L.push([66, 196.4, cutT(tx.imIn || 'Aa', 14), 3.4, 400, tx.imIn ? '#151515' : '#9A9DA3']); }
-    if (a === 'imsg') { L.push([83.5, 44.6, cutT(tx.imName || '이름', 10) + ' ›', 3.4, 500, '#111111', 'middle']);
+    if (a === 'kakao') { L.push([43.5, 36.05, cutT(tx.imName || '이름', 12), 4.6, 500, hbarDk(o) ? '#F2F2F2' : '#191919']); L.push([49.5, 197.2, cutT(tx.imIn || '메시지 입력', 18), 3.7, 400, tx.imIn ? '#191919' : '#A0A0A0']); }
+    if (a === 'line') { L.push([43.5, 36.15, cutT(tx.imName || '이름', 11), 4.6, 700, hbarDk(o) ? '#F2F2F2' : '#1C1C1C']); L.push([66, 196.4, cutT(tx.imIn || 'Aa', 14), 3.4, 400, tx.imIn ? '#151515' : '#9A9DA3']); }
+    if (a === 'imsg') { L.push([83.5, 44.6, cutT(tx.imName || '이름', 10) + ' ›', 3.4, 500, hbarDk(o) ? '#FFFFFF' : '#111111', 'middle']);
       L.push([51.2, 193.1, cutT(tx.imIn || 'Message', 24), 4, 400, tx.imIn ? '#111111' : '#8E8E93']); }
     return L; } };
 /* 휴대폰 · 카톡 화면: 위(뒤로 · 이름 · 검색 · 메뉴) + 아래(＋ · 둥근 입력창 · 이모티콘 · #) */
-function kakaoPhoneSvg(o) { const bg = o.appBg ? APP_BG.kakao : '#FFF', ink = '#191919';
-  return `<path d="M32.5 23H134.5V43H32.5Z" fill="${bg}"/><rect x="32.5" y="11.5" width="102" height="20" rx="11.5" fill="${bg}"/><rect x="68.5" y="16.7" width="30" height="7" rx="3.5" fill="#000"/>${phoneIcons('#111')}
-<g transform="translate(0 -5)"><path d="M39.5 36.6 l-2.6 2.6 2.6 2.6" fill="none" stroke="${ink}" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round"/>
-<g fill="none" stroke="${ink}" stroke-width=".65" stroke-linecap="round"><circle cx="115.5" cy="38.6" r="2.2"/><path d="M117.1 40.2 l1.6 1.6"/><path d="M124.3 37h5.2M124.3 39.2h5.2M124.3 41.4h5.2"/></g></g>
+function kakaoPhoneSvg(o) { const dk = hbarDk(o), bg = dk ? '#1E1E1E' : o.appBg ? APP_BG.kakao : '#FFF', ink = '#191919', hi = dk ? '#F2F2F2' : ink;
+  return `<path d="M32.5 23H134.5V43H32.5Z" fill="${bg}"/><rect x="32.5" y="11.5" width="102" height="20" rx="11.5" fill="${bg}"/><rect x="68.5" y="16.7" width="30" height="7" rx="3.5" fill="#000"/>${phoneIcons(sbarCol(o))}
+<g transform="translate(0 -5)"><path d="M39.5 36.6 l-2.6 2.6 2.6 2.6" fill="none" stroke="${hi}" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="none" stroke="${hi}" stroke-width=".65" stroke-linecap="round"><circle cx="115.5" cy="38.6" r="2.2"/><path d="M117.1 40.2 l1.6 1.6"/><path d="M124.3 37h5.2M124.3 39.2h5.2M124.3 41.4h5.2"/></g></g>
 <path d="M32.5 187H134.5V200a11.5 11.5 0 0 1 -11.5 11.5H44a11.5 11.5 0 0 1 -11.5 -11.5Z" fill="#FFF"/>
 <path d="M38.8 192.6v5.2M36.2 195.2h5.2" stroke="${ink}" stroke-width=".65" stroke-linecap="round"/>
 <rect x="45.5" y="190.6" width="74" height="9.2" rx="4.6" fill="#F2F2F2"/><circle cx="115" cy="195.2" r="3.4" fill="#FFF"/>
 <g fill="none" stroke="${ink}" stroke-width=".45"><circle cx="115" cy="195.2" r="2.2"/><path d="M114 195.8a1.2 1.2 0 0 0 2 0"/></g><circle cx="114.2" cy="194.6" r=".28" fill="${ink}"/><circle cx="115.8" cy="194.6" r=".28" fill="${ink}"/>
 <text x="127.6" y="197.3" font-size="5.2" font-weight="700" text-anchor="middle" fill="${ink}" font-family="sans-serif">#</text>`; }
 /* 휴대폰 · 라인 화면(새 디자인): 위(대화방 색 · 뒤로 · 이름 · 검색 · 전화 · 메뉴) + 아래(＋ · 카메라 · 사진 · Aa 입력 · 마이크) */
-function linePhoneSvg(o) { const top = o.appBg ? APP_BG.line : '#FFF', ink = '#1C1C1C', g = '#7D8696';
-  return `<path d="M32.5 23H134.5V45H32.5Z" fill="${top}"/><rect x="32.5" y="11.5" width="102" height="20" rx="11.5" fill="${top}"/><rect x="68.5" y="16.7" width="30" height="7" rx="3.5" fill="#000"/>${phoneIcons('#111')}
-<g transform="translate(0 -5)"><path d="M39.6 36.4 l-2.7 2.7 2.7 2.7" fill="none" stroke="${ink}" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round"/>
-<g fill="none" stroke="${ink}" stroke-width=".55" stroke-linecap="round" stroke-linejoin="round"><circle cx="106.5" cy="38.6" r="2.4"/><path d="M106.5 37.3v1.3l.9.6M108.3 40.4l1.4 1.4"/>
+function linePhoneSvg(o) { const dk = hbarDk(o), top = dk ? '#1E1E1E' : o.appBg ? APP_BG.line : '#FFF', ink = '#1C1C1C', hi = dk ? '#F2F2F2' : ink, g = '#7D8696';
+  return `<path d="M32.5 23H134.5V45H32.5Z" fill="${top}"/><rect x="32.5" y="11.5" width="102" height="20" rx="11.5" fill="${top}"/><rect x="68.5" y="16.7" width="30" height="7" rx="3.5" fill="#000"/>${phoneIcons(sbarCol(o))}
+<g transform="translate(0 -5)"><path d="M39.6 36.4 l-2.7 2.7 2.7 2.7" fill="none" stroke="${hi}" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="none" stroke="${hi}" stroke-width=".55" stroke-linecap="round" stroke-linejoin="round"><circle cx="106.5" cy="38.6" r="2.4"/><path d="M106.5 37.3v1.3l.9.6M108.3 40.4l1.4 1.4"/>
 <path d="M113.6 36.6c-.7.4-.6 1.4 0 2.4.8 1.4 1.9 2.4 3.1 2.8.8.3 1.4 0 1.6-.6l-1.3-1-.8.6c-.9-.4-1.5-1.1-1.9-2l.6-.7-.9-1.4z"/><path d="M124.4 37h5.2M124.4 39.2h5.2M124.4 41.4h5.2"/></g></g>
 <path d="M32.5 186H134.5V200a11.5 11.5 0 0 1 -11.5 11.5H44a11.5 11.5 0 0 1 -11.5 -11.5Z" fill="#FFF"/>
 <g fill="none" stroke="${ink}" stroke-width=".5" stroke-linecap="round" stroke-linejoin="round"><path d="M38 192.5v5.6M35.2 195.3h5.6"/>
@@ -2321,9 +2324,10 @@ function phoneIcons(c) { return `<g transform="translate(111.4 17.5) scale(.7)">
 function imsPhoneSvg(p, o) { const src = o.av && IMG[o.av], cx = 83.5, cy = 35, r = 5.4;
   const av = src ? `<clipPath id="${p}ima"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath><image href="${src}" xlink:href="${src}" x="${cx - r}" y="${cy - r}" width="${2 * r}" height="${2 * r}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${p}ima)"/>`
     : `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#A5AAB3"/><circle cx="${cx}" cy="${cy - 1.6}" r="2.3" fill="#fff"/><path d="M${cx - 4} ${cy + 4.6}c1-2.8 7-2.8 8 0" fill="#fff"/>`;
-  return `<path d="M32.5 23 V30 H134.5 V23 Z M32.5 30 H134.5 V47 H32.5 Z" fill="#F6F6F6"/><rect x="32.5" y="11.5" width="102" height="20" rx="11.5" fill="#F6F6F6"/><rect x="68.5" y="16.7" width="30" height="7" rx="3.5" fill="#000"/>
-<g transform="translate(111.4 17.5) scale(.7)"><rect x="0" y="4.5" width="1.4" height="2.2" rx=".4" fill="#111"/><rect x="2" y="3.3" width="1.4" height="3.4" rx=".4" fill="#111"/><rect x="4" y="2" width="1.4" height="4.7" rx=".4" fill="#111"/><rect x="6" y=".6" width="1.4" height="6.1" rx=".4" fill="#111"/><g fill="none" stroke="#111" stroke-width=".95" stroke-linecap="round"><path d="M9.2 2.9a5.2 5.2 0 0 1 7 0"/><path d="M10.7 4.5a2.9 2.9 0 0 1 4 0"/></g><circle cx="12.7" cy="6.1" r=".75" fill="#111"/><rect x="18" y=".9" width="7.2" height="5.2" rx="1.6" fill="none" stroke="#111" stroke-opacity=".45" stroke-width=".7"/><rect x="19" y="1.9" width="5.2" height="3.2" rx=".9" fill="#111"/></g>
-<rect x="32.5" y="47" width="102" height=".3" fill="#D1D1D6"/>
+  const hb = hbarDk(o) ? '#1C1C1E' : '#F6F6F6';
+  return `<path d="M32.5 23 V30 H134.5 V23 Z M32.5 30 H134.5 V47 H32.5 Z" fill="${hb}"/><rect x="32.5" y="11.5" width="102" height="20" rx="11.5" fill="${hb}"/><rect x="68.5" y="16.7" width="30" height="7" rx="3.5" fill="#000"/>
+${phoneIcons(sbarCol(o))}
+<rect x="32.5" y="47" width="102" height=".3" fill="${hbarDk(o) ? '#38383A' : '#D1D1D6'}"/>
 <path d="M40.6 31.4 l-3.4 3.6 3.4 3.6" fill="none" stroke="#0A84FF" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round"/>${av}
 <g fill="none" stroke="#0A84FF" stroke-width=".6" stroke-linejoin="round"><rect x="121" y="32.6" width="6.6" height="5" rx="1.3"/><path d="M127.6 34.3 l2.6-1.5 v4.6 l-2.6-1.5"/></g>
 <path d="M32.5 184 H134.5 V200 a11.5 11.5 0 0 1 -11.5 11.5 H44 a11.5 11.5 0 0 1 -11.5 -11.5 Z" fill="#F6F6F6"/><rect x="32.5" y="184" width="102" height=".3" fill="#D1D1D6"/>
@@ -4485,19 +4489,29 @@ function frameSizeRows(B, who) { const base = who + '.g.', g = S[who].g || {}, d
   B.append(row('높이', chipsEl([['auto', '본문에 맞게'], ['fix', '직접']], g.h === 'auto' ? 'auto' : 'fix', v => { set(base + 'h', v === 'auto' ? 'auto' : .8); setTimeout(reopen, 0); })));
   if (g.h !== 'auto') B.append(row('', slider(base + 'h', .2, 1, .01, pct)), h('p', { class: 'hint' }, '높이를 정하면 글이 넘칠 때 글씨를 줄여요.'));
 }
-/* 휴대폰 화면 사진 넣기 · 바꾸기: 바꿀 때는 위치 · 크기를 그대로 둔다 */
+/* 휴대폰 화면 배경 사진 넣기 · 바꾸기: 바꿀 때는 위치 · 크기를 그대로 둔다. src = 자르기 전 원본 */
 async function scrPickPhoto() { const f = await pickFile(); if (!f) return; let url; try { url = await readImage(f, 2000); } catch (_) { return toast('사진을 읽지 못했어요', 'err'); }
   let ar = 1; try { const im = await loadImgEl(url); ar = (im.naturalHeight || 1) / (im.naturalWidth || 1); } catch (_) {}
-  checkpoint(); const old = S.tpl.scr || {}, had = old.bg === 'photo' && old.img; S.tpl.scr = Object.assign({ x: 0, y: 0, s: 1 }, had ? old : {}, { bg: 'photo', img: putImage(url), ar });
-  persist(); renderAll(); if (LY.on) { LY.sel = { t: 'scr' }; drawLySel(); } if (SHEET.cur === 'card') setTimeout(reopen, 0); toast(had ? '사진을 바꿨어요 · 자리는 그대로예요' : '화면 사진을 넣었어요 · 배치에서 옮기고 키워요'); }
+  checkpoint(); const old = S.tpl.scr || {}, had = old.bg === 'photo' && old.img, id = putImage(url); S.tpl.scr = Object.assign({ x: 0, y: 0, s: 1, a: 1 }, had ? old : {}, { bg: 'photo', img: id, src: id, ar });
+  persist(); renderAll(); if (LY.on) { LY.sel = { t: 'scr' }; drawLySel(); } if (SHEET.cur === 'card' || SHEET.cur === 'scrbg') setTimeout(reopen, 0); toast(had ? '사진을 바꿨어요 · 자리는 그대로예요' : '화면 배경을 넣었어요 · 배치에서 옮기고 키워요'); }
+function scrCrop() { const c = S.tpl.scr || {}, src = IMG[c.src] || IMG[c.img]; if (!src) return;
+  openCrop(src, { shape: 'free' }, async out => { let ar = c.ar; try { const im = await loadImgEl(out); ar = im.naturalHeight / Math.max(1, im.naturalWidth); } catch (_) {}
+    checkpoint(); const keep = c.src || c.img; Object.assign(S.tpl.scr, { img: putImage(out), src: keep, ar }); persist(); renderAll(); if (LY.on) drawLySel(); if (SHEET.cur) setTimeout(reopen, 0); toast('잘랐어요'); }); }
+const scrSet = (fn, live) => { if (!live) checkpoint(); S.tpl.scr = S.tpl.scr || {}; fn(S.tpl.scr); persist(); renderAll(); if (!live) setTimeout(reopen, 0); };
 function scrRows(B, T) { const c = T.scr || {}, cur = c.bg === 'photo' && IMG[c.img] ? 'photo' : c.bg === 'color' ? 'color' : 'none';
-  const setBg = v => { checkpoint(); S.tpl.scr = Object.assign({}, S.tpl.scr || {}, { bg: v }); if (v === 'color' && !S.tpl.scr.c) S.tpl.scr.c = '#F3F2EE'; persist(); renderAll(); setTimeout(reopen, 0); if (v === 'photo' && !IMG[S.tpl.scr.img]) scrPickPhoto(); };
-  B.append(row('화면 배경', chipsEl([['none', '흰색'], ['color', '색'], ['photo', '사진']], cur, setBg)));
-  if (cur === 'color') B.append(row('', swRowS(c.c || '#F3F2EE', [['#F3F2EE', '연회색'], ['#151515', '검정'], ['#F3D9E2', '분홍'], ['#DCE6F2', '하늘']], (v, live) => { S.tpl.scr.c = v || '#FFFFFF'; persist(); renderAll(); if (!live) setTimeout(reopen, 0); })));
-  if (cur === 'photo') { B.append(row('', h('button', { class: 'btn-sm', onclick: () => scrPickPhoto() }, '사진 바꾸기'), h('button', { class: 'btn-sm', onclick: () => { closeSheet(); setLy(true); LY.sel = { t: 'scr' }; drawLySel(); toast('끌어서 옮기고 모서리로 크기를 맞춰요'); } }, '위치 · 크기 맞추기'),
-      h('button', { class: 'btn-sm', onclick: () => { checkpoint(); Object.assign(S.tpl.scr, { x: 0, y: 0, s: 1 }); persist(); renderAll(); toast('화면에 꽉 채웠어요'); } }, '꽉 채우기'),
-      h('button', { class: 'btn-sm', onclick: () => { checkpoint(); Object.assign(S.tpl.scr, scrFitW(S.tpl.scr)); persist(); renderAll(); toast('화면 너비에 맞췄어요'); } }, '너비 맞춤')),
-    h('p', { class: 'hint' }, '배치에서 휴대폰을 누르고 \'배경 편집\'을 고르면 끌어서 옮기고 모서리로 키우거나 줄일 수 있어요. 화면 밖은 잘려 보여요.')); } }
+  const setBg = v => { scrSet(s => { s.bg = v; if (v === 'color' && !s.c) s.c = '#F3F2EE'; }); if (v === 'photo' && !IMG[(S.tpl.scr || {}).img]) scrPickPhoto(); };
+  B.append(row('배경', chipsEl([['none', '기본'], ['color', '색'], ['photo', '사진']], cur, setBg)));
+  if (cur === 'color') B.append(row('', swRowS(c.c || '#F3F2EE', [['#F3F2EE', '연회색'], ['#151515', '검정'], ['#F3D9E2', '분홍'], ['#DCE6F2', '하늘']], (v, live) => scrSet(s => { s.c = v || '#FFFFFF'; }, live))));
+  if (cur === 'photo') {
+    B.append(row('사진', h('button', { class: 'btn-sm', onclick: () => scrPickPhoto() }, '바꾸기'), h('button', { class: 'btn-sm', onclick: () => scrCrop() }, '자르기'),
+      h('button', { class: 'btn-sm', onclick: () => { closeSheet(); setLy(true); LY.sel = { t: 'scr' }; drawLySel(); toast('끌어서 옮기고 모서리로 크기를 맞춰요'); } }, '위치 · 크기')),
+      row('맞추기', h('button', { class: 'btn-sm', onclick: () => scrSet(s => Object.assign(s, { x: 0, y: 0, s: 1 })) }, '꽉 채우기'), h('button', { class: 'btn-sm', onclick: () => scrSet(s => Object.assign(s, scrFitW(s))) }, '너비 맞춤')),
+      row('불투명도', rngS(c.a ?? 1, .1, 1, .05, v => scrSet(s => { s.a = v; }, true), v => Math.round(v * 100) + '%')),
+      h('p', { class: 'hint' }, '배치에서 휴대폰을 누르고 \'배경 편집\'을 고르면 끌어서 옮기고 모서리로 키우거나 줄일 수 있어요. 화면 밖은 잘려 보여요.' + (phoneApp(T) ? ' 메신저 화면에서는 위 · 아래 막대 사이에 보여요.' : ''))); }
+  const app = !!phoneApp(T), key = app ? 'hbar' : 'sbar', curB = app ? (T.hbar === 'dark' ? 'dark' : 'light') : (T.sbar === 'light' ? 'light' : 'dark');
+  B.append(row('상단바', chipsEl(app ? [['light', '흰색'], ['dark', '검정']] : [['dark', '검정 글씨'], ['light', '흰 글씨']], curB, v => { checkpoint(); S.tpl[key] = v; persist(); renderAll(); setTimeout(reopen, 0); })),
+    h('p', { class: 'hint' }, app ? '위 막대(이름 · 시간 줄) 색이에요. 글씨는 반대색으로 바뀌어요.' : '시간 · 신호 · 배터리 색이에요. 어두운 사진 위에는 흰 글씨가 잘 보여요.'));
+}
 function tplSheet(B) {
   const T = S.tpl, upd = (k, v) => { set('tpl.' + k, v); setTimeout(reopen, 0); };
   /* 틀 종류를 바꾸면 기본 여백: 카드형 바깥 50 · 글 35 / 기기형(플레이어 · 디카 · 휴대폰) 24 · 16 */
@@ -4509,7 +4523,7 @@ function tplSheet(B) {
   if (T.id === 'phone') { B.append(row('테두리', chipsEl([['black', '블랙'], ['silver', '실버'], ['white', '화이트']], T.bezel, v => upd('bezel', v))),
     row('화면', chipsEl([['plain', '빈 화면'], ['imsg', '메시지'], ['kakao', '카톡'], ['line', '라인']], phoneApp(T) || 'plain', v => { checkpoint(); S.tpl.app = v === 'plain' ? null : v; S.tpl.ims = v === 'imsg'; persist(); renderAll(); setTimeout(reopen, 0); if (v !== 'plain') askApp3(v, 'phone'); })));
     if (phoneApp(T)) imsRows(B, { ...(T.tx || {}), name: (T.tx || {}).imName, av: T.av }, (k, v, live) => k === 'av' ? set('tpl.av', v) : set('tpl.tx.' + (k === 'name' ? 'imName' : k), v, { merge: !!live }), false, phoneApp(T));
-    else { B.append(row('시간', tx('clock', '9:41', 8))); scrRows(B, T); } }
+    else B.append(row('시간', tx('clock', '9:41', 8))); }
   if (T.id === 'player') B.append(row('플레이어 색', swRowS(T.pc || '#161616', [['#161616', '블랙'], ['#FAFAF8', '화이트'], ['#F3D9E2', '핑크'], ['#DCE6F2', '하늘']], (v, live) => { set('tpl.pc', v || '#161616', { merge: live }); if (!live) setTimeout(reopen, 0); })),
     row('노래 제목', tx('song', '노래 제목 (비우면 안 보여요)', 30)), row('가수', tx('artist', '가수 이름', 30)),
     row('판 채우기', tog('tpl.fill')), h('p', { class: 'hint' }, '켜면 판 전체를 플레이어 색으로 채워요(판 배경 대신).'));
@@ -4537,6 +4551,7 @@ function tplSheet(B) {
         row('거리', rngS(sd.dist, 0, 30, 1, v => su('dist', v, true), px)), row('색', swRowS(sd.sc, [['#000000', '검정'], ['#5B4636', '갈색'], ['#3E5C8C', '남색'], ['#B08A33', '금']], (v, live) => su('sc', v || '#000000', live)))); }
     aniSheetRows(B);
   }
+  if (T.id === 'phone') { B.append(h('div', { class: 'divider' }), h('div', { class: 'sec-t' }, '화면 배경')); scrRows(B, T); }
   B.append(h('div', { class: 'divider' }), h('div', { class: 'sec-t' }, '틀 크기 · 여백'));
   frameSizeRows(B, 'tpl');
   B.append(row('글 넘칠 때', chipsEl([['scroll', '스크롤'], ['shrink', '줄이기'], ['pages', '여러 장'], ['keep', '그대로']], tplFit(), v => { set('tpl.fit', v); if (v === 'pages' && S.pages.mode !== 'auto') set('pages.mode', 'auto', { merge: true }); setTimeout(reopen, 0); })),
@@ -4548,7 +4563,8 @@ SHEETS.frame = (B) => {
   if (!tplOn()) return B.append(h('p', { class: 'hint' }, '템플릿(배경 › 템플릿)을 켜면 여기서 크기와 여백을 정해요.'));
   if (tplOn()) { B.append(h('div', { class: 'sec-t' }, '템플릿 · ' + FRAMES[S.tpl.id].name)); frameSizeRows(B, 'tpl'); }
 };
-Object.assign(SHEET_TITLE, { frame: '틀 크기 · 여백' });
+SHEETS.scrbg = (B) => { if (!tplOn() || S.tpl.id !== 'phone') return B.append(h('p', { class: 'hint' }, '휴대폰 템플릿에서 쓸 수 있어요.')); scrRows(B, S.tpl); };
+Object.assign(SHEET_TITLE, { frame: '틀 크기 · 여백', scrbg: '화면 배경' });
 
 /* ═══════════ 색 고르기 창 (기본 색상창 대신) ═══════════ */
 const PK = { h: 0, s: 0, v: 0, init: null, live: null, done: null };
@@ -4855,15 +4871,25 @@ async function rasterizeSvgs(scale) {
        이 svg는 곧 그림(img)으로 바뀌고, 저장이 끝나면 판을 다시 그리므로 화면의 svg에서 빼도 괜찮다 */
     const vb = svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.width ? svg.viewBox.baseVal : { x: 0, y: 0, width: w, height: hh };
     const kx = w * k / vb.width, ky = hh * k / vb.height, root = svg.getScreenCTM && svg.getScreenCTM();
+    /* 휴대폰 화면 사진은 틀 그림 '사이'(화면 바탕 위 · 상단바 아래)에 있어야 한다: 자리를 표시해 두고 그림을 둘로 나눠 그 사이에 사진을 넣는다 */
+    { const sp = svg.querySelector('image.scr-ph'); if (sp) { const mk = document.createElementNS('http://www.w3.org/2000/svg', 'g'); mk.setAttribute('data-cut', '1'); sp.before(mk); } }
     const pics = svg.querySelector('image') ? svgPhotos(svg, el => { let m = null; try { m = root && el.getScreenCTM ? root.inverse().multiply(el.getScreenCTM()) : null; } catch (_) {}
       return (x, y) => { const X = m ? m.a * x + m.c * y + m.e : x, Y = m ? m.b * x + m.d * y + m.f : y; return [(X - vb.x) * kx, (Y - vb.y) * ky]; }; }) : [];
     const cl = svg.cloneNode(true); cl.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
     if (!cl.getAttribute('viewBox')) cl.setAttribute('viewBox', `0 0 ${w} ${hh}`);
     cl.setAttribute('width', Math.round(w * k)); cl.setAttribute('height', Math.round(hh * k)); cl.removeAttribute('style'); cl.removeAttribute('class');
-    const col = getComputedStyle(svg).color, str = new XMLSerializer().serializeToString(cl).replace(/currentColor/g, col);
+    const col = getComputedStyle(svg).color, ser = n => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(n).replace(/currentColor/g, col));
+    /* 표시 앞(A) · 뒤(B)로 자르기: 정의(defs · clipPath …)는 양쪽에 남긴다 */
+    const KEEP = /^(defs|clippath|lineargradient|radialgradient|filter|mask|pattern|style)$/i;
+    const cut = (root, after) => { const mk = root.querySelector('[data-cut]'); if (!mk) return root;
+      for (let n = mk; n && n !== root; n = n.parentNode) { let sb = after ? n.nextSibling : n.previousSibling; while (sb) { const nx = after ? sb.nextSibling : sb.previousSibling; if (after || !(sb.tagName && KEEP.test(sb.tagName))) sb.remove(); sb = nx; } }
+      mk.remove(); return root; };
+    const hasCut = !!cl.querySelector('[data-cut]'), midP = pics.filter(p => p.mid), restP = pics.filter(p => !p.mid);
     try {
-      const im = await loadImgEl('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(str));
-      const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(hh * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); if (pics.length) await drawPhotos(c.getContext('2d'), pics);
+      const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(hh * k); const g2 = c.getContext('2d');
+      if (hasCut) { const A = await loadImgEl(ser(cut(cl.cloneNode(true), true))), Bm = await loadImgEl(ser(cut(cl.cloneNode(true), false)));
+        g2.drawImage(A, 0, 0, c.width, c.height); if (midP.length) await drawPhotos(g2, midP); g2.drawImage(Bm, 0, 0, c.width, c.height); if (restP.length) await drawPhotos(g2, restP); }
+      else { const im = await loadImgEl(ser(cl)); g2.drawImage(im, 0, 0, c.width, c.height); if (pics.length) await drawPhotos(g2, pics); }
       const img = document.createElement('img'); img.src = c.toDataURL('image/png'); await img.decode().catch(() => {});
       if (svg.getAttribute('class')) img.className = svg.getAttribute('class');
       img.style.cssText = svg.getAttribute('style') || ''; img.style.width = w + 'px'; img.style.height = hh + 'px'; img.style.display = 'block'; img.style.maxWidth = 'none';
@@ -5128,7 +5154,7 @@ function applyLayoutXf() {
   if (typeof syncFreeXf === 'function') syncFreeXf();
 }
 /* 휴대폰 화면 사진: 기기 좌표 → 판 좌표 (틀은 글 묶음 안에 있어 글 묶음 변형을 따른다) */
-function scrFrame() { if (!tplOn() || S.tpl.id !== 'phone' || phoneApp(S.tpl)) return null; const el = $('#flow > .fr-back[data-who="tpl"]'), P = FL && FL.plan && FL.plan.find(q => q.sp.who === 'tpl'); if (!el || !P) return null;
+function scrFrame() { if (!tplOn() || S.tpl.id !== 'phone') return null; const el = $('#flow > .fr-back[data-who="tpl"]'), P = FL && FL.plan && FL.plan.find(q => q.sp.who === 'tpl'); if (!el || !P) return null;
   const b = rawBox(el), [cx0, cy0] = FRAMES.phone.crop; return { b, k: P.k, cx0, cy0 }; }
 function scrToBoard(F, x, y) { return grpMap({ x: F.b.x + (x - F.cx0) * F.k, y: F.b.y + (y - F.cy0) * F.k }); }
 function scrGeo(which) { const F = scrFrame(); if (!F) return null; const T = S.layout.txt, kk = F.k * (T.s || 1);
@@ -5177,8 +5203,8 @@ function drawLySel() {
   box.classList.toggle('gsel', s.t === 'G');
   if (LY.multi) { B(`그룹 만들기 (${LY.multi.length})`, makeGroup, LY.multi.length > 1 ? 'on' : ''); SEP(); B('취소', () => { LY.multi = null; drawLySel(); }); }
   else if (s.t === 'G') { B('함께 고르기', () => lyStartMulti()); SEP(); B('그룹 풀기', () => { checkpoint(); S.groups = S.groups.filter(g => g.id !== s.id); LY.sel = null; afterLy(); toast('그룹을 풀었어요'); }, 'danger'); }
-  else if (s.t === 'scr') { B('사진 바꾸기', () => scrPickPhoto()); B('꽉 채우기', () => { checkpoint(); Object.assign(S.tpl.scr, { x: 0, y: 0, s: 1 }); scrPlace(); persist(); drawLySel(); }); B('너비 맞춤', () => { checkpoint(); Object.assign(S.tpl.scr, scrFitW(S.tpl.scr)); scrPlace(); persist(); drawLySel(); }); SEP(); B('다 했어요', () => { LY.sel = { t: 'grp' }; drawLySel(); }, 'on'); }
-  else if (s.t === 'grp') { if (scrFrame()) { B(scrHasPhoto(S.tpl) ? '배경 편집' : '배경 넣기', () => scrHasPhoto(S.tpl) ? (LY.sel = { t: 'scr' }, drawLySel(), toast('끌어서 옮기고 모서리로 크기를 맞춰요')) : scrPickPhoto()); SEP(); } B('템플릿', () => openSheet('card')); B('틀 크기', () => openSheet('frame')); if (!isIdent(S.layout.txt)) { SEP(); B('원래 자리', () => { checkpoint(); S.layout.txt = { ...XF0 }; afterLy(); }); } }
+  else if (s.t === 'scr') { B('설정', () => openSheet('scrbg')); B('사진 바꾸기', () => scrPickPhoto()); B('자르기', () => scrCrop()); B('꽉 채우기', () => { checkpoint(); Object.assign(S.tpl.scr, { x: 0, y: 0, s: 1 }); scrPlace(); persist(); drawLySel(); }); B('너비 맞춤', () => { checkpoint(); Object.assign(S.tpl.scr, scrFitW(S.tpl.scr)); scrPlace(); persist(); drawLySel(); }); SEP(); B('다 했어요', () => { LY.sel = { t: 'grp' }; drawLySel(); }, 'on'); }
+  else if (s.t === 'grp') { if (scrFrame()) { B(scrHasPhoto(S.tpl) ? '배경 편집' : '배경 넣기', () => scrHasPhoto(S.tpl) ? (LY.sel = { t: 'scr' }, drawLySel(), toast('끌어서 옮기고 모서리로 크기를 맞춰요')) : openSheet('scrbg')); SEP(); } B('템플릿', () => openSheet('card')); B('틀 크기', () => openSheet('frame')); if (!isIdent(S.layout.txt)) { SEP(); B('원래 자리', () => { checkpoint(); S.layout.txt = { ...XF0 }; afterLy(); }); } }
   if (!LY.multi && s.t !== 'G' && s.t !== 'scr') { mini.prepend(h('span', { class: 'sep' })); mini.prepend(h('button', { onclick: e => { e.stopPropagation(); lyStartMulti(); } }, '함께 고르기')); }
   if (LY.multi || s.t === 'G' || s.t === 'grp' || s.t === 'scr') {}
   else if (s.t === 'para') { B('전체로 옮기기', () => setLyMode('all')); if (!isIdent(S.layout.para[s.k])) { SEP(); B('원래 자리', () => { checkpoint(); delete S.layout.para[s.k]; afterLy(); }); } }
@@ -5419,7 +5445,7 @@ async function libLoad() {
   LIB.loaded = true;
 }
 function snapshotDoc() { const st = JSON.parse(JSON.stringify(S)); delete st.ui; return st; }
-function docRefs(st) { return [st.bg && st.bg.image && st.bg.image.id, ...(st.chars || []).flatMap(c => [c.av && c.av.img, c.av && c.av.src]), ...stkRefs(st), st.tpl && st.tpl.av, st.tpl && st.tpl.scr && st.tpl.scr.img].filter(Boolean); }
+function docRefs(st) { return [st.bg && st.bg.image && st.bg.image.id, ...(st.chars || []).flatMap(c => [c.av && c.av.img, c.av && c.av.src]), ...stkRefs(st), st.tpl && st.tpl.av, st.tpl && st.tpl.scr && st.tpl.scr.img, st.tpl && st.tpl.scr && st.tpl.scr.src].filter(Boolean); }
 function cleanLine(t) { return t.replace(/^["“”'‘’「『*\s]+|["“”'’」』*\s]+$/g, ''); }
 function docTitle() {
   if (S.title.on && S.title.text.trim()) return S.title.text.trim().slice(0, 40);
