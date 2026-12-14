@@ -1126,7 +1126,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-126';
+const APP_VER = 'p2d-127';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -4815,6 +4815,7 @@ function splitGraphemes(str) {
   return out;
 }
 function blockOf(node) { let el = node.nodeType === 3 ? node.parentElement : node; const f = F(); while (el && el !== f) { if (getComputedStyle(el).display !== 'inline') return el; el = el.parentElement; } return el || f; }
+const spanMeasure = () => window.__spanMeasure != null ? !!window.__spanMeasure : document.documentElement.classList.contains('no-ulo');   // 사파리 · iOS
 function freezeTextLayout() {
   const k = scaleK(), plans = [], boxes = [];
   F().querySelectorAll('.bub, .bub-row, .bub-col, .bub-face, .bub-name, .bub-time, .bub-meta, .bub-line, .log-head, .tl-head, .q-body').forEach(el => boxes.push([el, Math.round(el.getBoundingClientRect().width * k * 100) / 100]));
@@ -4823,6 +4824,17 @@ function freezeTextLayout() {
     while (tn = walker.nextNode()) { if (tn.textContent && !tn.parentElement.closest('svg')) nodes.push(tn); }
     if (!nodes.length) return;
     const rng = document.createRange(), met = [];
+    if (spanMeasure()) {
+      /* 사파리: 글자 하나짜리 범위(range)의 위치가 실제 그려진 자리와 어긋날 때가 있다('데 미안', 'Nobodyowns').
+         글자마다 보이지 않는 인라인 상자로 잠깐 감싸 그 상자의 자리를 재고, 재고 나면 원래 글로 되돌린다 (줄바꿈 · 양쪽 정렬은 그대로) */
+      const wraps = [];
+      for (const node of nodes) { const chars = splitGraphemes(node.textContent), frag = document.createDocumentFragment(), sp = [];
+        for (const ch of chars) { const e = document.createElement('span'); e.setAttribute('data-gm', '1'); e.textContent = ch; frag.appendChild(e); sp.push(e); }
+        const host = document.createElement('span'); host.setAttribute('data-gm', '1'); host.appendChild(frag); node.parentNode.replaceChild(host, node); wraps.push({ node, host, sp, chars }); }
+      for (const { node, sp, chars } of wraps) { let off = 0;
+        chars.forEach((ch, i) => { const rs = sp[i].getClientRects(), r = rs.length ? rs[rs.length - 1] : sp[i].getBoundingClientRect(); met.push({ node, off, len: ch.length, ch, left: r.left, right: r.right, top: Math.round(r.top) }); off += ch.length; }); }
+      for (const { node, host } of wraps) host.parentNode.replaceChild(node, host);
+    } else
     for (const node of nodes) { const chars = splitGraphemes(node.textContent); let off = 0;
       for (const ch of chars) { rng.setStart(node, off); rng.setEnd(node, off + ch.length); const r = charRect(rng); met.push({ node, off, len: ch.length, ch, left: r.left, right: r.right, top: Math.round(r.top) }); off += ch.length; } }
     if (!met.length) return;
