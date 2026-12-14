@@ -1126,7 +1126,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-125';
+const APP_VER = 'p2d-126';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -2267,7 +2267,8 @@ const scrOf = o => (o && o.scr) || {};
 const barOf = o => { if (!o) return 'white'; if (o.bar) return o.bar; if (phoneApp(o)) return o.hbar === 'dark' ? 'black' : 'white'; const c = scrOf(o); return c.bg === 'photo' || c.bg === 'color' ? 'clear' : 'white'; };
 const hbarDk = o => barOf(o) === 'black';
 const sbarStrip = o => { const b = barOf(o); if (b === 'clear' || (b === 'white' && phoneApp(o))) return '';   // 메신저 흰색은 원래 위 막대가 그 자리
-  return `<path d="M32 26.5V23a12 12 0 0 1 12-12H123a12 12 0 0 1 12 12V26.5Z" fill="${b === 'black' ? '#111111' : '#FFFFFF'}"/>`; };
+  /* 검정은 화면보다 살짝 크게(둥근 모서리에 흰 테두리가 비치지 않게), 흰색은 화면 크기 그대로(베젤 위로 넘치지 않게) */
+  return b === 'black' ? '<path d="M32 26.5V23a12 12 0 0 1 12-12H123a12 12 0 0 1 12 12V26.5Z" fill="#111111"/>' : '<path d="M32.5 26.5V23a11.5 11.5 0 0 1 11.5-11.5H123a11.5 11.5 0 0 1 11.5 11.5V26.5Z" fill="#FFFFFF"/>'; };
 const sbarCol = o => { const b = barOf(o); return b === 'black' ? '#FFFFFF' : b === 'white' ? '#111111' : o.sbar === 'light' ? '#FFFFFF' : '#111111'; };
 const barClr = o => barOf(o) === 'clear';
 const scrFill = o => { const c = scrOf(o); return c.bg === 'color' && c.c ? c.c : '#FFF'; };
