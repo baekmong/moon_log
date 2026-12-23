@@ -1126,7 +1126,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-127';
+const APP_VER = 'p2d-128';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -4846,7 +4846,12 @@ function freezeTextLayout() {
     const cont = n => n.parentElement && n.parentElement.closest('.pl-name, .pl-sep, .pl-body');   // 이름 · 기호 · 대사를 따로: 기호 여백이 앞 글자 폭에 들어가 두 번 잡히던 것   // 기본 모양: 이름 칸 끝 글자 폭에 이름-대사 간격이 들어가지 않게
     for (let i = 0; i < met.length; i++) { const m = met[i], nx = met[i + 1]; const same = nx && Math.abs(nx.top - m.top) <= 2 && nx.left >= m.left && cont(nx.node) === cont(m.node); m.adv = Math.round((same ? (nx.left - m.left) : Math.max(0, m.right - m.left)) * k * 100) / 100; }
     for (let i = 0; i < met.length; i++) { if (!met[i].lineStart) continue; let j = i - 1; while (j >= 0 && (met[j].ch === ' ' || met[j].ch === '\t')) { met[j].skip = true; j--; } }
-    const byNode = new Map(); met.forEach(m => { if (!byNode.has(m.node)) byNode.set(m.node, []); byNode.get(m.node).push(m); });
+    /* 말줄임표(…)가 이어지면 한 칸으로 묶어 한 번에 그린다: 따로 그리면 iOS 저장본에서 이음새 점 간격이 틀어진다 */
+    const ELL = /^[\u2026\u22EF\u2025]$/;
+    for (let i = 0; i < met.length; i++) { const m = met[i]; if (m.skip || m.merged || !ELL.test(m.ch)) continue;
+      for (let j = i + 1; j < met.length; j++) { const nx = met[j]; if (!ELL.test(nx.ch) || nx.node !== m.node || nx.lineStart || nx.needBr || Math.abs(nx.top - m.top) > 2) break;
+        m.ch += nx.ch; m.len += nx.len; m.adv = Math.round((m.adv + nx.adv) * 100) / 100; nx.merged = true; } }
+    const byNode = new Map(); met.forEach(m => { if (m.merged) return; if (!byNode.has(m.node)) byNode.set(m.node, []); byNode.get(m.node).push(m); });
     byNode.forEach((items, node) => plans.push({ node, items }));
   });
   if (!plans.length) return false;
