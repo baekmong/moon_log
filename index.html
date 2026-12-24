@@ -865,6 +865,7 @@ body.in-intro .xm-bub{display:none}.xm-bub.out{opacity:0;pointer-events:none}
 .xm-tog.on i{background:#3FA36B}.xm-tog.on i:after{left:17px}
 .xm-hint{font-size:12px;color:#A9AFC2;margin:0;line-height:1.5}
 body.xm-on .dock{display:none!important}
+.xm-hint.star{color:#F4D27A;font-weight:600}
 
 </style>
 </head>
@@ -1165,7 +1166,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-132';
+const APP_VER = 'p2d-133';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -5904,7 +5905,7 @@ const XSHAPE = [['circle', '동그라미'], ['square', '네모'], ['heart', '하
 const T5 = [[42, 128, 56, 5], [88, 190, 82, 6], [140, 250, 100, 7], [190, 298, 114, 8]];
 
 function xmDefault() {
-  return { bg: 'a1', snow: true, tsnow: false, light: 'warm', nid: 6, items: [
+  return { bg: 'a1', snow: true, tsnow: false, light: 'warm', star: false, nid: 6, items: [
     { id: 1, shape: 'circle', col: 0, convex: true, tint: .55, x: 118, y: 150, s: 11, r: 0 },
     { id: 2, shape: 'circle', col: 1, convex: true, tint: .55, x: 196, y: 212, s: 12, r: 0 },
     { id: 3, shape: 'star', col: 1, convex: true, tint: .55, x: 104, y: 262, s: 12, r: -.15 },
@@ -6024,9 +6025,14 @@ const XIMG = new Map();
 async function xmLoadImgs() { for (const it of xm().items) if (it.img && IMG[it.img] && !XIMG.has(it.img)) { try { const im = await loadImgEl(IMG[it.img]); XIMG.set(it.img, im); } catch (_) {} } }
 function xmHasAlpha(im) { try { const c = document.createElement('canvas'), w = c.width = Math.min(96, im.naturalWidth), hh = c.height = Math.min(96, im.naturalHeight); const g = c.getContext('2d'); g.drawImage(im, 0, 0, w, hh); const d = g.getImageData(0, 0, w, hh).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] < 200) n++; return n > d.length / 4 * .04; } catch (_) { return false; } }
 
+/* ---------- 꼭대기 별: 처음엔 바닥에 놓여 있고, 끌어 올리면 트리 완성 ---------- */
+const XSTAR_TOP = { x: XOX + 125, y: XOY + T5[0][0] - 12 }, XSTAR_BASE = { x: 262, y: 368 };
+function xmStarPath(g, x, y, R) { g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? R * .44 : R; g[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * r, y + Math.sin(a) * r); } g.closePath(); }
+function xmStar(g, x, y, R, glow) { if (glow) { const rg = g.createRadialGradient(x, y, R * .3, x, y, R * 2.2); rg.addColorStop(0, `rgba(255,226,140,${Math.min(1, glow * 2.4)})`); rg.addColorStop(1, 'rgba(255,226,140,0)'); g.fillStyle = rg; g.beginPath(); g.arc(x, y, R * 2.2, 0, 7); g.fill(); }
+  const gr = g.createLinearGradient(x - R, y - R, x + R, y + R); gr.addColorStop(0, '#FFF1B8'); gr.addColorStop(.5, '#F4D27A'); gr.addColorStop(1, '#C99A2E'); g.fillStyle = gr; xmStarPath(g, x, y, R); g.fill(); g.strokeStyle = 'rgba(120,80,10,.35)'; g.lineWidth = .8; g.stroke(); }
 /* ---------- 장면 그리기 ---------- */
 const XSNOW = []; function xmSnowInit() { XSNOW.length = 0; for (let i = 0; i < 70; i++) XSNOW.push({ x: Math.random() * XW, y: Math.random() * XH, r: .7 + Math.random() * 1.6, v: .18 + Math.random() * .45, p: Math.random() * 6 }); }
-function xmDraw(g, sc, tick) {
+function xmDraw(g, sc, tick, live) {
   const X = xm(), B = XBG[X.bg] || XBG.a1;
   g.save(); g.scale(sc, sc);
   g.fillStyle = B.bg; g.fillRect(0, 0, XW, XH);
@@ -6056,11 +6062,15 @@ function xmDraw(g, sc, tick) {
   g.strokeStyle = L[1] || '#F4D27A'; g.globalAlpha = .55; g.lineWidth = 1.1; XTREE.gar.forEach(([a, b, c, d, e, f]) => { g.beginPath(); g.moveTo(a, b); g.quadraticCurveTo(c, d, e, f); g.stroke(); }); g.globalAlpha = 1;
   const ph = (tick >> 5) % 2;
   XTREE.lights.forEach(([x, y], i) => { const col = L[1] || XMULTI[i % 4], on = (i + ph) % 2 === 0; g.globalAlpha = on ? .35 : .15; g.fillStyle = col; g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill(); g.globalAlpha = on ? 1 : .55; g.beginPath(); g.arc(x, y, 2.9, 0, 7); g.fill(); }); g.globalAlpha = 1;
-  const sy = T5[0][0] - 26; g.fillStyle = '#F4D27A'; g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 6.2 : 14; g[i ? 'lineTo' : 'moveTo'](125 + Math.cos(a) * r, sy + 14 + Math.sin(a) * r); } g.closePath(); g.fill();
   g.restore();
+  if (X.star) xmStar(g, XSTAR_TOP.x, XSTAR_TOP.y, 14, live ? .18 + .1 * Math.sin(tick / 12) : .15);
   for (const it of X.items) { const bm = xmOrnBitmap(it, it.s * 2 * sc * (window.devicePixelRatio > 1 && sc < 4 ? 1.5 : 1)); const w = it.s * 2, hh = w * (bm.N + bm.CAP) / bm.N;
     g.save(); g.translate(it.x, it.y); g.rotate(it.r || 0); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 4 * sc; g.shadowOffsetY = 1.5 * sc; g.drawImage(bm.c, -it.s, -it.s - w * bm.CAP / bm.N, w, hh); g.restore(); }
   if (!B.win) snowIn(null);
+  if (live && !X.star) {   // 아직 별이 없으면: 꼭대기에 점선 자리 · 바닥에 반짝이는 별
+    g.save(); g.setLineDash([2.5, 2.5]); g.strokeStyle = `rgba(255,233,168,${.45 + .35 * Math.sin(tick / 10)})`; g.lineWidth = 1.2; xmStarPath(g, XSTAR_TOP.x, XSTAR_TOP.y, 14); g.stroke(); g.restore();
+    const p = XM.star || XSTAR_BASE, bob = XM.star ? 0 : Math.sin(tick / 14) * 2.5; xmStar(g, p.x, p.y + bob, XM.star ? 16 : 13, .25 + .15 * Math.sin(tick / 9)); }
+  if (live && XM.burst) { const t = (tick - XM.burst.t0) / 60; if (t > 1.2) XM.burst = null; else XM.burst.ps.forEach(q => { const d = 4 + q.v * t * 60, a = Math.max(0, 1 - t); g.globalAlpha = a; g.fillStyle = q.c; xmStarPath(g, XSTAR_TOP.x + Math.cos(q.a) * d, XSTAR_TOP.y + Math.sin(q.a) * d + t * t * 20, q.r); g.fill(); }); g.globalAlpha = 1; }
   g.restore();
 }
 
@@ -6082,8 +6092,8 @@ function openXmas() {
 function closeXmas() { document.body.classList.remove('xm-on'); if (SHEET.cur === 'save') closeSheet(); XM.on = false; cancelAnimationFrame(XM.raf); const pg = $('#xmPage'); if (pg) pg.hidden = true; xmSave(); }
 function xmFit() { const st = $('#xmStage'), cv = $('#xmCv'); if (!st || !cv) return; const top = 56, pan = 150, aw = Math.min(innerWidth - 24, 520), ah = innerHeight - top - pan - 20, w = Math.min(aw, ah * .75), hh = w / .75;
   st.style.width = w + 'px'; st.style.height = hh + 'px'; const d = Math.min(3, window.devicePixelRatio || 1); cv.width = Math.round(w * d); cv.height = Math.round(hh * d); cv.style.width = w + 'px'; cv.style.height = hh + 'px'; XM.k = w / XW; XM.d = d; }
-function xmRender() { const cv = $('#xmCv'); if (!cv) return; const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); xmDraw(g, XM.k * XM.d, XM.tick); xmSelBox(); }
-function xmItem() { return XM.sel ? xm().items.find(i => i.id === XM.sel) : null; }
+function xmRender() { const cv = $('#xmCv'); if (!cv) return; const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); xmDraw(g, XM.k * XM.d, XM.tick, true); xmSelBox(); }
+function xmItem() { return XM.sel ? xm().items.find(i => i.id === XM.sel) : ''; }
 function xmSelBox() { const b = $('#xmSel'), it = xmItem(); if (!b) return; if (!it) { b.hidden = true; return; } b.hidden = false; const k = XM.k, w = it.s * 2 * k;
   b.style.cssText = `left:${it.x * k - w / 2}px;top:${it.y * k - w / 2}px;width:${w}px;height:${w}px;transform:rotate(${it.r || 0}rad)`; b.classList.toggle('photo', XM.photo); }
 function xmHit(x, y) { const its = xm().items; for (let i = its.length - 1; i >= 0; i--) { const it = its[i], dx = x - it.x, dy = y - it.y, c = Math.cos(-(it.r || 0)), s = Math.sin(-(it.r || 0)), lx = dx * c - dy * s, ly = dx * s + dy * c; if (Math.abs(lx) <= it.s * 1.05 && ly >= -it.s * 1.4 && ly <= it.s * 1.05) return it; } return null; }
@@ -6097,6 +6107,7 @@ function xmBind() {
     const p = pt(e), it0 = xmItem();
     if (tgt.classList.contains('xm-rt') || tgt.classList.contains('xm-rs')) { xmSnap(); D = { mode: tgt.classList.contains('xm-rt') ? 'rot' : 'scale', it: it0, v0: { s: it0.s, r: it0.r || 0 }, d0: Math.hypot(p.x - it0.x, p.y - it0.y), a0: Math.atan2(p.y - it0.y, p.x - it0.x) }; return; }
     if (XM.photo && it0) { xmSnap(); D = { mode: 'pan', it: it0, p0: p, v0: { px: it0.px || 0, py: it0.py || 0 } }; return; }
+    if (!xm().star) { const sp = XSTAR_BASE; if (Math.hypot(p.x - sp.x, p.y - sp.y) < 22) { XM.sel = null; XM.photo = false; xmPanel(); XM.star = { x: p.x, y: p.y }; D = { mode: 'star' }; return; } }
     const it = xmHit(p.x, p.y);
     if (!it) { if (XM.sel) { XM.sel = null; XM.photo = false; xmPanel(); } return; }
     const now = Date.now(); if (XM.sel === it.id && now - (XM.lastTap || 0) < 320 && it.img) { XM.photo = !XM.photo; xmPanel(); toast(XM.photo ? '사진 맞추기: 끌어서 옮기고 두 손가락으로 키워요' : '사진 맞추기 끝'); XM.lastTap = 0; return; }
@@ -6106,11 +6117,13 @@ function xmBind() {
   st.onpointermove = e => { if (!P.has(e.pointerId)) return; P.set(e.pointerId, pt(e)); if (!D) return; const p = pt(e), it = D.it;
     if (D.mode === 'pinch' && P.size === 2) { const [a, b] = [...P.values()], d = Math.hypot(a.x - b.x, a.y - b.y), ang = Math.atan2(b.y - a.y, b.x - a.x);
       if (XM.photo) it.pz = Math.max(.5, Math.min(5, D.v0.pz * d / D.d0)); else { it.s = Math.max(5, Math.min(70, D.v0.s * d / D.d0)); it.r = D.v0.r + ang - D.a0; } return; }
+    if (D.mode === 'star') { XM.star = { x: p.x, y: p.y }; return; }
     if (D.mode === 'move') { it.x = Math.max(0, Math.min(XW, D.v0.x + p.x - D.p0.x)); it.y = Math.max(0, Math.min(XH, D.v0.y + p.y - D.p0.y)); D.moved = true; }
     else if (D.mode === 'pan') { const N = it.s * 2; it.px = D.v0.px + (p.x - D.p0.x) / N; it.py = D.v0.py + (p.y - D.p0.y) / N; }
     else if (D.mode === 'rot') { const a = Math.atan2(p.y - it.y, p.x - it.x); let r = D.v0.r + a - D.a0; const sn = Math.round(r / (Math.PI / 2)) * Math.PI / 2; if (Math.abs(r - sn) < .06) r = sn; it.r = r; }
     else if (D.mode === 'scale') { it.s = Math.max(5, Math.min(70, D.v0.s * Math.hypot(p.x - it.x, p.y - it.y) / Math.max(1, D.d0))); } };
-  const up = e => { P.delete(e.pointerId); if (D && P.size < 2) { if (D.mode === 'move' && !D.moved) XM.undo.pop(); D = null; xmSave(); } };
+  const up = e => { P.delete(e.pointerId); if (D && D.mode === 'star') { const s0 = XM.star; XM.star = null; D = null; if (s0 && Math.hypot(s0.x - XSTAR_TOP.x, s0.y - XSTAR_TOP.y) < 34) xmStarDone(); else toast('별을 트리 꼭대기 점선에 놓아 주세요'); return; }
+    if (D && P.size < 2) { if (D.mode === 'move' && !D.moved) XM.undo.pop(); D = null; xmSave(); } };
   st.onpointerup = up; st.onpointercancel = up;
   st.onwheel = e => { const it = xmItem(); if (!it) return; e.preventDefault(); if (XM.photo) it.pz = Math.max(.5, Math.min(5, (it.pz || 1) * (e.deltaY < 0 ? 1.08 : .93))); else it.s = Math.max(5, Math.min(70, it.s * (e.deltaY < 0 ? 1.06 : .94))); xmSave(); };
   window.addEventListener('resize', () => { if (XM.on) xmFit(); });
@@ -6127,9 +6140,9 @@ function xmPanel() {
       h('div', { class: 'xm-row' }, h('label', null, '색'), xmSw(it.col || 0, v => xmSet(() => { it.col = v; }))),
       h('div', { class: 'xm-row' }, h('label', null, '사진'), h('div', { class: 'xm-chips' },
         h('button', { onclick: () => xmPickPhoto(it) }, it.img ? '바꾸기' : '사진 넣기'),
-        it.img ? h('button', { class: XM.photo ? 'on' : '', onclick: () => { XM.photo = !XM.photo; xmPanel(); if (XM.photo) toast('끌어서 옮기고 두 손가락으로 키워요'); } }, '사진 맞추기') : null,
-        it.img ? h('button', { onclick: () => xmSet(() => { delete it.img; it.px = 0; it.py = 0; it.pz = 1; if (it.shape === 'cut') it.shape = 'circle'; XM.photo = false; }) }, '빼기') : null)),
-      it.img ? h('div', { class: 'xm-row' }, h('label', null, '색 스며듦'), (() => { const r = h('input', { type: 'range', min: 0, max: 100, step: 1, value: Math.round((it.tint ?? .55) * 100) }); r.onpointerdown = () => xmSnap(); r.oninput = () => { it.tint = r.value / 100; }; r.onchange = () => xmSave(); return r; })()) : null,
+        it.img ? h('button', { class: XM.photo ? 'on' : '', onclick: () => { XM.photo = !XM.photo; xmPanel(); if (XM.photo) toast('끌어서 옮기고 두 손가락으로 키워요'); } }, '사진 맞추기') : '',
+        it.img ? h('button', { onclick: () => xmSet(() => { delete it.img; it.px = 0; it.py = 0; it.pz = 1; if (it.shape === 'cut') it.shape = 'circle'; XM.photo = false; }) }, '빼기') : '')),
+      it.img ? h('div', { class: 'xm-row' }, h('label', null, '색 스며듦'), (() => { const r = h('input', { type: 'range', min: 0, max: 100, step: 1, value: Math.round((it.tint ?? .55) * 100) }); r.onpointerdown = () => xmSnap(); r.oninput = () => { it.tint = r.value / 100; }; r.onchange = () => xmSave(); return r; })()) : '',
       h('div', { class: 'xm-row' }, xmTog('볼록하게', it.convex !== false, v => xmSet(() => { it.convex = v; })),
         h('div', { class: 'xm-chips' }, h('button', { onclick: () => xmSet(x => { const a = x.items, i = a.indexOf(it); if (i < a.length - 1) { a.splice(i, 1); a.push(it); } }) }, '맨 앞'), h('button', { onclick: () => xmSet(x => { const a = x.items, i = a.indexOf(it); if (i > 0) { a.splice(i, 1); a.unshift(it); } }) }, '맨 뒤'),
           h('button', { onclick: () => xmSet(x => { const c = JSON.parse(JSON.stringify(it)); c.id = x.nid++; c.x = Math.min(XW - 10, it.x + 14); c.y = Math.min(XH - 10, it.y + 14); x.items.push(c); XM.sel = c.id; }) }, '복제'),
@@ -6137,15 +6150,22 @@ function xmPanel() {
       h('div', { class: 'xm-row end' }, h('button', { class: 'xm-done', onclick: () => { XM.sel = null; XM.photo = false; xmPanel(); } }, '다 했어요')));
     return;
   }
+  if (!X.star) P.append(h('p', { class: 'xm-hint star' }, '⭐ 다 꾸몄으면 오른쪽 아래 별을 트리 꼭대기로 끌어 올려 완성해요'));
   P.append(xmChips([['bg', '배경'], ['tree', '트리'], ['add', '오너먼트 달기']], XM.tab, v => { XM.tab = v; xmPanel(); }));
   if (XM.tab === 'bg') P.append(h('div', { class: 'xm-row' }, h('label', null, '배경'), xmChips(Object.entries(XBG).map(([k, v]) => [k, v.n]), X.bg, v => xmSet(x => { x.bg = v; }))),
-    X.bg === 'a3' ? h('div', { class: 'xm-row' }, h('label', null, '카펫'), h('div', { class: 'xm-sws' }, XRUG.map(([c, n], i) => h('button', { class: 'xm-sw' + ((X.rug ?? 0) === i ? ' on' : ''), style: { background: c }, 'aria-label': n, onclick: () => xmSet(x => { x.rug = i; }) })))) : null,
+    X.bg === 'a3' ? h('div', { class: 'xm-row' }, h('label', null, '카펫'), h('div', { class: 'xm-sws' }, XRUG.map(([c, n], i) => h('button', { class: 'xm-sw' + ((X.rug ?? 0) === i ? ' on' : ''), style: { background: c }, 'aria-label': n, onclick: () => xmSet(x => { x.rug = i; }) })))) : '',
     h('div', { class: 'xm-row' }, xmTog('눈 내리기', X.snow, v => xmSet(x => { x.snow = v; })), h('button', { class: 'xm-link', onclick: () => showDialog('처음부터 다시 꾸밀까요?', '달아 둔 오너먼트가 모두 지워져요.', [['취소', null], ['처음부터', () => xmSet(x => { Object.assign(x, xmDefault()); XM.sel = null; }), true]]) }, '처음부터')));
   else if (XM.tab === 'tree') P.append(h('div', { class: 'xm-row' }, xmTog('트리에 눈 쌓기', X.tsnow, v => xmSet(x => { x.tsnow = v; }))),
     h('div', { class: 'xm-row' }, h('label', null, '전구'), h('div', { class: 'xm-sws' }, XLIGHT.map(([k, c, n]) => h('button', { class: 'xm-sw' + (X.light === k ? ' on' : '') + (c ? '' : ' multi'), style: c ? { background: c } : {}, 'aria-label': n, onclick: () => xmSet(x => { x.light = k; }) })))));
   else P.append(h('div', { class: 'xm-row' }, h('div', { class: 'xm-chips' },
       h('button', { onclick: () => xmAdd(null) }, '+ 오너먼트'), h('button', { class: 'on', onclick: () => xmAdd('photo') }, '+ 사진 오너먼트'))),
     h('p', { class: 'xm-hint' }, '오너먼트를 누르면 모양 · 색 · 사진을 바꿀 수 있어요. 손잡이로 돌리고 키우고, 사진 오너먼트는 두 번 누르면 사진 자리를 맞춰요.'));
+}
+function xmStarDone() {
+  xmSnap(); xm().star = true; xmSave(); xmPanel(); const C = ['#FFE29A', '#FFFFFF', '#F4D27A', '#FFB3B3', '#BFE8FF'];
+  XM.burst = { t0: XM.tick, ps: Array.from({ length: 22 }, (_, i) => ({ a: i / 22 * Math.PI * 2 + Math.random() * .2, v: .6 + Math.random() * .9, r: 1.6 + Math.random() * 2.2, c: C[i % C.length] })) };
+  if (navigator.vibrate) try { navigator.vibrate(30); } catch (_) {}
+  setTimeout(() => { if (XM.on) showDialog('트리 완성! ⭐', '이미지로 저장할까요? 저장한 뒤에도 계속 꾸밀 수 있어요.', [['계속 꾸미기', null], ['저장하기', () => xmExport(), true]]); }, 1100);
 }
 async function xmAdd(kind) {
   const X = xm(), it = { id: X.nid++, shape: 'circle', col: X.items.length % 5, convex: true, tint: .55, x: 150 + (Math.random() - .5) * 60, y: 230 + (Math.random() - .5) * 80, s: 14, r: 0 };
