@@ -1,5 +1,5 @@
 /* DARLOG 서비스워커 — 앱 껍데기는 미리, 글꼴·저장 도구는 쓸 때 담아 둔다 */
-const VER = 'moon-v2-p2d-144';
+const VER = 'moon-v2-p2d-145';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './bg/snow-base.png', './bg/snowman.png'];
 const RUNTIME = 'moon-v2-rt2';   // 예전 칸(opaque 응답이 담겼을 수 있음)은 activate에서 지운다
 const CDN = /(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net|fastly\.jsdelivr\.net|cdnjs\.cloudflare\.com|hangeul\.pstatic\.net|spoqa\.github\.io)$/;
@@ -8,6 +8,7 @@ self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Pr
 self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (url.pathname.endsWith('.mp3')) return;   // 배경음악은 브라우저가 직접 (구간 요청이라 SW를 거치지 않게)
   if (req.mode === 'navigate') {   // 새 버전을 먼저, 오프라인이면 담아 둔 것
     e.respondWith(fetch(req).then(r => { const c = r.clone(); caches.open(VER).then(x => x.put('./index.html', c)); return r; }).catch(() => caches.match('./index.html')));
     return;
