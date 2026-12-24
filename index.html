@@ -889,6 +889,10 @@ body.xm-on .dock{display:none!important}
 .dlg-card{position:relative}.dlg-x{position:absolute;top:10px;right:10px;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--sub);display:grid;place-items:center;padding:0}.dlg-x svg{width:20px;height:20px}.dlg-x:active{background:rgba(0,0,0,.06)}
 #dlg:has(.dlg-x) #dlgT{padding-right:36px}
 .xm-chips .xm-play{background:#C8323A;color:#fff}
+#moonIcon svg{overflow:visible}#moonIcon .gf-lid{transform-box:fill-box;transform-origin:0% 100%;transition:transform .38s cubic-bezier(.3,1.7,.5,1)}#moonIcon.gift-open .gf-lid{transform:translate(-1px,-2.5px) rotate(-24deg)}
+#moonIcon .gf-sp{opacity:0;transform:translateY(3px);transition:opacity .3s .1s,transform .4s .1s}#moonIcon.gift-open .gf-sp{opacity:1;transform:none}
+.xm-bub{animation:xmBubIn .32s cubic-bezier(.3,1.6,.5,1)}@keyframes xmBubIn{from{transform:translateX(-50%) translateY(-6px) scale(.7);opacity:0}}
+@media (prefers-reduced-motion:reduce){#moonIcon .gf-lid,#moonIcon .gf-sp{transition:none}.xm-bub{animation:none}}
 
 </style>
 </head>
@@ -1189,7 +1193,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-151';
+const APP_VER = 'p2d-152';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -6278,7 +6282,7 @@ function xmSave() { persist(); }
 window.addEventListener('hashchange', () => { if (location.hash === '#tree') { if (!XM.on) openXmas(); } else if (XM.on) xmClose(); });
 function openXmas() {
   if (location.hash !== '#tree') { history.pushState(null, '', '#tree'); XM.pushed = true; }
-  if (!S.ui.xmSeen) { S.ui.xmSeen = true; persist(); moonFace(); }
+  if (XM.giftOpen) giftOpen(false); if (!S.ui.xmSeen) { S.ui.xmSeen = true; persist(); moonFace(); }
   let pg = $('#xmPage'); if (!pg) { pg = h('div', { id: 'xmPage', class: 'xm-page' }); document.body.append(pg); }
   pg.innerHTML = ''; pg.hidden = false; document.body.classList.add('xm-on'); XM.on = true; XM.sel = null; XM.photo = false; xmSnowInit();
   const top = h('div', { class: 'xm-top' }, h('button', { class: 'xm-tb', onclick: closeXmas }, '‹ 나가기'), h('b', null, '트리 꾸미기'),
@@ -6471,7 +6475,7 @@ async function xmExport() {
   LAST_EXPORT = [{ blob, url: URL.createObjectURL(blob), w: W, h: H, page: 0, name: 'darlog-tree.png' }]; XORN.clear(); openSheet('save');
 }
 /* 가운데 달 자리: 선물상자 */
-const XGIFT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="3.5" y="9" width="17" height="11.5" rx="1.5" fill="#C8312B" stroke="currentColor"/><rect x="2.5" y="6.5" width="19" height="4" rx="1" fill="#E04A3F"/><path d="M12 6.5v14" stroke="#F4D27A" stroke-width="2.2"/><path d="M12 6.5c-1.5-3.5-5-3.8-5-1.6 0 1.4 2.6 1.6 5 1.6zM12 6.5c1.5-3.5 5-3.8 5-1.6 0 1.4-2.6 1.6-5 1.6z" fill="#F4D27A"/></svg>';
+const XGIFT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><g class="gf-sp" fill="#F4D27A" stroke="none"><path d="M5 3.2l.5 1.2 1.2.5-1.2.5L5 6.6l-.5-1.2-1.2-.5 1.2-.5z"/><path d="M19.5 1.6l.4 1 1 .4-1 .4-.4 1-.4-1-1-.4 1-.4z"/><circle cx="12.5" cy="1.6" r=".8"/></g><rect x="3.5" y="10" width="17" height="10.5" rx="1.5" fill="#C8312B" stroke="currentColor"/><path d="M12 10.5v10" stroke="#F4D27A" stroke-width="2.2"/><g class="gf-lid"><rect x="2.5" y="6.5" width="19" height="4" rx="1" fill="#E04A3F" stroke="currentColor"/><path d="M12 6.5v4" stroke="#F4D27A" stroke-width="2.2"/><path d="M12 6.5c-1.5-3.5-5-3.8-5-1.6 0 1.4 2.6 1.6 5 1.6zM12 6.5c1.5-3.5 5-3.8 5-1.6 0 1.4-2.6 1.6-5 1.6z" fill="#F4D27A"/></g></svg>';
 
 /* ---------- 배경 캐롤: bgm/carol.mp3 (해일 캐롤 메들리) 반복 재생. 끄기는 S.ui.xmMute ---------- */
 const XMUS = { el: null };
@@ -6604,7 +6608,8 @@ function moonFace() {
   /* 입력 = 초승달 · 미리보기 = 보름달 · 배치 = 해 · 설정 = 반달 */
   const xs = xmSeason() && !hs; $('#moonIcon').classList.toggle('xm-gift', xs);
   /* 빨간 말풍선: 앱을 열 때 한 번, 8초 뒤 사라짐 (아래 메뉴를 오래 가리지 않게). 빨간 점은 들어가 볼 때까지 */
-  { let bb = $('#xmBub'); if (xs && !S.ui.xmSeen && !XM.bub && !document.body.classList.contains('in-intro')) { XM.bub = true; if (!bb) { bb = h('button', { id: 'xmBub', class: 'xm-bub', onclick: () => openXmas() }, '크리스마스 트리 꾸미기'); document.body.append(bb); setTimeout(() => { bb.classList.add('out'); setTimeout(() => bb.remove(), 400); }, 8000); } } else if (bb && (!xs || S.ui.xmSeen)) bb.remove(); }
+  if (xs && !S.ui.xmSeen && !XM.bub && !document.body.classList.contains('in-intro')) { XM.bub = true; setTimeout(() => giftOpen(true), 700); }   // 처음 온 사람에게는 상자가 한 번 저절로 열린다
+  if (!xs && XM.giftOpen) giftOpen(false);
   if (xs) { $('#moonIcon').innerHTML = XGIFT + (S.ui.xmSeen ? '' : '<i class="xm-dot"></i>'); $('#moonIcon').setAttribute('aria-label', '크리스마스 트리 꾸미기'); }
   else $('#moonIcon').innerHTML = hs ? hs.html : SHEET.cur === 'settings' ? IC.half : (typeof LY !== 'undefined' && LY.on) ? IC.sunF : VIEW === 'input' ? IC.crescent : IC.full;
   const im = $('#introMoon'); if (im) { const st = INTRO_STEPS[introStep]; im.innerHTML = st.html; im.setAttribute('aria-label', st.label + ' (누르면 다음)'); }
@@ -6650,7 +6655,7 @@ async function init() {
   $('#themeBtn').onclick = () => { S.ui.theme = isDark() ? 'light' : 'dark'; persist(); renderAll(); if (SHEET.cur) reopen(); };
   $('#settingsBtn').onclick = () => openSheet('settings');
   const mi = $('#moonIcon'); mi.setAttribute('role', 'button'); mi.setAttribute('aria-label', '달');
-  mi.onclick = () => xmSeason() ? openXmas() : stepHeadMoon();
+  mi.onclick = () => { if (!xmSeason()) return stepHeadMoon(); if (XM.giftOpen) { giftOpen(false); openXmas(); } else giftOpen(true); };
   $('#introMoon').onclick = stepIntroMoon;
   $('#introGo').onclick = () => hideIntro(() => setView('preview'));
   $('#introNew').onclick = () => hideIntro(() => newDoc(false));
@@ -6685,6 +6690,16 @@ async function init() {
   try { const st = navigator.storage; if (st && st.persist) (st.persisted ? st.persisted() : Promise.resolve(false)).then(p => p || st.persist()).catch(() => {}); } catch (_) {}
 }
 init();
+
+/* 선물상자: 한 번 누르면 뚜껑이 열리고 '트리 꾸미러 갈까요?' 말풍선, 한 번 더(또는 말풍선) 누르면 트리 꾸미기로.
+   다른 곳을 누르거나 7초가 지나면 다시 닫힌다 */
+function giftOpen(on) {
+  const mi = $('#moonIcon'); if (!mi) return; XM.giftOpen = on; mi.classList.toggle('gift-open', on); clearTimeout(giftOpen.t);
+  let bb = $('#xmBub');
+  if (on) { if (!bb) { bb = h('button', { id: 'xmBub', class: 'xm-bub', onclick: () => { giftOpen(false); openXmas(); } }, '트리 꾸미러 갈까요?'); document.body.append(bb); }
+    bb.classList.remove('out'); giftOpen.t = setTimeout(() => giftOpen(false), 7000); }
+  else if (bb) { bb.classList.add('out'); setTimeout(() => { if (!XM.giftOpen) bb.remove(); }, 400); } }
+document.addEventListener('pointerdown', e => { if (XM.giftOpen && !e.target.closest('#moonIcon, #xmBub')) giftOpen(false); }, true);
 
 </script>
 </body>
