@@ -881,6 +881,7 @@ body.xm-on .dock{display:none!important}
 .xm-font-prev.on{box-shadow:inset 0 0 0 1.5px #F4D27A}
 .xm-font-list{display:flex;flex-wrap:wrap;gap:6px;max-height:150px;overflow-y:auto}
 .xm-font-list button{background:rgba(255,255,255,.08);color:#F2EFE8;border:0;border-radius:9px;font-size:15px;padding:7px 11px}.xm-font-list button.on{background:#F2EFE8;color:#121A33}
+.xm-gifmsg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;background:rgba(20,20,24,.88);color:#fff;font-size:14px;font-weight:600;padding:14px 20px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 
 </style>
 </head>
@@ -1181,7 +1182,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-143';
+const APP_VER = 'p2d-144';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -5186,7 +5187,7 @@ SHEETS.save = (B) => {
   const L = LAST_EXPORT || []; if (!L.length) { B.append(h('p', { class: 'hint' }, '아직 저장한 이미지가 없어요.')); return; }
   if (L.length === 1) B.append(h('img', { class: 'result-img', src: L[0].url, alt: '저장한 발췌 이미지' }), h('p', { class: 'hint', style: { textAlign: 'center' } }, `${L[0].w} × ${L[0].h}px · 이미지를 길게 눌러 사진에 저장할 수도 있어요`));
   else B.append(h('div', { class: 'res-grid' }, L.map(e => h('img', { src: e.url, alt: `${e.page + 1}장` }))), h('p', { class: 'hint', style: { textAlign: 'center' } }, `${L.length}장 · ${L[0].w}px 너비 · 이미지를 길게 눌러 한 장씩 저장할 수도 있어요`));
-  const files = L.map(e => new File([e.blob], e.name, { type: 'image/png' }));
+  const files = L.map(e => new File([e.blob], e.name, { type: e.blob.type || 'image/png' }));
   const canShare = !!(navigator.canShare && navigator.canShare({ files }));
   const row1 = h('div', { class: 'btn-row', style: { justifyContent: 'center' } });
   if (canShare) row1.append(h('button', { class: 'btn-primary', onclick: async () => { try { await navigator.share({ files, title: 'DARLOG' }); } catch (e) { if (e && e.name !== 'AbortError') toast('공유하지 못했어요 · 내려받기를 써 주세요', 'err'); } } }, L.length > 1 ? `${L.length}장 공유 · 사진에 저장` : '공유 · 사진에 저장'));
@@ -6079,13 +6080,15 @@ function xmSizeR(it, label, key, mn, mxv, def, fmt) { const v0 = it[key] ?? def,
 const XTAIL = [['bl', '왼쪽 아래'], ['br', '오른쪽 아래'], ['tl', '왼쪽 위'], ['tr', '오른쪽 위'], ['none', '없음']];
 /* 주석 말풍선 배치: 글씨 크기 10 기준으로 줄을 나누고, 크기(s)에 맞춰 통째로 키운다 */
 /* 말풍선 모양 bs: talk(말) · think(생각: 구름 + 동글 꼬리) · shout(외침: 뾰족뾰족). 몸통(bx,by,bw,bh)과 전체(W,H)를 따로 잡는다 */
-const XBS = [['talk', '말'], ['think', '생각'], ['shout', '외침']];
+const XBS = [['talk', '말'], ['think', '생각'], ['shout', '외침'], ['memo', '포스트잇']];
+const XMEMO = [['#FFE57A', '노랑'], ['#FFC2CF', '분홍'], ['#BDEBCF', '민트'], ['#BFDDF6', '하늘'], ['#FFFFFF', '흰색']];
 function xmNoteLay(it) { const g = (xmNoteLay.c || (xmNoteLay.c = document.createElement('canvas'))).getContext('2d'), fam = xmFam(it.font), fs = 10, bs = it.bs || 'talk';
   g.font = `500 ${fs}px ${fam}`; const lines = []; String(it.text || '').split('\n').forEach(par => { let line = ''; for (const ch of [...par]) { const t = line + ch; if (line && g.measureText(t).width > 120) { const sp = line.lastIndexOf(' '); if (sp > 0) { lines.push(line.slice(0, sp)); line = line.slice(sp + 1) + ch; } else { lines.push(line); line = ch; } } else line = t; } lines.push(line); });
-  const lw = Math.max(20, ...lines.map(l => g.measureText(l).width)), lh = fs * 1.45, px = bs === 'talk' ? 9 : bs === 'think' ? 13 : 16, py = bs === 'talk' ? 6.5 : bs === 'think' ? 9 : 13;
-  const bw = lw + px * 2, bh = lines.length * lh + py * 2, m = bs === 'think' ? 4 : bs === 'shout' ? 9 : 0, tail = bs === 'shout' || it.tail === 'none' ? 0 : bs === 'think' ? 12 : 7, tb = (it.tail || 'bl')[0] === 't';
-  const W = bw + m * 2, H = bh + m * 2 + tail, bx = m, by = m + (tb ? tail : 0);
-  return { lines, bw, bh, W, H, bx, by, tail, tb, tl: (it.tail || 'bl')[1] === 'l', fs, lh, px, py, fam, bs }; }
+  const lw = Math.max(20, ...lines.map(l => g.measureText(l).width)), lh = fs * 1.45, px = bs === 'talk' ? 9 : bs === 'think' ? 13 : bs === 'memo' ? 12 : 16, py = bs === 'talk' ? 6.5 : bs === 'think' ? 9 : bs === 'memo' ? 13 : 13;
+  let bw = lw + px * 2, bh = lines.length * lh + py * 2; if (bs === 'memo') { bw = Math.max(bw, 78); bh = Math.max(bh, bw * .82); }   // 포스트잇: 네모 종이에 가깝게
+  const m = bs === 'think' ? 4 : bs === 'shout' ? 9 : bs === 'memo' ? 3 : 0, tail = bs === 'shout' || bs === 'memo' || it.tail === 'none' ? 0 : bs === 'think' ? 12 : 7, tb = (it.tail || 'bl')[0] === 't';
+  const W = bw + m * 2, H = bh + m * 2 + tail + (bs === 'memo' ? 5 : 0), bx = m, by = m + (tb ? tail : 0) + (bs === 'memo' ? 5 : 0);
+  return { lines, bw, bh, W, H, bx, by, tail, tb, tl: (it.tail || 'bl')[1] === 'l', fs, lh, px, py: (bh - lines.length * lh) / 2, fam, bs }; }
 /* 반너비: 말풍선은 s가 '글씨 크기 배율'(40 = 10pt 기준)이라 글이 짧아져도 글씨가 커지지 않는다. 나머지는 s 그대로 */
 const xmHW = it => it.k === 'note' ? xmNoteLay(it).W * (it.s / 40) / 2 : it.s;
 const xmAr = it => it.k === 'deco' ? (XDECO[it.t] || XDECO.cane).ar : it.k === 'frm' ? (XFAR[it.fr] || 1.2) : it.k === 'txt' ? .34 : it.k === 'note' ? (() => { const L = xmNoteLay(it); return L.H / L.W; })() : (it.ar || 1);
@@ -6148,9 +6151,15 @@ function xmDrawStk(g, it, sc) {
   else if (it.k === 'deco') { g.translate(-w / 2, -hh / 2); g.scale(w / 100, w / 100); xmDeco(g, it); }
   else if (it.k === 'txt') { const fid = it.font || 'script:' + (it.f || 'Great Vibes'), base = 100; g.font = `${xmWt(fid)} ${base}px ${xmFam(fid)}`; const tw = g.measureText(it.txt || XTXT[0]).width || 1, k = w * .96 / tw;
     g.scale(k, k); g.fillStyle = it.c || '#B3202A'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(it.txt || XTXT[0], 0, base * .05); }
-  else if (it.k === 'note') { const L = xmNoteLay(it), k = w / L.W, C = XNOTE[it.col || 0] || XNOTE[0], { bx, by, bw, bh } = L;
+  else if (it.k === 'note') { const L = xmNoteLay(it), k = w / L.W, C = L.bs === 'memo' ? [(XMEMO[it.mcol || 0] || XMEMO[0])[0], '#3A3226'] : XNOTE[it.col || 0] || XNOTE[0], { bx, by, bw, bh } = L;
     g.scale(k, k); g.translate(-L.W / 2, -L.H / 2); g.fillStyle = C[0]; g.beginPath();
-    if (L.bs === 'talk') { g.roundRect(bx, by, bw, bh, Math.min(10, bh / 2));
+    if (L.bs === 'memo') {   // 포스트잇: 오른쪽 아래 모서리가 살짝 들린 종이 + 위에 반투명 테이프
+      g.moveTo(bx, by); g.lineTo(bx + bw, by); g.lineTo(bx + bw, by + bh - 7); g.quadraticCurveTo(bx + bw - 2, by + bh - 1.5, bx + bw - 10, by + bh); g.lineTo(bx, by + bh); g.closePath(); g.fill();
+      g.shadowColor = 'transparent'; const gr = g.createLinearGradient(0, by + bh * .55, 0, by + bh); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.07)'); g.fillStyle = gr; g.fill();
+      const cg = g.createLinearGradient(bx + bw - 12, by + bh - 9, bx + bw - 3, by + bh); cg.addColorStop(0, 'rgba(0,0,0,0)'); cg.addColorStop(1, 'rgba(0,0,0,.12)'); g.fillStyle = cg; g.beginPath(); g.moveTo(bx + bw, by + bh - 7); g.quadraticCurveTo(bx + bw - 2, by + bh - 1.5, bx + bw - 10, by + bh); g.lineTo(bx + bw - 14, by + bh); g.lineTo(bx + bw, by + bh - 12); g.closePath(); g.fill();
+      g.save(); g.translate(bx + bw / 2, by + 1); g.rotate(-.05); g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(-15, -6, 30, 11); g.strokeStyle = 'rgba(0,0,0,.06)'; g.lineWidth = .6; g.strokeRect(-15, -6, 30, 11); g.restore();
+      g.beginPath(); }
+    else if (L.bs === 'talk') { g.roundRect(bx, by, bw, bh, Math.min(10, bh / 2));
       if (L.tail) { const tx = L.tl ? bx + 12 : bx + bw - 12; if (L.tb) { g.moveTo(tx - 5, by + 1); g.lineTo(tx + (L.tl ? -4 : 4), by - L.tail); g.lineTo(tx + 5, by + 1); } else { g.moveTo(tx - 5, by + bh - 1); g.lineTo(tx + (L.tl ? -4 : 4), by + bh + L.tail); g.lineTo(tx + 5, by + bh - 1); } } }
     else if (L.bs === 'think') {   // 구름: 둥근 몸통 둘레에 동글동글 + 꼬리는 작은 동그라미 둘
       g.roundRect(bx, by, bw, bh, bh / 2); const per = 2 * (bw + bh), n = Math.max(8, Math.round(per / 11));
@@ -6159,7 +6168,7 @@ function xmDrawStk(g, it, sc) {
       if (L.tail) { const tx = L.tl ? bx + 14 : bx + bw - 14, dir = L.tb ? -1 : 1, y0 = L.tb ? by : by + bh, sx = L.tl ? -1 : 1; g.moveTo(tx + sx * 3 + 4, y0 + dir * 5); g.arc(tx + sx * 3, y0 + dir * 5, 4, 0, 7); g.moveTo(tx + sx * 7 + 2.4, y0 + dir * 10.5); g.arc(tx + sx * 7, y0 + dir * 10.5, 2.4, 0, 7); } }
     else {   // 외침: 타원 둘레 뾰족뾰족
       const cx = bx + bw / 2, cy = by + bh / 2, rx = bw / 2 + 6, ry = bh / 2 + 6, n = 22; for (let q = 0; q <= n * 2; q++) { const a = q / (n * 2) * Math.PI * 2, out = q % 2 === 0, k2 = out ? 1 + (q % 4 === 0 ? .14 : .08) : .86; const x = cx + Math.cos(a) * rx * k2, y = cy + Math.sin(a) * ry * k2; q ? g.lineTo(x, y) : g.moveTo(x, y); } g.closePath(); }
-    g.fill(); if (L.bs === 'shout') { g.shadowColor = 'transparent'; g.strokeStyle = C[1]; g.globalAlpha = .25; g.lineWidth = 1.2; g.stroke(); g.globalAlpha = 1; }
+    if (L.bs !== 'memo') g.fill(); if (L.bs === 'shout') { g.shadowColor = 'transparent'; g.strokeStyle = C[1]; g.globalAlpha = .25; g.lineWidth = 1.2; g.stroke(); g.globalAlpha = 1; }
     g.shadowColor = 'transparent'; g.fillStyle = C[1]; g.font = `${L.bs === 'shout' ? 700 : 500} ${L.fs}px ${L.fam}`; g.textBaseline = 'middle'; g.textAlign = 'center';
     L.lines.forEach((ln, q) => g.fillText(ln, bx + bw / 2, by + L.py + L.lh * (q + .5))); }
   g.restore(); }
@@ -6171,7 +6180,7 @@ function xmDraw(g, sc, tick, live) {
   g.fillStyle = B.bg; g.fillRect(0, 0, XW, XH);
   if (B.win) { const w = B.win; g.fillStyle = '#1A2440'; g.fillRect(w.x, w.y, w.w, w.h); }
   if (X.bg === 'a1' || X.bg === 'a4') { g.fillStyle = '#FFFFFF'; [[30, 36], [74, 70], [150, 22], [36, 128], [268, 120], [118, 52], [232, 40], [272, 200], [22, 230]].forEach(([x, y], i) => { g.globalAlpha = ((tick >> 5) + i) % 3 ? .85 : .3; g.beginPath(); g.arc(x, y, .9, 0, 7); g.fill(); }); g.globalAlpha = 1; }
-  const snowIn = (clip) => { if (!X.snow) return; g.save(); if (clip) { g.beginPath(); g.rect(clip.x, clip.y, clip.w, clip.h); g.clip(); } g.fillStyle = 'rgba(255,255,255,.9)'; for (const o of XSNOW) { g.beginPath(); g.arc(o.x, o.y, o.r, 0, 7); g.fill(); } g.restore(); };
+  const snowIn = (clip) => { if (!X.snow) return; g.save(); if (clip) { g.beginPath(); g.rect(clip.x, clip.y, clip.w, clip.h); g.clip(); } g.fillStyle = 'rgba(255,255,255,.9)'; for (const o of (xmDraw.snow || XSNOW)) { g.beginPath(); g.arc(o.x, o.y, o.r, 0, 7); g.fill(); } g.restore(); };
   if (B.win) { snowIn(B.win); const w = B.win; g.strokeStyle = '#6B3A2A'; g.lineWidth = 5; g.strokeRect(w.x, w.y, w.w, w.h); g.lineWidth = 3; g.beginPath(); g.moveTo(w.x + w.w / 2, w.y); g.lineTo(w.x + w.w / 2, w.y + w.h); g.moveTo(w.x, w.y + w.h / 2); g.lineTo(w.x + w.w, w.y + w.h / 2); g.stroke(); }
   if (B.floor === 'chk') { g.fillStyle = '#5A1E22'; g.fillRect(0, 340, XW, 60); g.fillStyle = '#7A2A2E'; for (let i = 0; i < 12; i++) for (let j = 0; j < 3; j++) if ((i + j) % 2) g.fillRect(i * 25, 340 + j * 20, 25, 20);
     /* 카펫: 트리 밑 타원 · 테두리 두 줄 · 양끝 술 */
@@ -6199,7 +6208,7 @@ function xmDraw(g, sc, tick, live) {
   const ph = (tick >> 5) % 2;
   XTREE.lights.forEach(([x0, y0], i) => { const [x, y] = M(x0, y0); const col = L[1] || XMULTI[i % 4], on = (i + ph) % 2 === 0; g.globalAlpha = on ? .35 : .15; g.fillStyle = col; g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill(); g.globalAlpha = on ? 1 : .55; g.beginPath(); g.arc(x, y, 2.9, 0, 7); g.fill(); }); g.globalAlpha = 1;
   g.restore();
-  if (X.star) xmStar(g, xmStarTop().x, xmStarTop().y, 14, live ? .18 + .1 * Math.sin(tick / 12) : .15);
+  if (X.star) xmStar(g, xmStarTop().x, xmStarTop().y, 14, live ? .18 + .1 * Math.sin(tick * Math.PI / 48) : .15);
   for (const it of X.items) { if (it.hide) continue; if (xmIsStk(it)) { if (!it.back) xmDrawStk(g, it, sc); continue; } const bm = xmOrnBitmap(it, it.s * 2 * sc * (window.devicePixelRatio > 1 && sc < 4 ? 1.5 : 1)); const w = it.s * 2, hh = w * (bm.N + bm.CAP) / bm.N;
     g.save(); g.translate(it.x, it.y); g.rotate(it.r || 0); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 4 * sc; g.shadowOffsetY = 1.5 * sc; g.drawImage(bm.c, -it.s, -it.s - w * bm.CAP / bm.N, w, hh); g.restore(); }
   if (!B.win) snowIn(null);
@@ -6222,12 +6231,12 @@ function openXmas() {
   let pg = $('#xmPage'); if (!pg) { pg = h('div', { id: 'xmPage', class: 'xm-page' }); document.body.append(pg); }
   pg.innerHTML = ''; pg.hidden = false; document.body.classList.add('xm-on'); XM.on = true; XM.sel = null; XM.photo = false; xmSnowInit();
   const top = h('div', { class: 'xm-top' }, h('button', { class: 'xm-tb', onclick: closeXmas }, '‹ 나가기'), h('b', null, '트리 꾸미기'),
-    h('div', { class: 'xm-tr' }, h('button', { class: 'xm-tb', id: 'xmMusBtn', 'aria-label': '캐롤 켜기/끄기', html: XSPK(!S.ui.xmMute), onclick: e => { S.ui.xmMute = !S.ui.xmMute; persist(); e.currentTarget.innerHTML = XSPK(!S.ui.xmMute); xmMusic(xmMusicOn()); toast(S.ui.xmMute ? '캐롤을 껐어요' : '캐롤을 켰어요 🎵'); } }), h('button', { class: 'xm-tb', id: 'xmLayBtn', 'aria-label': '레이어', onclick: () => { XM.sel = null; XM.photo = false; XM.tab = XM.tab === 'layer' ? (XM.prevTab || 'bg') : (XM.prevTab = XM.tab, 'layer'); xmPanel(); }, html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/><path d="m3 17.5 9 5 9-5" opacity=".55"/></svg>' }), h('button', { class: 'xm-tb', 'aria-label': '되돌리기', onclick: xmUndo, html: IC.undo || '↶' }), h('button', { class: 'xm-save', onclick: xmExport }, '저장')));
+    h('div', { class: 'xm-tr' }, h('button', { class: 'xm-tb', id: 'xmMusBtn', 'aria-label': '캐롤 켜기/끄기', html: XSPK(!S.ui.xmMute), onclick: e => { S.ui.xmMute = !S.ui.xmMute; persist(); e.currentTarget.innerHTML = XSPK(!S.ui.xmMute); xmMusic(xmMusicOn()); toast(S.ui.xmMute ? '캐롤을 껐어요' : '캐롤을 켰어요 🎵'); } }), h('button', { class: 'xm-tb', id: 'xmLayBtn', 'aria-label': '레이어', onclick: () => { XM.sel = null; XM.photo = false; XM.tab = XM.tab === 'layer' ? (XM.prevTab || 'bg') : (XM.prevTab = XM.tab, 'layer'); xmPanel(); }, html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/><path d="m3 17.5 9 5 9-5" opacity=".55"/></svg>' }), h('button', { class: 'xm-tb', 'aria-label': '되돌리기', onclick: xmUndo, html: IC.undo || '↶' }), h('button', { class: 'xm-save', onclick: xmSaveAsk }, '저장')));
   const stage = h('div', { class: 'xm-stage', id: 'xmStage' }, h('canvas', { id: 'xmCv' }), h('div', { class: 'xm-sel', id: 'xmSel', hidden: true }, h('i', { class: 'xm-rt' }), h('i', { class: 'xm-rs' })));
   pg.append(top, stage, h('div', { class: 'xm-panel', id: 'xmPanel' }));
   xmMusic(xmMusicOn()); pg.addEventListener('pointerdown', () => { if (xmMusicOn() && (!XMUS.ctx || XMUS.ctx.state !== 'running')) xmMusic(true); }, { once: false });   // 주소로 바로 들어오면 첫 터치 때 시작
   xmFit(); xmLoadImgs().then(() => { XORN.clear(); }); xm().items.forEach(i => { [i.font, i.capFont].forEach(v => { if (v && v.startsWith('script:')) ensureStkFont('script'); else if (v) ensureFont(v); }); if (i.k === 'txt' && !i.font) ensureStkFont('script'); }); xmPanel(); xmBind();
-  cancelAnimationFrame(XM.raf); const loop = () => { if (!XM.on) return; XM.tick++; for (const o of XSNOW) { o.y += o.v; o.p += .02; o.x += Math.sin(o.p) * .2; if (o.y > XH + 3) { o.y = -3; o.x = Math.random() * XW; } } xmRender(); XM.raf = requestAnimationFrame(loop); }; loop();
+  cancelAnimationFrame(XM.raf); const loop = () => { if (!XM.on) return; if (XM.busy) { XM.raf = requestAnimationFrame(loop); return; } XM.tick++; for (const o of XSNOW) { o.y += o.v; o.p += .02; o.x += Math.sin(o.p) * .2; if (o.y > XH + 3) { o.y = -3; o.x = Math.random() * XW; } } xmRender(); XM.raf = requestAnimationFrame(loop); }; loop();
 }
 function closeXmas() { if (location.hash === '#tree') { if (history.length > 1 && XM.pushed) history.back(); else { history.replaceState(null, '', location.pathname + location.search); xmClose(); } return; } xmClose(); }
 function xmClose() { xmMusic(false); document.body.classList.remove('xm-on'); if (SHEET.cur === 'save') closeSheet(); XM.on = false; cancelAnimationFrame(XM.raf); const pg = $('#xmPage'); if (pg) pg.hidden = true; xmSave(); }
@@ -6304,10 +6313,10 @@ function xmPanel() {
       xmSizeR(it, '글씨 크기', 's', 15, 300, 70, v => Math.round(v / 70 * 100) + '%'),
       R('글꼴', xmFontSel(it.font || 'script:' + (it.f || 'Great Vibes'), v => xmSet(() => { it.font = v; }), true)));
     if (it.k === 'note') P.append(R('모양', xmChips(XBS, it.bs || 'talk', v => xmSet(() => { it.bs = v; }))), R('글', (() => { const t = h('textarea', { class: 'xm-in', rows: 2 }); t.value = it.text || ''; t.onfocus = () => xmSnap(); t.oninput = () => { it.text = t.value; }; t.onchange = () => xmSave(); return t; })()),
-      R('색', h('div', { class: 'xm-sws' }, XNOTE.map(([c, fc, n], i) => h('button', { class: 'xm-sw' + ((it.col || 0) === i ? ' on' : ''), style: { background: c }, 'aria-label': n, onclick: () => xmSet(() => { it.col = i; }) })))),
+      R('색', h('div', { class: 'xm-sws' }, it.bs === 'memo' ? XMEMO.map(([c, n], i) => h('button', { class: 'xm-sw' + ((it.mcol || 0) === i ? ' on' : ''), style: { background: c }, 'aria-label': n, onclick: () => xmSet(() => { it.mcol = i; }) })) : XNOTE.map(([c, fc, n], i) => h('button', { class: 'xm-sw' + ((it.col || 0) === i ? ' on' : ''), style: { background: c }, 'aria-label': n, onclick: () => xmSet(() => { it.col = i; }) })))),
       xmSizeR(it, '글씨 크기', 's', 12, 160, 40, v => Math.round(v / 40 * 100) + '%'),
       R('글꼴', xmFontSel(it.font || '', v => xmSet(() => { it.font = v; }))),
-      (it.bs || 'talk') !== 'shout' ? R('꼬리', xmChips(XTAIL, it.tail || 'bl', v => xmSet(() => { it.tail = v; }))) : '');
+      !['shout', 'memo'].includes(it.bs || 'talk') ? R('꼬리', xmChips(XTAIL, it.tail || 'bl', v => xmSet(() => { it.tail = v; }))) : '');
     if (it.k !== 'note') P.append(R('자리', xmChips([['front', '트리 앞'], ['back', '트리 뒤']], it.back ? 'back' : 'front', v => xmSet(() => { it.back = v === 'back'; }))));
     P.append(R('', xmTog('그림자', (it.sh || {}).on !== false, v => xmSet(() => { it.sh = Object.assign({}, it.sh, { on: v }); }))),
       ...((it.sh || {}).on !== false ? [xmShR(it, '방향', 'ang', 0, 360, 1, 90, v => Math.round(v) + '°'), xmShR(it, '거리', 'dist', 0, 30, .5, 3, v => v.toFixed(1)), xmShR(it, '흐림', 'blur', 0, 30, .5, 6, v => v.toFixed(1)), xmShR(it, '진하기', 'a', .05, .9, .01, .35, v => Math.round(v * 100) + '%')] : []),
@@ -6355,7 +6364,7 @@ function xmStarDone() {
   xmSnap(); xm().star = true; xmSave(); xmPanel(); const C = ['#FFE29A', '#FFFFFF', '#F4D27A', '#FFB3B3', '#BFE8FF'];
   XM.burst = { t0: XM.tick, ps: Array.from({ length: 22 }, (_, i) => ({ a: i / 22 * Math.PI * 2 + Math.random() * .2, v: .6 + Math.random() * .9, r: 1.6 + Math.random() * 2.2, c: C[i % C.length] })) };
   if (navigator.vibrate) try { navigator.vibrate(30); } catch (_) {}
-  setTimeout(() => { if (XM.on) showDialog('트리 완성! ⭐', '이미지로 저장할까요? 저장한 뒤에도 계속 꾸밀 수 있어요.', [['계속 꾸미기', null], ['저장하기', () => xmExport(), true]]); }, 1100);
+  setTimeout(() => { if (XM.on) showDialog('트리 완성! ⭐', '이미지로 저장할까요? 저장한 뒤에도 계속 꾸밀 수 있어요.', [['계속 꾸미기', null], ['저장하기', () => xmSaveAsk(), true]]); }, 1100);
 }
 /* 레이어: 위가 맨 앞. 트리를 가운데 두고 트리 앞 · 트리 뒤로 나눈다 (오너먼트는 트리 앞에만) */
 function xmLabel(it) { if (it.k === 'deco') return (XDECO[it.t] || XDECO.cane).n; if (it.k === 'stk') return '사진 스티커'; if (it.k === 'frm') return '액자 · ' + ((XFRAME.find(f => f[0] === (it.fr || 'white')) || [0, ''])[1]);
@@ -6432,6 +6441,67 @@ function xmMusic(on) {
 const xmMusicOn = () => XM.on && !S.ui.xmMute && document.visibilityState !== 'hidden';
 document.addEventListener('visibilitychange', () => { if (XM.on) xmMusic(xmMusicOn()); });
 const XSPK = on => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor" stroke="none"/>${on ? '<path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>' : '<path d="M16 9.5l5 5M21 9.5l-5 5"/>'}</svg>`;
+
+/* ---------- 저장: 사진(PNG) 또는 움직이는 GIF ---------- */
+function xmSaveAsk() { if (XM.busy) return; showDialog('어떻게 저장할까요?', '움직이는 GIF는 눈이 내리고 전구가 반짝여요. 만드는 데 몇 초 걸려요.', [['사진 (PNG)', () => xmExport()], ['움직이는 GIF', () => xmExportGif(), true]]); }
+async function xmFontsReady() { const ids = new Set(); xm().items.forEach(i => { if (i.k === 'txt') ids.add(i.font || 'script:' + (i.f || 'Great Vibes')); if (i.k === 'note' && i.font) ids.add(i.font); if (i.k === 'frm' && i.capFont) ids.add(i.capFont); });
+  if (ids.size) { if ([...ids].some(v => v.startsWith('script:'))) ensureStkFont('script'); try { await Promise.race([Promise.all([...ids].map(v => document.fonts.load(`${xmWt(v)} 40px ${xmFam(v)}`))), sleep(3000)]); } catch (_) {} } }
+/* 한 바퀴 = 576틱(60fps로 9.6초) · 6틱마다 한 장 = 96장, 0.1초 간격. 전구(64틱)·별 반짝임(96틱)·별빛(96틱)이 딱 맞게 돌고,
+   눈송이는 한 바퀴 동안 화면 높이만큼 내려와서 끝과 처음이 이어진다 */
+async function xmExportGif() {
+  if (XM.busy) return; XM.busy = true; const T = 576, STEP = 6, N = T / STEP, W = 540, H = 720, sc = W / XW, X = xm();
+  const msg = h('div', { class: 'xm-gifmsg' }, 'GIF 만드는 중… 0%'); document.body.append(msg);
+  try {
+    await xmFontsReady(); XORN.clear();
+    const flakes = XSNOW.map(o => ({ x0: o.x, y0: o.y, r: o.r, p0: o.p })), snow = flakes.map(() => ({ x: 0, y: 0, r: 0 }));
+    const setSnow = t => flakes.forEach((f, i) => { const o = snow[i]; o.r = f.r; o.y = ((f.y0 + 3 + t * (XH + 6) / T) % (XH + 6)) - 3; o.x = f.x0 + Math.sin(f.p0 + t * Math.PI * 4 / T) * 10; });
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true });
+    const frame = t => { setSnow(t); xmDraw.snow = snow; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); xmDraw(g, sc, t); xmDraw.snow = null; return g.getImageData(0, 0, W, H).data; };
+    /* 색 256개: 몇 장에서 색을 모아 median cut. 255번은 '앞 장과 같음'(투명) 자리 */
+    const hist = new Uint32Array(32768); for (const t of [0, 96, 192, 288, 384, 480]) { const d = frame(t); for (let i = 0; i < d.length; i += 4) hist[(d[i] >> 3) << 10 | (d[i + 1] >> 3) << 5 | d[i + 2] >> 3]++; }
+    const pal = xmMedianCut(hist, 255), lut = new Int16Array(32768).fill(-1);
+    const near = k => { const r = (k >> 10) << 3 | 4, gg = (k >> 5 & 31) << 3 | 4, b = (k & 31) << 3 | 4; let bi = 0, bd = 1e9; for (let j = 0; j < pal.length; j++) { const p = pal[j], dd = (p[0] - r) ** 2 * 3 + (p[1] - gg) ** 2 * 4 + (p[2] - b) ** 2 * 2; if (dd < bd) { bd = dd; bi = j; } } return lut[k] = bi; };
+    const enc = new XGif(W, H, pal); let prev = null;
+    for (let f = 0; f < N; f++) { const d = frame(f * STEP), idx = new Uint8Array(W * H);
+      for (let i = 0, j = 0; j < idx.length; i += 4, j++) { const k = (d[i] >> 3) << 10 | (d[i + 1] >> 3) << 5 | d[i + 2] >> 3; let v = lut[k]; if (v < 0) v = near(k); idx[j] = v; }
+      let out = idx; if (prev) { out = new Uint8Array(idx.length); for (let j = 0; j < idx.length; j++) out[j] = idx[j] === prev[j] ? 255 : idx[j]; }
+      enc.frame(out, 10, !!prev); prev = idx;
+      if (f % 4 === 3) { msg.textContent = `GIF 만드는 중… ${Math.round((f + 1) / N * 100)}%`; await sleep(0); } }
+    const blob = new Blob([enc.end()], { type: 'image/gif' });
+    (LAST_EXPORT || []).forEach(e => { try { URL.revokeObjectURL(e.url); } catch (_) {} });
+    LAST_EXPORT = [{ blob, url: URL.createObjectURL(blob), w: W, h: H, page: 0, name: 'darlog-tree.gif' }]; openSheet('save');
+  } catch (e) { console.error(e); toast('GIF를 만들지 못했어요', 'err'); }
+  finally { xmDraw.snow = null; XORN.clear(); XM.busy = false; msg.remove(); }
+}
+function xmMedianCut(hist, n) {
+  const cols = []; for (let k = 0; k < 32768; k++) if (hist[k]) cols.push([(k >> 10) << 3 | 4, (k >> 5 & 31) << 3 | 4, (k & 31) << 3 | 4, hist[k]]);
+  if (!cols.length) cols.push([0, 0, 0, 1]);
+  let boxes = [cols]; const score = b => { if (b.length < 2) return -1; let tot = 0; const mn = [255, 255, 255], mx = [0, 0, 0]; for (const c of b) { tot += c[3]; for (let q = 0; q < 3; q++) { if (c[q] < mn[q]) mn[q] = c[q]; if (c[q] > mx[q]) mx[q] = c[q]; } } return Math.max(mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]) * Math.sqrt(tot); };
+  while (boxes.length < n) { let bi = -1, bs = 0; boxes.forEach((b, i) => { const s = score(b); if (s > bs) { bs = s; bi = i; } }); if (bi < 0) break;
+    const b = boxes[bi], mn = [255, 255, 255], mx = [0, 0, 0]; for (const c of b) for (let q = 0; q < 3; q++) { mn[q] = Math.min(mn[q], c[q]); mx[q] = Math.max(mx[q], c[q]); }
+    const ax = [0, 1, 2].reduce((a, q) => mx[q] - mn[q] > mx[a] - mn[a] ? q : a, 0); b.sort((u, v) => u[ax] - v[ax]); let tot = 0; for (const c of b) tot += c[3]; let acc = 0, cut = 1; for (let i = 0; i < b.length - 1; i++) { acc += b[i][3]; if (acc >= tot / 2) { cut = i + 1; break; } cut = i + 1; }
+    boxes.splice(bi, 1, b.slice(0, cut), b.slice(cut)); }
+  return boxes.map(b => { let r = 0, gg = 0, bb = 0, t = 0; for (const c of b) { r += c[0] * c[3]; gg += c[1] * c[3]; bb += c[2] * c[3]; t += c[3]; } return [Math.round(r / t), Math.round(gg / t), Math.round(bb / t)]; }); }
+/* 작은 GIF 인코더: 전역 색표 256 · 무한 반복 · 255번 = 투명(앞 장 그대로) */
+class XGif {
+  constructor(w, h, pal) { this.w = w; this.h = h; this.o = []; this.buf = new Uint8Array(1 << 16); this.n = 0;
+    const B = this.b.bind(this), S = this.s.bind(this); 'GIF89a'.split('').forEach(ch => B(ch.charCodeAt(0))); S(w); S(h); B(0xF7); B(0); B(0);
+    for (let i = 0; i < 256; i++) { const p = pal[i] || [0, 0, 0]; B(p[0]); B(p[1]); B(p[2]); }
+    [0x21, 0xFF, 11].forEach(B); 'NETSCAPE2.0'.split('').forEach(ch => B(ch.charCodeAt(0))); [3, 1, 0, 0, 0].forEach(B); }
+  b(v) { if (this.n === this.buf.length) { this.o.push(this.buf); this.buf = new Uint8Array(1 << 16); this.n = 0; } this.buf[this.n++] = v; }
+  s(v) { this.b(v & 255); this.b(v >> 8 & 255); }
+  frame(idx, delay, trans) { const B = this.b.bind(this), S = this.s.bind(this);
+    B(0x21); B(0xF9); B(4); B(trans ? 0x05 : 0x04); S(delay); B(trans ? 255 : 0); B(0);
+    B(0x2C); S(0); S(0); S(this.w); S(this.h); B(0); B(8);
+    /* LZW */ const sub = new Uint8Array(255); let sn = 0, cur = 0, bits = 0;
+    const out = code => { cur |= code << bits; bits += size; while (bits >= 8) { sub[sn++] = cur & 255; cur >>>= 8; bits -= 8; if (sn === 255) { B(255); for (let i = 0; i < 255; i++) B(sub[i]); sn = 0; } } };
+    const CLR = 256, EOI = 257; let size = 9, next = 258; const dict = new Map(); out(CLR);
+    let pre = idx[0]; for (let i = 1; i < idx.length; i++) { const k = idx[i], key = pre << 8 | k, hit = dict.get(key);
+      if (hit !== undefined) { pre = hit; continue; } out(pre); if (next < 4096) { dict.set(key, next++); if (next > (1 << size) && size < 12) size++; } else { out(CLR); dict.clear(); size = 9; next = 258; } pre = k; }
+    out(pre); out(EOI); if (bits > 0) { sub[sn++] = cur & 255; if (sn === 255) { B(255); for (let i = 0; i < 255; i++) B(sub[i]); sn = 0; } }
+    if (sn) { B(sn); for (let i = 0; i < sn; i++) B(sub[i]); } B(0); }
+  end() { this.b(0x3B); this.o.push(this.buf.subarray(0, this.n)); return new Blob(this.o); }
+}
 
 /* ═══════════ 앱 배경 움직임 ═══════════ */
 const APPBG = { dark: false, dirty: true, last: 0 };
