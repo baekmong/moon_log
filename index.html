@@ -875,6 +875,12 @@ body.xm-on .dock{display:none!important}
 .xm-th{width:36px;height:36px;flex:none;border-radius:8px;background:rgba(255,255,255,.06)}
 .xm-lay-n{flex:1;min-width:0;text-align:left;background:none;border:0;color:#F2EFE8;font:inherit;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:6px 2px}
 .xm-lay-b{flex:none;background:rgba(255,255,255,.08);border:0;color:#F2EFE8;font:inherit;font-size:11.5px;border-radius:8px;padding:6px 8px}
+.xm-font{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.xm-font-prev{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:rgba(255,255,255,.08);border:0;border-radius:10px;color:#F2EFE8;padding:8px 10px;text-align:left}
+.xm-font-prev span{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.xm-font-prev small{font-family:var(--font-ui,inherit);font-size:11.5px;color:#A9AFC2;font-weight:400}
+.xm-font-prev.on{box-shadow:inset 0 0 0 1.5px #F4D27A}
+.xm-font-list{display:flex;flex-wrap:wrap;gap:6px;max-height:150px;overflow-y:auto}
+.xm-font-list button{background:rgba(255,255,255,.08);color:#F2EFE8;border:0;border-radius:9px;font-size:15px;padding:7px 11px}.xm-font-list button.on{background:#F2EFE8;color:#121A33}
 
 </style>
 </head>
@@ -1175,7 +1181,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-141';
+const APP_VER = 'p2d-142';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -6053,13 +6059,23 @@ const XNOTE = [['#FFFFFF', '#1A1A1A', '흰색'], ['#1E1E1E', '#FFFFFF', '검정'
 /* 글꼴: 앱 글꼴 목록 전체(내 글꼴 포함) + 크리스마스 필기체 두 가지 */
 const xmFam = id => !id ? (getComputedStyle(document.body).fontFamily || 'sans-serif') : id.startsWith('script:') ? `'${id.slice(7)}', cursive` : (ensureFont(id), famCss(id));
 const xmWt = id => id === 'script:Dancing Script' ? 600 : 400;
+/* 글꼴 고르기: 지금 글꼴로 쓴 미리보기를 누르면 목록이 펼쳐진다. 목록은 분류별로, 이름을 그 글꼴로 보여 준다 (펼친 분류만 불러옴) */
 function xmFontSel(cur, on, withScript) {
-  const sel = h('select', { class: 'xm-in xm-sel-font' }), add = (v, l, grp) => { const o = h('option', { value: v }, l); if (v === cur) o.selected = true; (grp || sel).append(o); };
-  if (!withScript) add('', '기본 글꼴');
-  if (withScript) { const g = h('optgroup', { label: '크리스마스 필기체' }); add('script:Great Vibes', 'Great Vibes', g); add('script:Dancing Script', 'Dancing Script', g); sel.append(g); }
-  FONT_CATS.filter(c => !['전체', '★'].includes(c)).forEach(c => { const fs = FONTS.filter(f => f.cat === c); if (!fs.length) return; const g = h('optgroup', { label: c }); fs.forEach(f => add(f.id, f.name, g)); sel.append(g); });
-  sel.onchange = async () => { const v = sel.value; if (v.startsWith('script:')) ensureStkFont('script'); else if (v) ensureFont(v); try { await Promise.race([document.fonts.load(`${xmWt(v)} 40px ${xmFam(v)}`), sleep(2500)]); } catch (_) {} on(v); };
-  return sel; }
+  const name = v => !v ? '기본 글꼴' : v.startsWith('script:') ? v.slice(7) : fontById(v).name;
+  const wrap = h('div', { class: 'xm-font' }), prev = h('button', { class: 'xm-font-prev' + (XM.fontOpen ? ' on' : ''), style: { fontFamily: xmFam(cur), fontWeight: xmWt(cur) } }, h('span', null, '메리 크리스마스 Merry Christmas'), h('small', null, name(cur) + (XM.fontOpen ? ' ▲' : ' ▼')));
+  prev.onclick = () => { XM.fontOpen = !XM.fontOpen; xmPanel(); }; wrap.append(prev);
+  if (XM.fontOpen) {
+    const cats = (withScript ? ['필기체'] : []).concat(FONT_CATS.filter(c => !['전체', '★'].includes(c) && FONTS.some(f => f.cat === c)));
+    const curCat = XM.fontCat && cats.includes(XM.fontCat) ? XM.fontCat : (cur && cur.startsWith('script:') ? '필기체' : cur ? fontById(cur).cat : cats[0]);
+    wrap.append(h('div', { class: 'xm-chips' }, cats.map(c => h('button', { class: c === curCat ? 'on' : '', onclick: () => { XM.fontCat = c; xmPanel(); } }, c))));
+    const list = curCat === '필기체' ? [['script:Great Vibes', 'Great Vibes'], ['script:Dancing Script', 'Dancing Script']] : (withScript ? [] : curCat === cats[0] ? [['', '기본 글꼴']] : []).concat(FONTS.filter(f => f.cat === curCat).map(f => [f.id, f.name]));
+    wrap.append(h('div', { class: 'xm-font-list' }, list.map(([v, l]) => { if (v.startsWith('script:')) ensureStkFont('script'); else if (v) ensureFont(v);
+      return h('button', { class: v === cur ? 'on' : '', style: { fontFamily: xmFam(v), fontWeight: xmWt(v) }, onclick: async () => { try { await Promise.race([document.fonts.load(`${xmWt(v)} 40px ${xmFam(v)}`), sleep(2500)]); } catch (_) {} on(v); } }, l); })));
+  }
+  return wrap; }
+/* 글씨 크기: 말풍선 · 글자는 s(크기)를, 폴라로이드는 capSize(배율)를 슬라이더로 */
+function xmSizeR(it, label, key, mn, mxv, def, fmt) { const v0 = it[key] ?? def, out = h('span', { class: 'xm-val' }, fmt(v0)), r = h('input', { type: 'range', min: mn, max: mxv, step: (mxv - mn) / 200, value: v0 });
+  r.onpointerdown = () => xmSnap(); r.oninput = () => { it[key] = +r.value; out.textContent = fmt(+r.value); }; r.onchange = () => xmSave(); return h('div', { class: 'xm-row' }, h('label', null, label), r, out); }
 const XTAIL = [['bl', '왼쪽 아래'], ['br', '오른쪽 아래'], ['tl', '왼쪽 위'], ['tr', '오른쪽 위'], ['none', '없음']];
 /* 주석 말풍선 배치: 글씨 크기 10 기준으로 줄을 나누고, 크기(s)에 맞춰 통째로 키운다 */
 /* 말풍선 모양 bs: talk(말) · think(생각: 구름 + 동글 꼬리) · shout(외침: 뾰족뾰족). 몸통(bx,by,bw,bh)과 전체(W,H)를 따로 잡는다 */
@@ -6089,7 +6105,7 @@ function xmFrame(g, it, W) {   // (0,0)부터 너비 W · 높이 W × 비율
     for (let i = 0; i < 14; i++) { const yy = 2 + i * (H - 4) / 14; g.beginPath(); g.moveTo(1, yy); g.bezierCurveTo(W * .3, yy + W * .015, W * .6, yy - W * .015, W - 1, yy + W * .005); g.stroke(); }
     const b = W * .09, m = W * .08; g.fillStyle = '#F7F3EA'; g.fillRect(b, b, W - 2 * b, H - 2 * b); g.strokeStyle = 'rgba(0,0,0,.15)'; g.strokeRect(b + m, b + m, W - 2 * b - 2 * m, H - 2 * b - 2 * m); xmPhotoIn(g, im, b + m, b + m, W - 2 * b - 2 * m, H - 2 * b - 2 * m, it); return; }
   if (fr === 'pola') { g.fillStyle = '#FBFAF6'; g.fillRect(0, 0, W, H); g.shadowColor = 'transparent'; const p = W * .07; xmPhotoIn(g, im, p, p, W - 2 * p, W - 2 * p, it);
-    if (it.cap !== '') { g.fillStyle = '#4A4A46'; g.font = `500 ${W * .075}px ${xmFam(it.capFont)}`; g.textAlign = 'center'; g.fillText(it.cap ?? 'merry christmas', W / 2, W - p + (H - W) * .62, W * .86); }
+    if (it.cap !== '') { g.fillStyle = '#4A4A46'; g.font = `500 ${W * .075 * (it.capSize || 1)}px ${xmFam(it.capFont)}`; g.textAlign = 'center'; g.fillText(it.cap ?? 'merry christmas', W / 2, W - p + (H - W) * .62, W * .86); }
     if (it.tape !== false) { g.fillStyle = 'rgba(244,210,122,.75)'; g.save(); g.translate(W / 2, -W * .01); g.rotate(.06); g.fillRect(-W * .18, -W * .04, W * .36, W * .08); g.restore(); } return; }
   /* 리스: 동그란 사진 · 솔잎 · 열매 · 리본 */
   const cx = W / 2, cy = W * .5, R = W * .33;
@@ -6235,7 +6251,7 @@ function xmBind() {
     const it = xmHit(p.x, p.y);
     if (!it) { if (XM.sel) { XM.sel = null; XM.photo = false; xmPanel(); } return; }
     const now = Date.now(); if (XM.sel === it.id && now - (XM.lastTap || 0) < 320 && it.img) { XM.photo = !XM.photo; xmPanel(); toast(XM.photo ? '사진 맞추기: 끌어서 옮기고 두 손가락으로 키워요' : '사진 맞추기 끝'); XM.lastTap = 0; return; }
-    XM.lastTap = now; if (XM.sel !== it.id) { XM.sel = it.id; XM.photo = false; xmPanel(); }
+    XM.lastTap = now; if (XM.sel !== it.id) { XM.sel = it.id; XM.photo = false; XM.fontOpen = false; XM.fontCat = null; xmPanel(); }
     xmSnap(); D = { mode: 'move', it, p0: p, v0: { x: it.x, y: it.y }, moved: false };
   };
   st.onpointermove = e => { if (!P.has(e.pointerId)) return; P.set(e.pointerId, pt(e)); if (!D) return; const p = pt(e), it = D.it;
@@ -6274,6 +6290,7 @@ function xmPanel() {
     if (it.k === 'frm') { P.append(R('틀', xmChips(XFRAME, it.fr || 'white', v => xmSet(() => { it.fr = v; }))),
         R('사진', h('div', { class: 'xm-chips' }, h('button', { onclick: () => xmPickPhoto(it) }, it.img ? '바꾸기' : '사진 넣기'), it.img ? h('button', { class: XM.photo ? 'on' : '', onclick: () => { XM.photo = !XM.photo; xmPanel(); if (XM.photo) toast('끌어서 옮기고 두 손가락으로 키워요'); } }, '사진 맞추기') : '')),
         it.fr === 'pola' ? R('글씨', (() => { const t = h('input', { class: 'xm-in', value: it.cap ?? 'merry christmas', placeholder: '비우면 글씨 없음' }); t.onfocus = () => xmSnap(); t.oninput = () => { it.cap = t.value; }; t.onchange = () => xmSave(); return t; })()) : '',
+        it.fr === 'pola' ? xmSizeR(it, '글씨 크기', 'capSize', .5, 1.8, 1, v => Math.round(v * 100) + '%') : '',
         it.fr === 'pola' ? R('글꼴', xmFontSel(it.capFont || '', v => xmSet(() => { it.capFont = v; }))) : '',
         it.fr === 'pola' ? R('', xmTog('테이프', it.tape !== false, v => xmSet(() => { it.tape = v; }))) : it.fr === 'wreath' ? R('리본', h('div', { class: 'xm-sws' }, [['#C8312B', '빨강'], ['#D9A93A', '금색'], ['#2F6FD0', '파랑'], ['#F7F5F0', '흰색']].map(([c, n]) => h('button', { class: 'xm-sw' + ((it.rib || '#C8312B') === c ? ' on' : ''), style: { background: c }, 'aria-label': n, onclick: () => xmSet(() => { it.rib = c; }) }))), xmTog('걸이', it.hang !== false, v => xmSet(() => { it.hang = v; })))
           : R('', xmTog('걸이 끈', it.hang !== false, v => xmSet(() => { it.hang = v; }))));
@@ -6283,9 +6300,11 @@ function xmPanel() {
     if (it.k === 'txt') P.append(R('글자', xmChips(XTXT.map(t => [t, t]), it.txt, v => xmSet(() => { it.txt = v; }))),
       R('', (() => { const t = h('input', { class: 'xm-in', value: it.txt || '', placeholder: '직접 쓰기' }); t.onfocus = () => xmSnap(); t.oninput = () => { it.txt = t.value; }; t.onchange = () => { xmSave(); xmPanel(); }; return t; })()),
       R('색', h('div', { class: 'xm-sws' }, XTXTC.map(([c, n]) => h('button', { class: 'xm-sw' + ((it.c || '#B3202A') === c ? ' on' : ''), style: { background: c }, 'aria-label': n, onclick: () => xmSet(() => { it.c = c; }) })))),
+      xmSizeR(it, '글씨 크기', 's', 15, 300, 70, v => Math.round(v / 70 * 100) + '%'),
       R('글꼴', xmFontSel(it.font || 'script:' + (it.f || 'Great Vibes'), v => xmSet(() => { it.font = v; }), true)));
     if (it.k === 'note') P.append(R('모양', xmChips(XBS, it.bs || 'talk', v => xmSet(() => { it.bs = v; }))), R('글', (() => { const t = h('textarea', { class: 'xm-in', rows: 2 }); t.value = it.text || ''; t.onfocus = () => xmSnap(); t.oninput = () => { it.text = t.value; }; t.onchange = () => xmSave(); return t; })()),
       R('색', h('div', { class: 'xm-sws' }, XNOTE.map(([c, fc, n], i) => h('button', { class: 'xm-sw' + ((it.col || 0) === i ? ' on' : ''), style: { background: c }, 'aria-label': n, onclick: () => xmSet(() => { it.col = i; }) })))),
+      xmSizeR(it, '글씨 크기', 's', 12, 160, 40, v => Math.round(v / 40 * 100) + '%'),
       R('글꼴', xmFontSel(it.font || '', v => xmSet(() => { it.font = v; }))),
       (it.bs || 'talk') !== 'shout' ? R('꼬리', xmChips(XTAIL, it.tail || 'bl', v => xmSet(() => { it.tail = v; }))) : '');
     if (it.k !== 'note') P.append(R('자리', xmChips([['front', '트리 앞'], ['back', '트리 뒤']], it.back ? 'back' : 'front', v => xmSet(() => { it.back = v === 'back'; }))));
