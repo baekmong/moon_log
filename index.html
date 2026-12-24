@@ -1193,7 +1193,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-152';
+const APP_VER = 'p2d-153';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -5940,7 +5940,7 @@ async function importLooks() {
    오너먼트 = { id, shape: circle|square|heart|star|cut(사진 모양), col(0~4), convex, tint, img, px, py, pz(사진 위치 · 확대), x, y, s(반지름), r(회전) }
    장면 좌표는 300 × 400 (저장 1080 × 1440) */
 const XW = 300, XH = 400, XOX = 25, XOY = 38;   // 트리(250 × 350 기준)를 장면 안에 놓는 자리
-const xmSeason = () => { const d = new Date(), m = d.getMonth(), dd = d.getDate(); return m === 11 || (m === 0 && dd <= 7); };
+const xmSeason = () => { const d = new Date(), m = d.getMonth(), dd = d.getDate(); return m === 11 || (m === 0 && dd <= 1); };
 const XBG = {
   a1: { n: '금빛 밤', bg: '#121A33', t1: '#1F6B45', t2: '#174F35', t3: '#185A3A', floor: '#FFFFFF' },
   a3: { n: '벽난로 실내', bg: '#3A1418', t1: '#24704A', t2: '#1A5536', t3: '#1B5B3B', floor: 'chk', win: { x: 206, y: 36, w: 78, h: 104 } },
