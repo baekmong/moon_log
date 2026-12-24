@@ -1170,7 +1170,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-139';
+const APP_VER = 'p2d-140';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -6039,7 +6039,7 @@ function xmStar(g, x, y, R, glow) { if (glow) { const rg = g.createRadialGradien
   const gr = g.createLinearGradient(x - R, y - R, x + R, y + R); gr.addColorStop(0, '#FFF1B8'); gr.addColorStop(.5, '#F4D27A'); gr.addColorStop(1, '#C99A2E'); g.fillStyle = gr; xmStarPath(g, x, y, R); g.fill(); g.strokeStyle = 'rgba(120,80,10,.35)'; g.lineWidth = .8; g.stroke(); }
 /* 스티커(캐릭터 등): 오너먼트와 달리 사진 그대로 · 좌우 뒤집기 · 트리 앞/뒤 */
 /* 트리 밖에 두는 것들: stk(사진 스티커) · frm(액자) · txt(글자) · note(주석 말풍선). 사진 그대로 · 좌우 뒤집기 · 트리 앞/뒤 · 그림자 */
-const xmIsStk = it => ['stk', 'frm', 'txt', 'note'].includes(it.k);
+const xmIsStk = it => ['stk', 'frm', 'txt', 'note', 'deco'].includes(it.k);
 const xmClampS = (it, v) => Math.max(3, Math.min(xmIsStk(it) ? 600 : 150, v));   // 크기: 스티커는 판보다 크게도, 오너먼트는 넉넉히
 const XFRAME = [['white', '흰 액자'], ['black', '검정 액자'], ['gold', '금테'], ['wood', '원목'], ['pola', '폴라로이드'], ['wreath', '리스']];
 const XFAR = { white: 1.2, black: 1.2, gold: 1.2, wood: 1.18, pola: 1.2, wreath: 1.12 };
@@ -6067,7 +6067,7 @@ function xmNoteLay(it) { const g = (xmNoteLay.c || (xmNoteLay.c = document.creat
   return { lines, bw, bh, W, H, bx, by, tail, tb, tl: (it.tail || 'bl')[1] === 'l', fs, lh, px, py, fam, bs }; }
 /* 반너비: 말풍선은 s가 '글씨 크기 배율'(40 = 10pt 기준)이라 글이 짧아져도 글씨가 커지지 않는다. 나머지는 s 그대로 */
 const xmHW = it => it.k === 'note' ? xmNoteLay(it).W * (it.s / 40) / 2 : it.s;
-const xmAr = it => it.k === 'frm' ? (XFAR[it.fr] || 1.2) : it.k === 'txt' ? .34 : it.k === 'note' ? (() => { const L = xmNoteLay(it); return L.H / L.W; })() : (it.ar || 1);
+const xmAr = it => it.k === 'deco' ? (XDECO[it.t] || XDECO.cane).ar : it.k === 'frm' ? (XFAR[it.fr] || 1.2) : it.k === 'txt' ? .34 : it.k === 'note' ? (() => { const L = xmNoteLay(it); return L.H / L.W; })() : (it.ar || 1);
 function xmPhotoIn(g, im, x, y, w, hh, it, round) { g.save(); g.beginPath(); round ? g.arc(x + w / 2, y + hh / 2, w / 2, 0, 7) : g.rect(x, y, w, hh); g.clip();
   if (im) { const z = it.pz || 1, sc = Math.max(w / im.naturalWidth, hh / im.naturalHeight) * z, iw = im.naturalWidth * sc, ih = im.naturalHeight * sc; g.drawImage(im, x + w / 2 - iw / 2 + (it.px || 0) * w, y + hh / 2 - ih / 2 + (it.py || 0) * w, iw, ih); }
   else { g.fillStyle = '#D9D4CA'; g.fillRect(x, y, w, hh); } g.restore(); }
@@ -6095,14 +6095,36 @@ function xmFrame(g, it, W) {   // (0,0)부터 너비 W · 높이 W × 비율
   [[.6, '#D7322B'], [.75, '#D7322B'], [.68, '#E85A4A'], [2.3, '#D7322B'], [2.45, '#E85A4A'], [4.0, '#D7322B']].forEach(([a, c]) => { g.fillStyle = c; g.beginPath(); g.arc(cx + Math.cos(a) * (R + W * .05), cy + Math.sin(a) * (R + W * .05), W * .02, 0, 7); g.fill(); });
   const by = cy + R + W * .06, u = W / 180, rc = it.rib || '#C8312B'; g.fillStyle = rc; g.beginPath(); g.moveTo(cx, by); g.bezierCurveTo(cx - 26 * u, by - 18 * u, cx - 30 * u, by + 14 * u, cx, by + 3 * u); g.bezierCurveTo(cx + 30 * u, by + 14 * u, cx + 26 * u, by - 18 * u, cx, by); g.fill();
   g.beginPath(); g.moveTo(cx - 3 * u, by + 3 * u); g.lineTo(cx - 12 * u, by + 28 * u); g.lineTo(cx - 4 * u, by + 24 * u); g.lineTo(cx + 2 * u, by + 4 * u); g.moveTo(cx + 3 * u, by + 3 * u); g.lineTo(cx + 12 * u, by + 28 * u); g.lineTo(cx + 4 * u, by + 24 * u); g.lineTo(cx - 2 * u, by + 4 * u); g.fill(); }
+/* 장식(그림 오너먼트): 100 너비 기준으로 그린다. 색을 바꿀 수 있는 것은 col(오너먼트 5색) */
+const XDECO = { cane: { n: '사탕 지팡이', ar: 1.6, col: 0 }, ginger: { n: '진저브레드', ar: 1.2 }, bell: { n: '종', ar: 1.1, col: 1 }, flake: { n: '눈송이', ar: 1 }, gift: { n: '선물 상자', ar: 1.05, col: 0 },
+  bow: { n: '리본', ar: .72, col: 0 }, sock: { n: '양말', ar: 1.25, col: 0 }, cone: { n: '솔방울', ar: 1.3 } };
+function xmDeco(g, it) {   // (0,0) 왼쪽 위, 너비 100
+  const t = it.t || 'cane', C = XCOL[it.col ?? (XDECO[t].col || 0)][0], H = 100 * XDECO[t].ar, P = d => new Path2D(d), lt = c => { const n = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); return `rgb(${n.map(v => Math.round(v + (255 - v) * .35)).join(',')})`; }, dk = c => { const n = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); return `rgb(${n.map(v => Math.round(v * .7)).join(',')})`; };
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  if (t === 'cane') { const p = P('M66 152 L66 50 A24 24 0 0 0 18 50 L18 58'); g.strokeStyle = '#FFFFFF'; g.lineWidth = 20; g.stroke(p); g.shadowColor = 'transparent'; g.setLineDash([12, 12]); g.strokeStyle = C; g.lineWidth = 20; g.lineCap = 'butt'; g.stroke(p); g.setLineDash([]); g.lineCap = 'round'; g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 4; g.stroke(P('M60 150 L60 52 A18 18 0 0 0 26 46')); }
+  else if (t === 'ginger') { g.fillStyle = '#B5713A'; g.beginPath(); g.arc(50, 24, 20, 0, 7); g.fill(); g.lineWidth = 22; g.strokeStyle = '#B5713A'; g.stroke(P('M14 56 L86 56 M50 46 L50 82 M50 80 L28 112 M50 80 L72 112')); g.beginPath(); g.ellipse(50, 66, 22, 24, 0, 0, 7); g.fill(); g.shadowColor = 'transparent';
+    g.strokeStyle = '#FFFFFF'; g.lineWidth = 2.4; g.stroke(P('M10 50 l3 6 l3 -6 l3 6 M90 50 l-3 6 l-3 -6 l-3 6 M24 104 l5 4 l3 -6 l5 4 M76 104 l-5 4 l-3 -6 l-5 4 M42 30 Q50 36 58 30')); g.fillStyle = '#3A2010'; g.beginPath(); g.arc(43, 21, 2.6, 0, 7); g.arc(57, 21, 2.6, 0, 7); g.fill(); g.fillStyle = '#D7322B'; [56, 68, 80].forEach(y => { g.beginPath(); g.arc(50, y, 3.4, 0, 7); g.fill(); }); }
+  else if (t === 'bell') { const gr = g.createLinearGradient(14, 0, 86, 0); gr.addColorStop(0, dk(C)); gr.addColorStop(.35, lt(C)); gr.addColorStop(.6, C); gr.addColorStop(1, dk(C)); g.fillStyle = gr; g.fill(P('M50 18 C28 18 24 40 24 62 L14 86 H86 L76 62 C76 40 72 18 50 18Z')); g.shadowColor = 'transparent';
+    g.fillStyle = dk(C); g.fillRect(14, 84, 72, 6); g.beginPath(); g.arc(50, 96, 8, 0, 7); g.fill(); g.strokeStyle = dk(C); g.lineWidth = 4; g.beginPath(); g.arc(50, 14, 6, Math.PI, 0); g.stroke(); g.fillStyle = 'rgba(255,255,255,.35)'; g.fill(P('M36 32 C30 44 30 58 28 70 L33 70 C35 56 36 44 40 34Z')); }
+  else if (t === 'flake') { g.strokeStyle = '#EEF5FF'; g.lineWidth = 6; for (let i = 0; i < 6; i++) { g.save(); g.translate(50, 50); g.rotate(i * Math.PI / 3); g.stroke(P('M0 0 L0 -44 M0 -18 L-12 -30 M0 -18 L12 -30 M0 -32 L-8 -40 M0 -32 L8 -40')); g.restore(); } g.shadowColor = 'transparent'; g.strokeStyle = '#BFE0FF'; g.lineWidth = 2; for (let i = 0; i < 6; i++) { g.save(); g.translate(50, 50); g.rotate(i * Math.PI / 3); g.stroke(P('M0 -6 L0 -40')); g.restore(); } g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(50, 50, 6, 0, 7); g.fill(); }
+  else if (t === 'gift') { const rb = C === '#D9A93A' ? '#D7322B' : '#F4D27A'; g.fillStyle = C; g.fillRect(14, 44, 72, 58); g.shadowColor = 'transparent'; g.fillStyle = lt(C); g.fillRect(9, 34, 82, 16); g.fillStyle = 'rgba(0,0,0,.15)'; g.fillRect(14, 50, 72, 5); g.fillStyle = rb; g.fillRect(44, 34, 12, 68);
+    g.beginPath(); g.ellipse(36, 26, 14, 9, -.4, 0, 7); g.ellipse(64, 26, 14, 9, .4, 0, 7); g.fill(); g.fillStyle = dk(rb); g.beginPath(); g.arc(50, 32, 6, 0, 7); g.fill(); }
+  else if (t === 'bow') { g.fillStyle = C; g.fill(P('M50 34 C30 6 4 14 8 34 C12 52 34 48 50 38Z M50 34 C70 6 96 14 92 34 C88 52 66 48 50 38Z')); g.fill(P('M46 38 L30 70 L38 66 L44 72 L50 40Z M54 38 L70 70 L62 66 L56 72 L50 40Z')); g.shadowColor = 'transparent';
+    g.fillStyle = dk(C); g.beginPath(); g.roundRect(42, 28, 16, 16, 5); g.fill(); g.fillStyle = 'rgba(255,255,255,.3)'; g.fill(P('M20 22 C28 18 38 24 44 32 C34 28 26 26 20 22Z')); }
+  else if (t === 'sock') { g.fillStyle = C; g.fill(P('M30 26 H70 V78 C70 96 62 112 44 118 C26 124 8 116 8 100 C8 88 20 84 30 80Z')); g.shadowColor = 'transparent'; g.fillStyle = '#F6F6F6'; g.fill(P('M8 100 C8 112 22 122 36 118 C26 112 22 102 26 92 C18 90 10 92 8 100Z')); g.fillStyle = dk(C); g.fill(P('M70 78 C70 70 60 66 56 74 C54 80 60 86 70 84Z'));
+    g.fillStyle = '#FFFFFF'; g.beginPath(); g.roundRect(24, 8, 52, 22, 10); g.fill(); g.fillStyle = 'rgba(0,0,0,.08)'; for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(30 + i * 8, 20 + (i % 2) * 3, 4, 0, 7); g.fill(); } }
+  else if (t === 'cone') { for (let r = 0; r < 7; r++) { const y = 30 + r * 13, n = r < 4 ? 3 + r : 9 - r; for (let q = 0; q < n; q++) { const x = 50 + (q - (n - 1) / 2) * 13; g.fillStyle = (r + q) % 2 ? '#8A5A32' : '#6E4426'; g.beginPath(); g.ellipse(x, y, 9, 8, 0, 0, Math.PI); g.lineTo(x - 9, y - 2); g.fill(); g.shadowColor = 'transparent'; g.fillStyle = 'rgba(255,230,190,.25)'; g.beginPath(); g.ellipse(x, y + 3, 5, 2, 0, 0, 7); g.fill(); } }
+    g.fillStyle = '#2E7A50'; g.fill(P('M50 22 C40 8 26 12 22 20 C32 18 38 22 50 24Z M50 22 C60 8 74 12 78 20 C68 18 62 22 50 24Z')); g.fillStyle = '#D7322B'; g.beginPath(); g.arc(46, 20, 4, 0, 7); g.arc(54, 20, 4, 0, 7); g.fill(); }
+}
 function xmDrawStk(g, it, sc) {
   const w = xmHW(it) * 2, hh = w * xmAr(it), im = XIMG.get(it.img); if (it.k === 'stk' && !im) return;
   if (it.k === 'txt') ensureStkFont('script');
-  g.save(); g.translate(it.x, it.y); g.rotate(it.r || 0); if (it.flip && (it.k === 'stk' || it.k === 'frm')) g.scale(-1, 1);
+  g.save(); g.translate(it.x, it.y); g.rotate(it.r || 0); if (it.flip && (it.k === 'stk' || it.k === 'frm' || it.k === 'deco')) g.scale(-1, 1);
   const sh = it.sh || {}; if (sh.on !== false) { const an = (sh.ang ?? 90) * Math.PI / 180, ds = sh.dist ?? 3;   // 그림자: 방향(각도) · 거리 · 흐림 · 진하기. 캔버스 그림자는 회전과 무관해서 각도가 늘 화면 기준
     g.shadowColor = `rgba(0,0,0,${sh.a ?? .35})`; g.shadowBlur = (sh.blur ?? 6) * sc; g.shadowOffsetX = Math.cos(an) * ds * sc; g.shadowOffsetY = Math.sin(an) * ds * sc; }
   if (it.k === 'stk') g.drawImage(im, -it.s, -hh / 2, w, hh);
   else if (it.k === 'frm') { g.translate(-it.s, -hh / 2); xmFrame(g, it, w); }
+  else if (it.k === 'deco') { g.translate(-w / 2, -hh / 2); g.scale(w / 100, w / 100); xmDeco(g, it); }
   else if (it.k === 'txt') { const fid = it.font || 'script:' + (it.f || 'Great Vibes'), base = 100; g.font = `${xmWt(fid)} ${base}px ${xmFam(fid)}`; const tw = g.measureText(it.txt || XTXT[0]).width || 1, k = w * .96 / tw;
     g.scale(k, k); g.fillStyle = it.c || '#B3202A'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(it.txt || XTXT[0], 0, base * .05); }
   else if (it.k === 'note') { const L = xmNoteLay(it), k = w / L.W, C = XNOTE[it.col || 0] || XNOTE[0], { bx, by, bw, bh } = L;
@@ -6251,6 +6273,8 @@ function xmPanel() {
         it.fr === 'pola' ? R('', xmTog('테이프', it.tape !== false, v => xmSet(() => { it.tape = v; }))) : it.fr === 'wreath' ? R('리본', h('div', { class: 'xm-sws' }, [['#C8312B', '빨강'], ['#D9A93A', '금색'], ['#2F6FD0', '파랑'], ['#F7F5F0', '흰색']].map(([c, n]) => h('button', { class: 'xm-sw' + ((it.rib || '#C8312B') === c ? ' on' : ''), style: { background: c }, 'aria-label': n, onclick: () => xmSet(() => { it.rib = c; }) }))), xmTog('걸이', it.hang !== false, v => xmSet(() => { it.hang = v; })))
           : R('', xmTog('걸이 끈', it.hang !== false, v => xmSet(() => { it.hang = v; }))));
     }
+    if (it.k === 'deco') { const D = XDECO[it.t] || XDECO.cane; P.append(R('장식', xmChips(Object.entries(XDECO).map(([k, v]) => [k, v.n]), it.t || 'cane', v => xmSet(() => { it.t = v; }))),
+        D.col != null ? R('색', xmSw(it.col ?? D.col, v => xmSet(() => { it.col = v; }))) : '', R('', h('div', { class: 'xm-chips' }, h('button', { class: it.flip ? 'on' : '', onclick: () => xmSet(() => { it.flip = !it.flip; }) }, '좌우 뒤집기')))); }
     if (it.k === 'txt') P.append(R('글자', xmChips(XTXT.map(t => [t, t]), it.txt, v => xmSet(() => { it.txt = v; }))),
       R('', (() => { const t = h('input', { class: 'xm-in', value: it.txt || '', placeholder: '직접 쓰기' }); t.onfocus = () => xmSnap(); t.oninput = () => { it.txt = t.value; }; t.onchange = () => { xmSave(); xmPanel(); }; return t; })()),
       R('색', h('div', { class: 'xm-sws' }, XTXTC.map(([c, n]) => h('button', { class: 'xm-sw' + ((it.c || '#B3202A') === c ? ' on' : ''), style: { background: c }, 'aria-label': n, onclick: () => xmSet(() => { it.c = c; }) })))),
@@ -6298,6 +6322,7 @@ function xmPanel() {
     h('p', { class: 'xm-hint' }, '캐릭터 사진(배경이 투명한 PNG)을 넣으면 트리를 꾸미는 것처럼 둘 수 있어요. 액자는 사진을 골라 틀을 바꾸고, 글자는 문구 · 색 · 글꼴을 바꿀 수 있어요. 넣은 것을 누르면 크기 · 회전 · 트리 앞/뒤 · 그림자를 바꿔요.'));
   else P.append(h('div', { class: 'xm-row' }, h('div', { class: 'xm-chips' },
       h('button', { onclick: () => xmAdd(null) }, '+ 오너먼트'), h('button', { class: 'on', onclick: () => xmAdd('photo') }, '+ 사진 오너먼트'))),
+    h('div', { class: 'xm-row' }, h('label', null, '장식'), h('div', { class: 'xm-chips' }, Object.entries(XDECO).map(([k, v]) => h('button', { onclick: () => xmAdd('deco:' + k) }, '+ ' + v.n)))),
     h('p', { class: 'xm-hint' }, '달아 둔 오너먼트를 누르면 모양 · 색 · 사진을 바꿀 수 있어요. 손잡이로 돌리고 키우고, 사진 오너먼트는 두 번 누르면 사진 자리를 맞춰요.'));
 }
 function xmStarDone() {
@@ -6312,6 +6337,7 @@ async function xmAdd(kind) {
   if (kind === 'stk') { Object.assign(it, { k: 'stk', x: 58, y: 318, s: 38 }); const ok = await xmPickPhoto(it, true); if (!ok) return; }
   if (kind === 'frm') { Object.assign(it, { k: 'frm', fr: 'white', x: 52, y: 96, s: 30, r: -.04, sh: { ang: 90, dist: 4, blur: 8, a: .45 } }); const ok = await xmPickPhoto(it, true); if (!ok) return; }
   if (kind === 'txt') { Object.assign(it, { k: 'txt', txt: XTXT[0], c: '#B3202A', f: 'Great Vibes', x: 150, y: 372, s: 70, sh: { ang: 90, dist: 1.5, blur: 3, a: .35 } }); ensureStkFont('script'); try { await document.fonts.load("40px 'Great Vibes'"); await document.fonts.load("600 40px 'Dancing Script'"); } catch (_) {} }
+  if (kind && kind.startsWith('deco:')) { const t = kind.slice(5); Object.assign(it, { k: 'deco', t, col: XDECO[t].col, s: t === 'cane' || t === 'sock' ? 11 : 13, sh: { ang: 90, dist: 1.5, blur: 4, a: .35 } }); }
   if (kind === 'note') Object.assign(it, { k: 'note', text: '메리 크리스마스!', col: 0, tail: 'bl', x: 92, y: 66, s: 40, sh: { ang: 90, dist: 2, blur: 6, a: .3 } });
   xmSnap(); X.items.push(it); XM.sel = it.id; xmSave(); xmPanel();
 }
