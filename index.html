@@ -867,7 +867,8 @@ body.in-intro .xm-bub{display:none}.xm-bub.out{opacity:0;pointer-events:none}
 body.xm-on .dock{display:none!important}
 .xm-hint.star{color:#F4D27A;font-weight:600}
 .xm-val{font-size:12.5px;color:#A9AFC2;min-width:40px;text-align:right}
-.xm-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:rgba(255,255,255,.06);border-radius:11px;padding:3px}.xm-tabs button{background:none;border:0;color:#A9AFC2;font:inherit;font-size:12.5px;padding:8px 2px;border-radius:8px;white-space:nowrap}.xm-tabs button.on{background:#F2EFE8;color:#121A33;font-weight:600}
+.xm-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:rgba(255,255,255,.06);border-radius:11px;padding:3px}.xm-tabs button{background:none;border:0;color:#A9AFC2;font:inherit;font-size:12.5px;padding:8px 2px;border-radius:8px;white-space:nowrap}.xm-tabs button.on{background:#F2EFE8;color:#121A33;font-weight:600}
+.xm-in{flex:1;min-width:0;background:rgba(255,255,255,.08);color:#F2EFE8;border:0;border-radius:9px;font:inherit;font-size:14px;padding:8px 10px;resize:vertical}
 
 </style>
 </head>
@@ -1168,7 +1169,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-136';
+const APP_VER = 'p2d-137';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -6036,13 +6037,64 @@ function xmStarPath(g, x, y, R) { g.beginPath(); for (let i = 0; i < 10; i++) { 
 function xmStar(g, x, y, R, glow) { if (glow) { const rg = g.createRadialGradient(x, y, R * .3, x, y, R * 2.2); rg.addColorStop(0, `rgba(255,226,140,${Math.min(1, glow * 2.4)})`); rg.addColorStop(1, 'rgba(255,226,140,0)'); g.fillStyle = rg; g.beginPath(); g.arc(x, y, R * 2.2, 0, 7); g.fill(); }
   const gr = g.createLinearGradient(x - R, y - R, x + R, y + R); gr.addColorStop(0, '#FFF1B8'); gr.addColorStop(.5, '#F4D27A'); gr.addColorStop(1, '#C99A2E'); g.fillStyle = gr; xmStarPath(g, x, y, R); g.fill(); g.strokeStyle = 'rgba(120,80,10,.35)'; g.lineWidth = .8; g.stroke(); }
 /* 스티커(캐릭터 등): 오너먼트와 달리 사진 그대로 · 좌우 뒤집기 · 트리 앞/뒤 */
-const xmIsStk = it => it.k === 'stk';
+/* 트리 밖에 두는 것들: stk(사진 스티커) · frm(액자) · txt(글자) · note(주석 말풍선). 사진 그대로 · 좌우 뒤집기 · 트리 앞/뒤 · 그림자 */
+const xmIsStk = it => ['stk', 'frm', 'txt', 'note'].includes(it.k);
 const xmClampS = (it, v) => Math.max(3, Math.min(xmIsStk(it) ? 600 : 150, v));   // 크기: 스티커는 판보다 크게도, 오너먼트는 넉넉히
-function xmDrawStk(g, it, sc) { const im = XIMG.get(it.img); if (!im) return; const w = it.s * 2, hh = w * (it.ar || 1);
-  g.save(); g.translate(it.x, it.y); g.rotate(it.r || 0); if (it.flip) g.scale(-1, 1);
+const XFRAME = [['white', '흰 액자'], ['black', '검정 액자'], ['gold', '금테'], ['wood', '원목'], ['pola', '폴라로이드'], ['wreath', '리스']];
+const XFAR = { white: 1.2, black: 1.2, gold: 1.2, wood: 1.18, pola: 1.2, wreath: 1.12 };
+const XTXT = ['Merry Christmas', 'Happy Holidays', 'Let it snow'], XTXTC = [['#B3202A', '빨강'], ['#D9A93A', '금색'], ['#FFFFFF', '흰색'], ['#1F6B45', '초록']], XTXTF = [['Great Vibes', '필기체'], ['Dancing Script', '둥근 필기체']];
+const XNOTE = [['#FFFFFF', '#1A1A1A', '흰색'], ['#1E1E1E', '#FFFFFF', '검정'], ['#C8312B', '#FFFFFF', '빨강'], ['#1F6B45', '#FFFFFF', '초록'], ['#F4D27A', '#3A2A08', '금색']];
+const XTAIL = [['bl', '왼쪽 아래'], ['br', '오른쪽 아래'], ['tl', '왼쪽 위'], ['tr', '오른쪽 위'], ['none', '없음']];
+/* 주석 말풍선 배치: 글씨 크기 10 기준으로 줄을 나누고, 크기(s)에 맞춰 통째로 키운다 */
+function xmNoteLay(it) { const g = (xmNoteLay.c || (xmNoteLay.c = document.createElement('canvas'))).getContext('2d'), fam = getComputedStyle(document.body).fontFamily || 'sans-serif', fs = 10;
+  g.font = `500 ${fs}px ${fam}`; const lines = []; String(it.text || '').split('\n').forEach(par => { let line = ''; for (const ch of [...par]) { const t = line + ch; if (line && g.measureText(t).width > 120) { const sp = line.lastIndexOf(' '); if (sp > 0) { lines.push(line.slice(0, sp)); line = line.slice(sp + 1) + ch; } else { lines.push(line); line = ch; } } else line = t; } lines.push(line); });
+  const lw = Math.max(20, ...lines.map(l => g.measureText(l).width)), px = 9, py = 6.5, lh = fs * 1.45, w = lw + px * 2, hh = lines.length * lh + py * 2, tail = it.tail === 'none' ? 0 : 7;
+  return { lines, w, hh, tail, fs, lh, px, py, fam }; }
+const xmAr = it => it.k === 'frm' ? (XFAR[it.fr] || 1.2) : it.k === 'txt' ? .34 : it.k === 'note' ? (() => { const L = xmNoteLay(it); return (L.hh + L.tail) / L.w; })() : (it.ar || 1);
+function xmPhotoIn(g, im, x, y, w, hh, it, round) { g.save(); g.beginPath(); round ? g.arc(x + w / 2, y + hh / 2, w / 2, 0, 7) : g.rect(x, y, w, hh); g.clip();
+  if (im) { const z = it.pz || 1, sc = Math.max(w / im.naturalWidth, hh / im.naturalHeight) * z, iw = im.naturalWidth * sc, ih = im.naturalHeight * sc; g.drawImage(im, x + w / 2 - iw / 2 + (it.px || 0) * w, y + hh / 2 - ih / 2 + (it.py || 0) * w, iw, ih); }
+  else { g.fillStyle = '#D9D4CA'; g.fillRect(x, y, w, hh); } g.restore(); }
+function xmFrame(g, it, W) {   // (0,0)부터 너비 W · 높이 W × 비율
+  const H = W * (XFAR[it.fr] || 1.2), im = XIMG.get(it.img), fr = it.fr || 'white', hang = it.hang !== false && fr !== 'pola';
+  const hook = () => { if (!hang || fr === 'wreath') return; g.save(); g.shadowColor = 'transparent'; g.strokeStyle = 'rgba(30,20,20,.75)'; g.lineWidth = W * .012; g.beginPath(); g.moveTo(W * .2, W * .03); g.lineTo(W / 2, -W * .2); g.lineTo(W * .8, W * .03); g.stroke(); g.fillStyle = '#2A1A14'; g.beginPath(); g.arc(W / 2, -W * .2, W * .022, 0, 7); g.fill(); g.restore(); };
+  if (fr === 'white' || fr === 'black') { hook(); const c = fr === 'white' ? '#F7F5F0' : '#1C1C1C', b = W * .055; g.fillStyle = c; g.fillRect(0, 0, W, H); g.shadowColor = 'transparent';
+    g.strokeStyle = fr === 'white' ? 'rgba(0,0,0,.12)' : 'rgba(255,255,255,.1)'; g.lineWidth = W * .006; g.strokeRect(b * .5, b * .5, W - b, H - b); xmPhotoIn(g, im, b, b, W - 2 * b, H - 2 * b, it); return; }
+  if (fr === 'gold') { hook(); const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#F6DE96'); gr.addColorStop(.35, '#C9A44C'); gr.addColorStop(.6, '#F1D58A'); gr.addColorStop(1, '#8A6A2A'); g.fillStyle = gr; g.fillRect(0, 0, W, H); g.shadowColor = 'transparent';
+    const b = W * .13; g.fillStyle = '#7A5A22'; g.fillRect(b - W * .01, b - W * .01, W - 2 * b + W * .02, H - 2 * b + W * .02); g.strokeStyle = '#F6DE96'; g.lineWidth = W * .006; g.strokeRect(b * .45, b * .45, W - b * .9, H - b * .9);
+    for (let i = 0; i < 4; i++) { const cx = i % 2 ? W - b * .5 : b * .5, cy = i < 2 ? b * .5 : H - b * .5; g.fillStyle = '#F6DE96'; g.beginPath(); g.arc(cx, cy, b * .28, 0, 7); g.fill(); g.fillStyle = '#B8902F'; g.beginPath(); g.arc(cx, cy, b * .14, 0, 7); g.fill(); }
+    xmPhotoIn(g, im, b, b, W - 2 * b, H - 2 * b, it); g.fillStyle = 'rgba(255,255,255,.08)'; g.beginPath(); g.moveTo(b, b); g.lineTo(b + (W - 2 * b) * .5, b); g.lineTo(b, b + (H - 2 * b) * .45); g.fill(); return; }
+  if (fr === 'wood') { hook(); g.fillStyle = '#8B5A34'; g.fillRect(0, 0, W, H); g.shadowColor = 'transparent'; g.strokeStyle = 'rgba(60,30,10,.35)'; g.lineWidth = W * .005;
+    for (let i = 0; i < 14; i++) { const yy = 2 + i * (H - 4) / 14; g.beginPath(); g.moveTo(1, yy); g.bezierCurveTo(W * .3, yy + W * .015, W * .6, yy - W * .015, W - 1, yy + W * .005); g.stroke(); }
+    const b = W * .09, m = W * .08; g.fillStyle = '#F7F3EA'; g.fillRect(b, b, W - 2 * b, H - 2 * b); g.strokeStyle = 'rgba(0,0,0,.15)'; g.strokeRect(b + m, b + m, W - 2 * b - 2 * m, H - 2 * b - 2 * m); xmPhotoIn(g, im, b + m, b + m, W - 2 * b - 2 * m, H - 2 * b - 2 * m, it); return; }
+  if (fr === 'pola') { g.fillStyle = '#FBFAF6'; g.fillRect(0, 0, W, H); g.shadowColor = 'transparent'; const p = W * .07; xmPhotoIn(g, im, p, p, W - 2 * p, W - 2 * p, it);
+    if (it.cap !== '') { g.fillStyle = '#4A4A46'; g.font = `500 ${W * .075}px ${getComputedStyle(document.body).fontFamily}`; g.textAlign = 'center'; g.fillText(it.cap ?? 'merry christmas', W / 2, W - p + (H - W) * .62, W * .86); }
+    if (it.tape !== false) { g.fillStyle = 'rgba(244,210,122,.75)'; g.save(); g.translate(W / 2, -W * .01); g.rotate(.06); g.fillRect(-W * .18, -W * .04, W * .36, W * .08); g.restore(); } return; }
+  /* 리스: 동그란 사진 · 솔잎 · 열매 · 리본 */
+  const cx = W / 2, cy = W * .5, R = W * .33;
+  if (hang) { g.save(); g.shadowColor = 'transparent'; g.fillStyle = '#2A1A14'; g.beginPath(); g.arc(cx, cy - R - W * .16, W * .02, 0, 7); g.fill(); g.strokeStyle = '#C8312B'; g.lineWidth = W * .018; g.beginPath(); g.moveTo(cx, cy - R - W * .16); g.lineTo(cx, cy - R); g.stroke(); g.restore(); }
+  g.fillStyle = '#1F5E3D'; g.beginPath(); g.arc(cx, cy, R + W * .085, 0, 7); g.arc(cx, cy, R - W * .01, 0, 7, true); g.fill(); g.shadowColor = 'transparent';
+  for (let i = 0; i < 70; i++) { const a = i / 70 * Math.PI * 2, rr = R + W * .04 + (((i * 37) % 11) - 5) * W * .005, x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr; g.strokeStyle = i % 3 ? '#2E7A50' : '#3F9463'; g.lineWidth = W * .012; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a + 1.2) * W * .04, y + Math.sin(a + 1.2) * W * .04); g.stroke(); }
+  xmPhotoIn(g, im, cx - R, cy - R, R * 2, R * 2, it, true); g.strokeStyle = '#C9A44C'; g.lineWidth = W * .01; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.stroke();
+  [[.6, '#D7322B'], [.75, '#D7322B'], [.68, '#E85A4A'], [2.3, '#D7322B'], [2.45, '#E85A4A'], [4.0, '#D7322B']].forEach(([a, c]) => { g.fillStyle = c; g.beginPath(); g.arc(cx + Math.cos(a) * (R + W * .05), cy + Math.sin(a) * (R + W * .05), W * .02, 0, 7); g.fill(); });
+  const by = cy + R + W * .06, u = W / 180, rc = it.rib || '#C8312B'; g.fillStyle = rc; g.beginPath(); g.moveTo(cx, by); g.bezierCurveTo(cx - 26 * u, by - 18 * u, cx - 30 * u, by + 14 * u, cx, by + 3 * u); g.bezierCurveTo(cx + 30 * u, by + 14 * u, cx + 26 * u, by - 18 * u, cx, by); g.fill();
+  g.beginPath(); g.moveTo(cx - 3 * u, by + 3 * u); g.lineTo(cx - 12 * u, by + 28 * u); g.lineTo(cx - 4 * u, by + 24 * u); g.lineTo(cx + 2 * u, by + 4 * u); g.moveTo(cx + 3 * u, by + 3 * u); g.lineTo(cx + 12 * u, by + 28 * u); g.lineTo(cx + 4 * u, by + 24 * u); g.lineTo(cx - 2 * u, by + 4 * u); g.fill(); }
+function xmDrawStk(g, it, sc) {
+  const w = it.s * 2, hh = w * xmAr(it), im = XIMG.get(it.img); if (it.k === 'stk' && !im) return;
+  if (it.k === 'txt') ensureStkFont('script');
+  g.save(); g.translate(it.x, it.y); g.rotate(it.r || 0); if (it.flip && (it.k === 'stk' || it.k === 'frm')) g.scale(-1, 1);
   const sh = it.sh || {}; if (sh.on !== false) { const an = (sh.ang ?? 90) * Math.PI / 180, ds = sh.dist ?? 3;   // 그림자: 방향(각도) · 거리 · 흐림 · 진하기. 캔버스 그림자는 회전과 무관해서 각도가 늘 화면 기준
     g.shadowColor = `rgba(0,0,0,${sh.a ?? .35})`; g.shadowBlur = (sh.blur ?? 6) * sc; g.shadowOffsetX = Math.cos(an) * ds * sc; g.shadowOffsetY = Math.sin(an) * ds * sc; }
-  g.drawImage(im, -it.s, -hh / 2, w, hh); g.restore(); }
+  if (it.k === 'stk') g.drawImage(im, -it.s, -hh / 2, w, hh);
+  else if (it.k === 'frm') { g.translate(-it.s, -hh / 2); xmFrame(g, it, w); }
+  else if (it.k === 'txt') { const f = it.f || 'Great Vibes', base = 100; g.font = `${f === 'Dancing Script' ? 600 : 400} ${base}px '${f}', cursive`; const tw = g.measureText(it.txt || XTXT[0]).width || 1, k = w * .96 / tw;
+    g.scale(k, k); g.fillStyle = it.c || '#B3202A'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(it.txt || XTXT[0], 0, base * .05); }
+  else if (it.k === 'note') { const L = xmNoteLay(it), k = w / L.w, C = XNOTE[it.col || 0] || XNOTE[0], tb = (it.tail || 'bl')[0] === 't', tl = (it.tail || 'bl')[1] === 'l';
+    g.scale(k, k); g.translate(-L.w / 2, -(L.hh + L.tail) / 2); const y0 = tb ? L.tail : 0; g.fillStyle = C[0];
+    g.beginPath(); g.roundRect(0, y0, L.w, L.hh, Math.min(10, L.hh / 2)); g.fill();
+    if (L.tail) { const tx = tl ? 12 : L.w - 12; g.beginPath(); if (tb) { g.moveTo(tx - 5, y0 + 1); g.lineTo(tx + (tl ? -4 : 4), 0); g.lineTo(tx + 5, y0 + 1); } else { g.moveTo(tx - 5, L.hh - 1); g.lineTo(tx + (tl ? -4 : 4), L.hh + L.tail); g.lineTo(tx + 5, L.hh - 1); } g.fill(); }
+    g.shadowColor = 'transparent'; g.fillStyle = C[1]; g.font = `500 ${L.fs}px ${L.fam}`; g.textBaseline = 'middle'; g.textAlign = 'left';
+    L.lines.forEach((ln, i) => g.fillText(ln, L.px, y0 + L.py + L.lh * (i + .5))); }
+  g.restore(); }
 /* ---------- 장면 그리기 ---------- */
 const XSNOW = []; function xmSnowInit() { XSNOW.length = 0; for (let i = 0; i < 70; i++) XSNOW.push({ x: Math.random() * XW, y: Math.random() * XH, r: .7 + Math.random() * 1.6, v: .18 + Math.random() * .45, p: Math.random() * 6 }); }
 function xmDraw(g, sc, tick, live) {
@@ -6114,9 +6166,9 @@ function xmFit() { const st = $('#xmStage'), cv = $('#xmCv'); if (!st || !cv) re
   st.style.width = w + 'px'; st.style.height = hh + 'px'; const d = Math.min(3, window.devicePixelRatio || 1); cv.width = Math.round(w * d); cv.height = Math.round(hh * d); cv.style.width = w + 'px'; cv.style.height = hh + 'px'; XM.k = w / XW; XM.d = d; }
 function xmRender() { const cv = $('#xmCv'); if (!cv) return; const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); xmDraw(g, XM.k * XM.d, XM.tick, true); xmSelBox(); }
 function xmItem() { return XM.sel ? xm().items.find(i => i.id === XM.sel) : ''; }
-function xmSelBox() { const b = $('#xmSel'), it = xmItem(); if (!b) return; if (!it) { b.hidden = true; return; } b.hidden = false; const k = XM.k, w = it.s * 2 * k, hh = xmIsStk(it) ? w * (it.ar || 1) : w;
+function xmSelBox() { const b = $('#xmSel'), it = xmItem(); if (!b) return; if (!it) { b.hidden = true; return; } b.hidden = false; const k = XM.k, w = it.s * 2 * k, hh = xmIsStk(it) ? w * xmAr(it) : w;
   b.style.cssText = `left:${it.x * k - w / 2}px;top:${it.y * k - hh / 2}px;width:${w}px;height:${hh}px;transform:rotate(${it.r || 0}rad)`; b.classList.toggle('photo', XM.photo); }
-function xmHit(x, y) { const its = xm().items; for (let i = its.length - 1; i >= 0; i--) { const it = its[i], dx = x - it.x, dy = y - it.y, c = Math.cos(-(it.r || 0)), s = Math.sin(-(it.r || 0)), lx = dx * c - dy * s, ly = dx * s + dy * c; if (xmIsStk(it)) { if (Math.abs(lx) <= it.s && Math.abs(ly) <= it.s * (it.ar || 1)) return it; continue; } if (Math.abs(lx) <= it.s * 1.05 && ly >= -it.s * 1.4 && ly <= it.s * 1.05) return it; } return null; }
+function xmHit(x, y) { const its = xm().items; for (let i = its.length - 1; i >= 0; i--) { const it = its[i], dx = x - it.x, dy = y - it.y, c = Math.cos(-(it.r || 0)), s = Math.sin(-(it.r || 0)), lx = dx * c - dy * s, ly = dx * s + dy * c; if (xmIsStk(it)) { if (Math.abs(lx) <= it.s && Math.abs(ly) <= it.s * xmAr(it)) return it; continue; } if (Math.abs(lx) <= it.s * 1.05 && ly >= -it.s * 1.4 && ly <= it.s * 1.05) return it; } return null; }
 function xmUndo() { const s = XM.undo.pop(); if (!s) return toast('더 되돌릴 게 없어요'); S.ui.xmas = JSON.parse(s); if (XM.sel && !xmItem()) XM.sel = null; xmLoadImgs(); xmSave(); xmPanel(); }
 function xmBind() {
   const st = $('#xmStage'), P = new Map(); let D = null;
@@ -6164,15 +6216,28 @@ function xmPanel() {
   const P = $('#xmPanel'); if (!P) return; P.innerHTML = ''; { const st = $('#xmStage'); if (st) P.style.maxHeight = Math.max(120, innerHeight - st.getBoundingClientRect().bottom - 6) + 'px'; } const X = xm(), it = xmItem();
   if (it && xmIsStk(it)) {
     const ord = (front) => xmSet(x => { const a = x.items, i = a.indexOf(it); a.splice(i, 1); front ? a.push(it) : a.unshift(it); });
-    P.append(h('div', { class: 'xm-row' }, h('label', null, '스티커'), h('div', { class: 'xm-chips' }, h('button', { onclick: () => xmPickPhoto(it) }, '사진 바꾸기'), h('button', { class: it.flip ? 'on' : '', onclick: () => xmSet(() => { it.flip = !it.flip; }) }, '좌우 뒤집기'))),
-      h('div', { class: 'xm-row' }, h('label', null, '자리'), xmChips([['front', '트리 앞'], ['back', '트리 뒤']], it.back ? 'back' : 'front', v => xmSet(() => { it.back = v === 'back'; }))),
-      h('div', { class: 'xm-row' }, xmTog('그림자', (it.sh || {}).on !== false, v => xmSet(() => { it.sh = Object.assign({}, it.sh, { on: v }); }))),
+    const R = (label, ...k) => h('div', { class: 'xm-row' }, label ? h('label', null, label) : '', ...k);
+    if (it.k === 'stk') P.append(R('스티커', h('div', { class: 'xm-chips' }, h('button', { onclick: () => xmPickPhoto(it) }, '사진 바꾸기'), h('button', { class: it.flip ? 'on' : '', onclick: () => xmSet(() => { it.flip = !it.flip; }) }, '좌우 뒤집기'))));
+    if (it.k === 'frm') { P.append(R('틀', xmChips(XFRAME, it.fr || 'white', v => xmSet(() => { it.fr = v; }))),
+        R('사진', h('div', { class: 'xm-chips' }, h('button', { onclick: () => xmPickPhoto(it) }, it.img ? '바꾸기' : '사진 넣기'), it.img ? h('button', { class: XM.photo ? 'on' : '', onclick: () => { XM.photo = !XM.photo; xmPanel(); if (XM.photo) toast('끌어서 옮기고 두 손가락으로 키워요'); } }, '사진 맞추기') : '')),
+        it.fr === 'pola' ? R('글씨', (() => { const t = h('input', { class: 'xm-in', value: it.cap ?? 'merry christmas', placeholder: '비우면 글씨 없음' }); t.onfocus = () => xmSnap(); t.oninput = () => { it.cap = t.value; }; t.onchange = () => xmSave(); return t; })()) : '',
+        it.fr === 'pola' ? R('', xmTog('테이프', it.tape !== false, v => xmSet(() => { it.tape = v; }))) : it.fr === 'wreath' ? R('리본', h('div', { class: 'xm-sws' }, [['#C8312B', '빨강'], ['#D9A93A', '금색'], ['#2F6FD0', '파랑'], ['#F7F5F0', '흰색']].map(([c, n]) => h('button', { class: 'xm-sw' + ((it.rib || '#C8312B') === c ? ' on' : ''), style: { background: c }, 'aria-label': n, onclick: () => xmSet(() => { it.rib = c; }) }))), xmTog('걸이', it.hang !== false, v => xmSet(() => { it.hang = v; })))
+          : R('', xmTog('걸이 끈', it.hang !== false, v => xmSet(() => { it.hang = v; }))));
+    }
+    if (it.k === 'txt') P.append(R('글자', xmChips(XTXT.map(t => [t, t]), it.txt, v => xmSet(() => { it.txt = v; }))),
+      R('', (() => { const t = h('input', { class: 'xm-in', value: it.txt || '', placeholder: '직접 쓰기' }); t.onfocus = () => xmSnap(); t.oninput = () => { it.txt = t.value; }; t.onchange = () => { xmSave(); xmPanel(); }; return t; })()),
+      R('색', h('div', { class: 'xm-sws' }, XTXTC.map(([c, n]) => h('button', { class: 'xm-sw' + ((it.c || '#B3202A') === c ? ' on' : ''), style: { background: c }, 'aria-label': n, onclick: () => xmSet(() => { it.c = c; }) })))),
+      R('글꼴', xmChips(XTXTF, it.f || 'Great Vibes', v => xmSet(() => { it.f = v; }))));
+    if (it.k === 'note') P.append(R('글', (() => { const t = h('textarea', { class: 'xm-in', rows: 2 }); t.value = it.text || ''; t.onfocus = () => xmSnap(); t.oninput = () => { it.text = t.value; }; t.onchange = () => xmSave(); return t; })()),
+      R('색', h('div', { class: 'xm-sws' }, XNOTE.map(([c, fc, n], i) => h('button', { class: 'xm-sw' + ((it.col || 0) === i ? ' on' : ''), style: { background: c }, 'aria-label': n, onclick: () => xmSet(() => { it.col = i; }) })))),
+      R('꼬리', xmChips(XTAIL, it.tail || 'bl', v => xmSet(() => { it.tail = v; }))));
+    if (it.k !== 'note') P.append(R('자리', xmChips([['front', '트리 앞'], ['back', '트리 뒤']], it.back ? 'back' : 'front', v => xmSet(() => { it.back = v === 'back'; }))));
+    P.append(R('', xmTog('그림자', (it.sh || {}).on !== false, v => xmSet(() => { it.sh = Object.assign({}, it.sh, { on: v }); }))),
       ...((it.sh || {}).on !== false ? [xmShR(it, '방향', 'ang', 0, 360, 1, 90, v => Math.round(v) + '°'), xmShR(it, '거리', 'dist', 0, 30, .5, 3, v => v.toFixed(1)), xmShR(it, '흐림', 'blur', 0, 30, .5, 6, v => v.toFixed(1)), xmShR(it, '진하기', 'a', .05, .9, .01, .35, v => Math.round(v * 100) + '%')] : []),
-      h('div', { class: 'xm-row' }, h('div', { class: 'xm-chips' }, h('button', { onclick: () => ord(true) }, '맨 앞'), h('button', { onclick: () => ord(false) }, '맨 뒤'),
+      R('', h('div', { class: 'xm-chips' }, h('button', { onclick: () => ord(true) }, '맨 앞'), h('button', { onclick: () => ord(false) }, '맨 뒤'),
         h('button', { onclick: () => xmSet(x => { const c = JSON.parse(JSON.stringify(it)); c.id = x.nid++; c.x = Math.min(XW - 10, it.x + 14); c.y = Math.min(XH - 10, it.y + 14); x.items.push(c); XM.sel = c.id; }) }, '복제'),
-        h('button', { class: 'del', onclick: () => xmSet(x => { x.items = x.items.filter(i => i !== it); XM.sel = null; }) }, '지우기'))),
-      h('p', { class: 'xm-hint' }, '오너먼트 옆에 두면 캐릭터가 트리를 꾸미는 것처럼 보여요. 배경이 투명한 사진(PNG)이 잘 어울려요.'),
-      h('div', { class: 'xm-row end' }, h('button', { class: 'xm-done', onclick: () => { XM.sel = null; xmPanel(); } }, '다 했어요')));
+        h('button', { class: 'del', onclick: () => xmSet(x => { x.items = x.items.filter(i => i !== it); XM.sel = null; XM.photo = false; }) }, '지우기'))),
+      h('div', { class: 'xm-row end' }, h('button', { class: 'xm-done', onclick: () => { XM.sel = null; XM.photo = false; xmPanel(); } }, '다 했어요')));
     return;
   }
   if (it) {
@@ -6192,15 +6257,17 @@ function xmPanel() {
     return;
   }
   if (!X.star) P.append(h('p', { class: 'xm-hint star' }, '⭐ 다 꾸몄으면 오른쪽 아래 별을 트리 꼭대기로 끌어 올려 완성해요'));
-  P.append(h('div', { class: 'xm-tabs' }, [['bg', '배경'], ['tree', '트리'], ['add', '오너먼트 달기'], ['stk', '스티커 추가']].map(([v, l]) => h('button', { class: XM.tab === v ? 'on' : '', onclick: () => { XM.tab = v; xmPanel(); } }, l))));
+  P.append(h('div', { class: 'xm-tabs' }, [['bg', '배경'], ['tree', '트리'], ['add', '오너먼트'], ['stk', '스티커'], ['note', '주석']].map(([v, l]) => h('button', { class: XM.tab === v ? 'on' : '', onclick: () => { XM.tab = v; xmPanel(); } }, l))));
   if (XM.tab === 'bg') P.append(h('div', { class: 'xm-row' }, h('label', null, '배경'), xmChips(Object.entries(XBG).map(([k, v]) => [k, v.n]), X.bg, v => xmSet(x => { x.bg = v; }))),
     X.bg === 'a3' ? h('div', { class: 'xm-row' }, h('label', null, '카펫'), h('div', { class: 'xm-sws' }, XRUG.map(([c, n], i) => h('button', { class: 'xm-sw' + ((X.rug ?? 0) === i ? ' on' : ''), style: { background: c }, 'aria-label': n, onclick: () => xmSet(x => { x.rug = i; }) })))) : '',
     h('div', { class: 'xm-row' }, xmTog('눈 내리기', X.snow, v => xmSet(x => { x.snow = v; })), h('button', { class: 'xm-link', onclick: () => showDialog('처음부터 다시 꾸밀까요?', '달아 둔 오너먼트가 모두 지워져요.', [['취소', null], ['처음부터', () => xmSet(x => { Object.assign(x, xmDefault()); XM.sel = null; }), true]]) }, '처음부터')));
   else if (XM.tab === 'tree') P.append(xmRange('너비', X.tw || 1, .8, 1.25, 'tw'), xmRange('높이', X.th || 1, .8, 1.2, 'th'),
     h('div', { class: 'xm-row' }, xmTog('트리에 눈 쌓기', X.tsnow, v => xmSet(x => { x.tsnow = v; }))),
     h('div', { class: 'xm-row' }, h('label', null, '전구'), h('div', { class: 'xm-sws' }, XLIGHT.map(([k, c, n]) => h('button', { class: 'xm-sw' + (X.light === k ? ' on' : '') + (c ? '' : ' multi'), style: c ? { background: c } : {}, 'aria-label': n, onclick: () => xmSet(x => { x.light = k; }) })))));
-  else if (XM.tab === 'stk') P.append(h('div', { class: 'xm-row' }, h('div', { class: 'xm-chips' }, h('button', { class: 'on', onclick: () => xmAdd('stk') }, '+ 스티커 넣기'))),
-    h('p', { class: 'xm-hint' }, '캐릭터 사진(배경이 투명한 PNG)을 넣으면 트리를 꾸미는 것처럼 둘 수 있어요. 넣은 스티커를 누르면 크기 · 회전 · 좌우 뒤집기 · 트리 앞/뒤 · 그림자를 바꿀 수 있어요.'));
+  else if (XM.tab === 'note') P.append(h('div', { class: 'xm-row' }, h('div', { class: 'xm-chips' }, h('button', { class: 'on', onclick: () => xmAdd('note') }, '+ 주석 넣기'))),
+    h('p', { class: 'xm-hint' }, '말풍선 주석을 넣어요. 누르면 글 · 색 · 꼬리 방향을 바꿀 수 있고, 손잡이로 크기와 회전을 맞춰요.'));
+  else if (XM.tab === 'stk') P.append(h('div', { class: 'xm-row' }, h('div', { class: 'xm-chips' }, h('button', { class: 'on', onclick: () => xmAdd('stk') }, '+ 사진 스티커'), h('button', { onclick: () => xmAdd('frm') }, '+ 액자'), h('button', { onclick: () => xmAdd('txt') }, '+ Merry Christmas'))),
+    h('p', { class: 'xm-hint' }, '캐릭터 사진(배경이 투명한 PNG)을 넣으면 트리를 꾸미는 것처럼 둘 수 있어요. 액자는 사진을 골라 틀을 바꾸고, 글자는 문구 · 색 · 글꼴을 바꿀 수 있어요. 넣은 것을 누르면 크기 · 회전 · 트리 앞/뒤 · 그림자를 바꿔요.'));
   else P.append(h('div', { class: 'xm-row' }, h('div', { class: 'xm-chips' },
       h('button', { onclick: () => xmAdd(null) }, '+ 오너먼트'), h('button', { class: 'on', onclick: () => xmAdd('photo') }, '+ 사진 오너먼트'))),
     h('p', { class: 'xm-hint' }, '달아 둔 오너먼트를 누르면 모양 · 색 · 사진을 바꿀 수 있어요. 손잡이로 돌리고 키우고, 사진 오너먼트는 두 번 누르면 사진 자리를 맞춰요.'));
@@ -6215,6 +6282,9 @@ async function xmAdd(kind) {
   const X = xm(), it = { id: X.nid++, shape: 'circle', col: X.items.length % 5, convex: true, tint: .55, x: 150 + (Math.random() - .5) * 60, y: 230 + (Math.random() - .5) * 80, s: 14, r: 0 };
   if (kind === 'photo') { const ok = await xmPickPhoto(it, true); if (!ok) return; it.s = 20; }
   if (kind === 'stk') { Object.assign(it, { k: 'stk', x: 58, y: 318, s: 38 }); const ok = await xmPickPhoto(it, true); if (!ok) return; }
+  if (kind === 'frm') { Object.assign(it, { k: 'frm', fr: 'white', x: 52, y: 96, s: 30, r: -.04, sh: { ang: 90, dist: 4, blur: 8, a: .45 } }); const ok = await xmPickPhoto(it, true); if (!ok) return; }
+  if (kind === 'txt') { Object.assign(it, { k: 'txt', txt: XTXT[0], c: '#B3202A', f: 'Great Vibes', x: 150, y: 372, s: 70, sh: { ang: 90, dist: 1.5, blur: 3, a: .35 } }); ensureStkFont('script'); try { await document.fonts.load("40px 'Great Vibes'"); await document.fonts.load("600 40px 'Dancing Script'"); } catch (_) {} }
+  if (kind === 'note') Object.assign(it, { k: 'note', text: '메리 크리스마스!', col: 0, tail: 'bl', x: 92, y: 66, s: 40, sh: { ang: 90, dist: 2, blur: 6, a: .3 } });
   xmSnap(); X.items.push(it); XM.sel = it.id; xmSave(); xmPanel();
 }
 async function xmPickPhoto(it, fresh) {
@@ -6222,11 +6292,12 @@ async function xmPickPhoto(it, fresh) {
   try { url = await readImage(f, 900, /png|webp|gif/i.test(f.type) ? 'image/png' : 'image/jpeg'); } catch (_) { toast('사진을 열 수 없어요'); return false; }
   const id = putImage(url); try { XIMG.set(id, await loadImgEl(url)); } catch (_) {}
   if (!fresh) xmSnap(); it.img = id; const im0 = XIMG.get(id);
-  if (xmIsStk(it)) { if (im0) it.ar = (im0.naturalHeight || 1) / (im0.naturalWidth || 1); if (!fresh) { xmSave(); xmPanel(); } return true; }
+  if (xmIsStk(it)) { if (im0 && it.k === 'stk') it.ar = (im0.naturalHeight || 1) / (im0.naturalWidth || 1); if (it.k === 'frm') { it.px = 0; it.py = 0; it.pz = 1; } if (!fresh) { xmSave(); xmPanel(); } return true; }
   it.px = 0; it.py = 0; it.pz = 1; if (im0 && xmHasAlpha(im0)) { it.shape = 'cut'; toast('배경이 투명한 사진이라 사진 모양으로 만들었어요'); }
   if (!fresh) { xmSave(); xmPanel(); } return true;
 }
 async function xmExport() {
+  if (xm().items.some(i => i.k === 'txt')) { ensureStkFont('script'); try { await Promise.race([Promise.all([document.fonts.load("40px 'Great Vibes'"), document.fonts.load("600 40px 'Dancing Script'")]), sleep(3000)]); } catch (_) {} }   // 글자 스티커 글꼴이 늦게 오면 기본 글씨로 저장되던 것
   const W = 1080, H = 1440, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); XORN.clear(); xmDraw(g, W / XW, XM.tick);
   const blob = await new Promise(r => c.toBlob(r, 'image/png')); if (!blob) return toast('저장하지 못했어요', 'err');
   (LAST_EXPORT || []).forEach(e => { try { URL.revokeObjectURL(e.url); } catch (_) {} });
