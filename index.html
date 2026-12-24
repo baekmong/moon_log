@@ -882,6 +882,10 @@ body.xm-on .dock{display:none!important}
 .xm-font-list{display:flex;flex-wrap:wrap;gap:6px;max-height:150px;overflow-y:auto}
 .xm-font-list button{background:rgba(255,255,255,.08);color:#F2EFE8;border:0;border-radius:9px;font-size:15px;padding:7px 11px}.xm-font-list button.on{background:#F2EFE8;color:#121A33}
 .xm-gifmsg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;background:rgba(20,20,24,.88);color:#fff;font-size:14px;font-weight:600;padding:14px 20px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.note-box.nb.nb-alpha{background:transparent;box-shadow:none}
+.note-box .nb-bgl{position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none}
+.note-box .nb-fill{position:absolute;inset:0;border-radius:inherit;background:var(--nb-bg);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.flow.n-nosh .note-box .nb-fill{box-shadow:none}
 
 </style>
 </head>
@@ -1182,7 +1186,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-145';
+const APP_VER = 'p2d-146';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -2930,7 +2934,10 @@ function rpHtml(r, ST, side) { if (!r) return ''; const q = esc(r.text);
   return `<div class="rp rp-l" contenteditable="false"><i></i><span class="rp-c">${r.name ? `<b class="rp-n">${esc(r.name)}</b>` : ''}<span class="rp-t">${q}</span></span></div>`; }
 /* 주석 말풍선: 기본(한쪽 위 모서리만 각진 둥근 사각형) · 둥근 꼬리 · 생각 풍선 · 꼬리 없음 */
 function inkOn(hex) { const m = /^#?([0-9a-f]{6})$/i.exec(String(hex).trim()); if (!m) return '#151515'; const v = parseInt(m[1], 16), r = v >> 16, g = v >> 8 & 255, b = v & 255; return (r * 299 + g * 587 + b * 114) / 1000 < 140 ? '#FFFFFF' : '#151515'; }
-function noteTail(nb) {
+/* 반투명 말풍선: 몸통·꼬리를 불투명하게 한 겹(nb-bgl)으로 그린 뒤 그 겹 전체에 투명도를 준다.
+   따로따로 반투명하게 칠하면 겹친 곳이 두 번 칠해져 경계선이 보인다 */
+function noteBg(nb) { const t = noteTail0(nb); return (nb.a ?? 1) < 1 ? `<span class="nb-bgl" style="opacity:${+(nb.a).toFixed(3)}" aria-hidden="true"><i class="nb-fill"></i>${t}</span>` : t; }
+function noteTail0(nb) {
   if (nb.shape === 'round') return '<svg class="nb-tail" viewBox="0 0 14 12" aria-hidden="true"><path d="M14 0v4C10.5 8.6 5.5 11.2 0 12c3-2.6 4.8-6.2 5.6-12z" fill="currentColor"/></svg>';
   if (nb.shape === 'think') return '<i class="nb-t1"></i><i class="nb-t2"></i>';
   return ''; }
@@ -3005,8 +3012,8 @@ function pageHtml(list, pi, pc, measure) {
   const bh0 = $('#board').offsetHeight || S.board.width;
   for (const n of S.notes) { if (n.fx == null) { n.fx = (n.x || 0) / S.board.width; n.fy = (n.y || 0) / bh0; } }
   for (const n of S.notes) if ((n.text || '').trim() && Math.min(n.page || 0, pc - 1) === pi) { const nb = n.bub && n.bub.shape ? n.bub : null;
-    const nbCls = nb ? ` nb nb-${nb.shape} nb-${nb.side === 'R' ? 'R' : 'L'} nb-${nb.v || (nb.shape === 'basic' ? 'T' : 'B')}` : '', nbSty = (n.fs ? `;font-size:${f1(n.fs)}px` : '') + (nb ? `;--nb-bg:${rgbaOf(nb.bg || '#FFFFFF', nb.a ?? 1)};` : '') + (nb ? `--nb-fg:${S.noteStyle.color || inkOn(nb.bg || '#FFFFFF')}` : '');
-    html += `<div class="note-box${S.noteStyle.bgOn && !nb ? ' bg-on' : ''}${nbCls}${n.id === SEL_NOTE ? ' sel' : ''}" data-id="${n.id}" contenteditable="false" style="${n.px != null ? `left:${f1(n.px)}px;top:${f1(n.py)}px` : `left:${(n.fx * 100).toFixed(3)}%;top:${(n.fy * 100).toFixed(3)}%`}${n.r ? `;transform:rotate(${n.r.toFixed(2)}deg)` : ''}${nbSty}">${nb ? noteTail(nb) : ''}${S.noteStyle.arrow && !nb ? '⤷ ' : ''}${esc(n.text)}</div>`; }
+    const nbCls = nb ? ` nb nb-${nb.shape} nb-${nb.side === 'R' ? 'R' : 'L'} nb-${nb.v || (nb.shape === 'basic' ? 'T' : 'B')}${(nb.a ?? 1) < 1 ? ' nb-alpha' : ''}` : '', nbSty = (n.fs ? `;font-size:${f1(n.fs)}px` : '') + (nb ? `;--nb-bg:${(nb.a ?? 1) < 1 ? (nb.bg || '#FFFFFF') : rgbaOf(nb.bg || '#FFFFFF', 1)};` : '') + (nb ? `--nb-fg:${S.noteStyle.color || inkOn(nb.bg || '#FFFFFF')}` : '');
+    html += `<div class="note-box${S.noteStyle.bgOn && !nb ? ' bg-on' : ''}${nbCls}${n.id === SEL_NOTE ? ' sel' : ''}" data-id="${n.id}" contenteditable="false" style="${n.px != null ? `left:${f1(n.px)}px;top:${f1(n.py)}px` : `left:${(n.fx * 100).toFixed(3)}%;top:${(n.fy * 100).toFixed(3)}%`}${n.r ? `;transform:rotate(${n.r.toFixed(2)}deg)` : ''}${nbSty}">${nb ? noteBg(nb) : ''}${S.noteStyle.arrow && !nb ? '⤷ ' : ''}${esc(n.text)}</div>`; }
   if (pc > 1 && S.pages.num.on) html += `<div class="page-num pos-${S.pages.num.pos}" contenteditable="false">${pageNumText(pi, pc)}</div>`;
   return { html, tlIdx };
 }
@@ -4953,6 +4960,24 @@ async function ensureFontsReady() {
   } catch (_) {}
 }
 
+/* 반투명 주석 말풍선(nb-bgl): html2canvas는 겹 전체 투명도를 몰라서 몸통·꼬리에 따로 투명도를 줘 겹친 곳이 진해진다
+   → 몸통·꼬리(·그림자)를 캔버스 한 장에 불투명하게 그려 넣고, 투명도는 겹에만 남긴다. 판 회전은 이미 꺼져(xf-off) 있다 */
+function flattenNoteBgs(scale) {
+  const k = Math.max(2, scale * 2), TAIL = new Path2D('M14 0v4C10.5 8.6 5.5 11.2 0 12c3-2.6 4.8-6.2 5.6-12z');
+  for (const L of [...F().querySelectorAll('.nb-bgl')]) { const box = L.closest('.note-box'), fill = L.querySelector('.nb-fill'); if (!box || !fill) continue;
+    const parts = [...L.children], R0 = L.getBoundingClientRect(), rs = parts.map(e => e.getBoundingClientRect()), pad = 8;
+    const x0 = Math.min(...rs.map(r => r.left)) - pad, y0 = Math.min(...rs.map(r => r.top)) - pad, x1 = Math.max(...rs.map(r => r.right)) + pad, y1 = Math.max(...rs.map(r => r.bottom)) + pad;
+    const cv = document.createElement('canvas'); cv.width = Math.ceil((x1 - x0) * k); cv.height = Math.ceil((y1 - y0) * k); const g = cv.getContext('2d'); g.scale(k, k); g.translate(-x0, -y0);
+    const cs = getComputedStyle(fill), col = cs.backgroundColor, rad = ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomRightRadius', 'borderBottomLeftRadius'].map(q => parseFloat(cs[q]) || 0);
+    const P = new Path2D(), fr = rs[parts.indexOf(fill)]; P.roundRect(fr.left, fr.top, fr.width, fr.height, rad);
+    parts.forEach((e, i) => { if (e === fill) return; const r = rs[i];
+      if (e.tagName.toLowerCase() === 'svg') { const m = new DOMMatrix(), fx = box.classList.contains('nb-R'), fy = box.classList.contains('nb-T');
+        m.translateSelf(fx ? r.right : r.left, fy ? r.bottom : r.top); m.scaleSelf((fx ? -1 : 1) * r.width / 14, (fy ? -1 : 1) * r.height / 12); P.addPath(TAIL, m); }
+      else { P.moveTo(r.right, r.top + r.height / 2); P.ellipse(r.left + r.width / 2, r.top + r.height / 2, r.width / 2, r.height / 2, 0, 0, Math.PI * 2); } });
+    if (!F().classList.contains('n-nosh')) { g.shadowColor = 'rgba(0,0,0,.08)'; g.shadowBlur = 4 * k; g.shadowOffsetY = 1 * k; }
+    g.fillStyle = col; g.fill(P);
+    Object.assign(cv.style, { position: 'absolute', left: (x0 - R0.left) + 'px', top: (y0 - R0.top) + 'px', width: (x1 - x0) + 'px', height: (y1 - y0) + 'px' });
+    L.replaceChildren(cv); } }
 async function rasterizeSvgs(scale) {
   const k = Math.max(2, scale * 2);   // 넉넉히 키워 그린 뒤 넣어 가장자리를 매끈하게
   for (const svg of [...F().querySelectorAll('svg')]) {
@@ -5047,6 +5072,7 @@ async function captureBoard(h2c) {
   /* 프사 사진: 저장 크기에 딱 맞춰 계단식으로 미리 줄인다 */
   for (const im of F().querySelectorAll('.av-img')) { const px = Math.max(16, Math.round(im.offsetWidth * SC));
     try { const cv = await cropImage(im.src, {}, px); im.src = cv.toDataURL('image/png'); await im.decode().catch(() => {}); } catch (_) {} }
+  flattenNoteBgs(SC);
   /* SVG는 직접 PNG로 굳힌다 */
   await rasterizeSvgs(SC);
   F().classList.remove('xf-off'); await raf2();
@@ -6160,7 +6186,7 @@ function xmDrawStk(g, it, sc) {
       g.save(); g.translate(bx + bw / 2, by + 1); g.rotate(-.05); g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(-15, -6, 30, 11); g.strokeStyle = 'rgba(0,0,0,.06)'; g.lineWidth = .6; g.strokeRect(-15, -6, 30, 11); g.restore();
       g.beginPath(); }
     else if (L.bs === 'talk') { g.roundRect(bx, by, bw, bh, Math.min(10, bh / 2));
-      if (L.tail) { const tx = L.tl ? bx + 12 : bx + bw - 12; if (L.tb) { g.moveTo(tx - 5, by + 1); g.lineTo(tx + (L.tl ? -4 : 4), by - L.tail); g.lineTo(tx + 5, by + 1); } else { g.moveTo(tx - 5, by + bh - 1); g.lineTo(tx + (L.tl ? -4 : 4), by + bh + L.tail); g.lineTo(tx + 5, by + bh - 1); } } }
+      if (L.tail) { const tx = L.tl ? bx + 12 : bx + bw - 12; if (L.tb) { g.moveTo(tx - 5, by + 3); g.lineTo(tx + (L.tl ? -4 : 4), by - L.tail); g.lineTo(tx + 5, by + 3); } else { g.moveTo(tx + 5, by + bh - 3); g.lineTo(tx + (L.tl ? -4 : 4), by + bh + L.tail); g.lineTo(tx - 5, by + bh - 3); } } }   // 몸통과 같은 방향(시계)으로 그려야 겹친 곳이 구멍(경계선)으로 안 빠진다
     else if (L.bs === 'think') {   // 구름: 둥근 몸통 둘레에 동글동글 + 꼬리는 작은 동그라미 둘
       g.roundRect(bx, by, bw, bh, bh / 2); const per = 2 * (bw + bh), n = Math.max(8, Math.round(per / 11));
       for (let q = 0; q < n; q++) { let d = q / n * per, x, y; if (d < bw) { x = bx + d; y = by; } else if ((d -= bw) < bh) { x = bx + bw; y = by + d; } else if ((d -= bh) < bw) { x = bx + bw - d; y = by + bh; } else { d -= bw; x = bx; y = by + bh - d; }
