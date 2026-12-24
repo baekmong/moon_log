@@ -1170,7 +1170,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-138';
+const APP_VER = 'p2d-139';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -6065,6 +6065,8 @@ function xmNoteLay(it) { const g = (xmNoteLay.c || (xmNoteLay.c = document.creat
   const bw = lw + px * 2, bh = lines.length * lh + py * 2, m = bs === 'think' ? 4 : bs === 'shout' ? 9 : 0, tail = bs === 'shout' || it.tail === 'none' ? 0 : bs === 'think' ? 12 : 7, tb = (it.tail || 'bl')[0] === 't';
   const W = bw + m * 2, H = bh + m * 2 + tail, bx = m, by = m + (tb ? tail : 0);
   return { lines, bw, bh, W, H, bx, by, tail, tb, tl: (it.tail || 'bl')[1] === 'l', fs, lh, px, py, fam, bs }; }
+/* 반너비: 말풍선은 s가 '글씨 크기 배율'(40 = 10pt 기준)이라 글이 짧아져도 글씨가 커지지 않는다. 나머지는 s 그대로 */
+const xmHW = it => it.k === 'note' ? xmNoteLay(it).W * (it.s / 40) / 2 : it.s;
 const xmAr = it => it.k === 'frm' ? (XFAR[it.fr] || 1.2) : it.k === 'txt' ? .34 : it.k === 'note' ? (() => { const L = xmNoteLay(it); return L.H / L.W; })() : (it.ar || 1);
 function xmPhotoIn(g, im, x, y, w, hh, it, round) { g.save(); g.beginPath(); round ? g.arc(x + w / 2, y + hh / 2, w / 2, 0, 7) : g.rect(x, y, w, hh); g.clip();
   if (im) { const z = it.pz || 1, sc = Math.max(w / im.naturalWidth, hh / im.naturalHeight) * z, iw = im.naturalWidth * sc, ih = im.naturalHeight * sc; g.drawImage(im, x + w / 2 - iw / 2 + (it.px || 0) * w, y + hh / 2 - ih / 2 + (it.py || 0) * w, iw, ih); }
@@ -6094,7 +6096,7 @@ function xmFrame(g, it, W) {   // (0,0)부터 너비 W · 높이 W × 비율
   const by = cy + R + W * .06, u = W / 180, rc = it.rib || '#C8312B'; g.fillStyle = rc; g.beginPath(); g.moveTo(cx, by); g.bezierCurveTo(cx - 26 * u, by - 18 * u, cx - 30 * u, by + 14 * u, cx, by + 3 * u); g.bezierCurveTo(cx + 30 * u, by + 14 * u, cx + 26 * u, by - 18 * u, cx, by); g.fill();
   g.beginPath(); g.moveTo(cx - 3 * u, by + 3 * u); g.lineTo(cx - 12 * u, by + 28 * u); g.lineTo(cx - 4 * u, by + 24 * u); g.lineTo(cx + 2 * u, by + 4 * u); g.moveTo(cx + 3 * u, by + 3 * u); g.lineTo(cx + 12 * u, by + 28 * u); g.lineTo(cx + 4 * u, by + 24 * u); g.lineTo(cx - 2 * u, by + 4 * u); g.fill(); }
 function xmDrawStk(g, it, sc) {
-  const w = it.s * 2, hh = w * xmAr(it), im = XIMG.get(it.img); if (it.k === 'stk' && !im) return;
+  const w = xmHW(it) * 2, hh = w * xmAr(it), im = XIMG.get(it.img); if (it.k === 'stk' && !im) return;
   if (it.k === 'txt') ensureStkFont('script');
   g.save(); g.translate(it.x, it.y); g.rotate(it.r || 0); if (it.flip && (it.k === 'stk' || it.k === 'frm')) g.scale(-1, 1);
   const sh = it.sh || {}; if (sh.on !== false) { const an = (sh.ang ?? 90) * Math.PI / 180, ds = sh.dist ?? 3;   // 그림자: 방향(각도) · 거리 · 흐림 · 진하기. 캔버스 그림자는 회전과 무관해서 각도가 늘 화면 기준
@@ -6189,9 +6191,9 @@ function xmFit() { const st = $('#xmStage'), cv = $('#xmCv'); if (!st || !cv) re
   st.style.width = w + 'px'; st.style.height = hh + 'px'; const d = Math.min(3, window.devicePixelRatio || 1); cv.width = Math.round(w * d); cv.height = Math.round(hh * d); cv.style.width = w + 'px'; cv.style.height = hh + 'px'; XM.k = w / XW; XM.d = d; }
 function xmRender() { const cv = $('#xmCv'); if (!cv) return; const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); xmDraw(g, XM.k * XM.d, XM.tick, true); xmSelBox(); }
 function xmItem() { return XM.sel ? xm().items.find(i => i.id === XM.sel) : ''; }
-function xmSelBox() { const b = $('#xmSel'), it = xmItem(); if (!b) return; if (!it) { b.hidden = true; return; } b.hidden = false; const k = XM.k, w = it.s * 2 * k, hh = xmIsStk(it) ? w * xmAr(it) : w;
+function xmSelBox() { const b = $('#xmSel'), it = xmItem(); if (!b) return; if (!it) { b.hidden = true; return; } b.hidden = false; const k = XM.k, w = (xmIsStk(it) ? xmHW(it) : it.s) * 2 * k, hh = xmIsStk(it) ? w * xmAr(it) : w;
   b.style.cssText = `left:${it.x * k - w / 2}px;top:${it.y * k - hh / 2}px;width:${w}px;height:${hh}px;transform:rotate(${it.r || 0}rad)`; b.classList.toggle('photo', XM.photo); }
-function xmHit(x, y) { const its = xm().items; for (let i = its.length - 1; i >= 0; i--) { const it = its[i], dx = x - it.x, dy = y - it.y, c = Math.cos(-(it.r || 0)), s = Math.sin(-(it.r || 0)), lx = dx * c - dy * s, ly = dx * s + dy * c; if (xmIsStk(it)) { if (Math.abs(lx) <= it.s && Math.abs(ly) <= it.s * xmAr(it)) return it; continue; } if (Math.abs(lx) <= it.s * 1.05 && ly >= -it.s * 1.4 && ly <= it.s * 1.05) return it; } return null; }
+function xmHit(x, y) { const its = xm().items; for (let i = its.length - 1; i >= 0; i--) { const it = its[i], dx = x - it.x, dy = y - it.y, c = Math.cos(-(it.r || 0)), s = Math.sin(-(it.r || 0)), lx = dx * c - dy * s, ly = dx * s + dy * c; if (xmIsStk(it)) { const hw = xmHW(it); if (Math.abs(lx) <= hw && Math.abs(ly) <= hw * xmAr(it)) return it; continue; } if (Math.abs(lx) <= it.s * 1.05 && ly >= -it.s * 1.4 && ly <= it.s * 1.05) return it; } return null; }
 function xmUndo() { const s = XM.undo.pop(); if (!s) return toast('더 되돌릴 게 없어요'); S.ui.xmas = JSON.parse(s); if (XM.sel && !xmItem()) XM.sel = null; xmLoadImgs(); xmSave(); xmPanel(); }
 function xmBind() {
   const st = $('#xmStage'), P = new Map(); let D = null;
@@ -6221,7 +6223,8 @@ function xmBind() {
     if (D && P.size < 2) { if (D.mode === 'move' && !D.moved) XM.undo.pop(); D = null; xmSave(); } };
   st.onpointerup = up; st.onpointercancel = up;
   st.onwheel = e => { const it = xmItem(); if (!it) return; e.preventDefault(); if (XM.photo) it.pz = Math.max(.5, Math.min(5, (it.pz || 1) * (e.deltaY < 0 ? 1.08 : .93))); else it.s = xmClampS(it, it.s * (e.deltaY < 0 ? 1.06 : .94)); xmSave(); };
-  window.addEventListener('resize', () => { if (XM.on) xmFit(); });
+  XM.vw = innerWidth; XM.vh = innerHeight;
+  window.addEventListener('resize', () => { if (!XM.on) return; if (innerWidth === XM.vw && innerHeight < XM.vh) return; XM.vw = innerWidth; XM.vh = innerHeight; xmFit(); });   // 자판이 올라와 높이만 줄면 판 크기는 그대로
 }
 const xmSet = (fn, snap = true) => { if (snap) xmSnap(); fn(xm()); xmSave(); xmPanel(); };
 const xmChips = (opts, cur, on) => h('div', { class: 'xm-chips' }, opts.map(([v, l]) => h('button', { class: v === cur ? 'on' : '', onclick: () => on(v) }, l)));
