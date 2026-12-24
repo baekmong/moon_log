@@ -879,8 +879,8 @@ body.xm-on .dock{display:none!important}
 .xm-font-prev{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:rgba(255,255,255,.08);border:0;border-radius:10px;color:#F2EFE8;padding:8px 10px;text-align:left}
 .xm-font-prev span{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.xm-font-prev small{font-family:var(--font-ui,inherit);font-size:11.5px;color:#A9AFC2;font-weight:400}
 .xm-font-prev.on{box-shadow:inset 0 0 0 1.5px #F4D27A}
-.xm-font-list{display:flex;flex-wrap:wrap;gap:6px;max-height:150px;overflow-y:auto}
-.xm-font-list button{background:rgba(255,255,255,.08);color:#F2EFE8;border:0;border-radius:9px;font-size:15px;padding:7px 11px}.xm-font-list button.on{background:#F2EFE8;color:#121A33}
+.xm-font-list{display:flex;flex-direction:column;max-height:240px;overflow-y:auto;overscroll-behavior:contain;border-radius:10px;background:rgba(255,255,255,.04)}
+.xm-font-list button{background:none;color:#F2EFE8;border:0;border-bottom:1px solid rgba(255,255,255,.07);font-size:17px;padding:11px 12px 11px 24px;text-align:left;position:relative;flex-shrink:0}.xm-font-list button.on{background:rgba(244,210,122,.12)}.xm-font-list button.on::before{content:'';position:absolute;left:10px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#F4D27A}
 .xm-gifmsg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;background:rgba(20,20,24,.88);color:#fff;font-size:14px;font-weight:600;padding:14px 20px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 .note-box.nb.nb-alpha{background:transparent;box-shadow:none}
 .note-box .nb-bgl{position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none}
@@ -1186,7 +1186,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-146';
+const APP_VER = 'p2d-147';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -6108,10 +6108,10 @@ const XTAIL = [['bl', '왼쪽 아래'], ['br', '오른쪽 아래'], ['tl', '왼�
 /* 말풍선 모양 bs: talk(말) · think(생각: 구름 + 동글 꼬리) · shout(외침: 뾰족뾰족). 몸통(bx,by,bw,bh)과 전체(W,H)를 따로 잡는다 */
 const XBS = [['talk', '말'], ['think', '생각'], ['shout', '외침'], ['memo', '포스트잇']];
 const XMEMO = [['#FFE57A', '노랑'], ['#FFC2CF', '분홍'], ['#BDEBCF', '민트'], ['#BFDDF6', '하늘'], ['#FFFFFF', '흰색']];
-function xmNoteLay(it) { const g = (xmNoteLay.c || (xmNoteLay.c = document.createElement('canvas'))).getContext('2d'), fam = xmFam(it.font), fs = 10, bs = it.bs || 'talk';
-  g.font = `500 ${fs}px ${fam}`; const lines = []; String(it.text || '').split('\n').forEach(par => { let line = ''; for (const ch of [...par]) { const t = line + ch; if (line && g.measureText(t).width > 120) { const sp = line.lastIndexOf(' '); if (sp > 0) { lines.push(line.slice(0, sp)); line = line.slice(sp + 1) + ch; } else { lines.push(line); line = ch; } } else line = t; } lines.push(line); });
+function xmNoteLay(it) { const g = (xmNoteLay.c || (xmNoteLay.c = document.createElement('canvas'))).getContext('2d'), fam = xmFam(it.font), bs = it.bs || 'talk', fs = bs === 'memo' ? 10 * (it.fz || 1) : 10, wrapW = bs === 'memo' ? 76 : 120;
+  g.font = `500 ${fs}px ${fam}`; const lines = []; String(it.text || '').split('\n').forEach(par => { let line = ''; for (const ch of [...par]) { const t = line + ch; if (line && g.measureText(t).width > wrapW) { const sp = line.lastIndexOf(' '); if (sp > 0) { lines.push(line.slice(0, sp)); line = line.slice(sp + 1) + ch; } else { lines.push(line); line = ch; } } else line = t; } lines.push(line); });
   const lw = Math.max(20, ...lines.map(l => g.measureText(l).width)), lh = fs * 1.45, px = bs === 'talk' ? 9 : bs === 'think' ? 13 : bs === 'memo' ? 12 : 16, py = bs === 'talk' ? 6.5 : bs === 'think' ? 9 : bs === 'memo' ? 13 : 13;
-  let bw = lw + px * 2, bh = lines.length * lh + py * 2; if (bs === 'memo') { bw = Math.max(bw, 78); bh = Math.max(bh, bw * .82); }   // 포스트잇: 네모 종이에 가깝게
+  let bw = lw + px * 2, bh = lines.length * lh + py * 2; if (bs === 'memo') { bw = Math.max(bw, 100); bh = Math.max(bh, 88); }   // 포스트잇: 종이 크기는 고정(크기는 핸들로), 글씨가 넘칠 때만 늘어난다
   const m = bs === 'think' ? 4 : bs === 'shout' ? 9 : bs === 'memo' ? 3 : 0, tail = bs === 'shout' || bs === 'memo' || it.tail === 'none' ? 0 : bs === 'think' ? 12 : 7, tb = (it.tail || 'bl')[0] === 't';
   const W = bw + m * 2, H = bh + m * 2 + tail + (bs === 'memo' ? 5 : 0), bx = m, by = m + (tb ? tail : 0) + (bs === 'memo' ? 5 : 0);
   return { lines, bw, bh, W, H, bx, by, tail, tb, tl: (it.tail || 'bl')[1] === 'l', fs, lh, px, py: (bh - lines.length * lh) / 2, fam, bs }; }
@@ -6318,7 +6318,9 @@ function xmShR(it, label, key, mn, mxv, st, def, fmt) { const v0 = (it.sh || {})
 const xmTog = (label, val, on) => h('button', { class: 'xm-tog' + (val ? ' on' : ''), onclick: () => on(!val) }, h('span', null, label), h('i'));
 /* 패널은 판을 가리지 않게 남은 높이만큼만, 넘치면 안에서 밀기 */
 function xmPanel() {
-  const P = $('#xmPanel'); if (!P) return; P.innerHTML = ''; { const st = $('#xmStage'); if (st) P.style.maxHeight = Math.max(120, innerHeight - st.getBoundingClientRect().bottom - 6) + 'px'; } const X = xm(), it = xmItem();
+  const P = $('#xmPanel'); if (!P) return; const keepY = P.scrollTop, keepL = (P.querySelector('.xm-font-list') || {}).scrollTop || 0; P.innerHTML = '';
+  queueMicrotask(() => { P.scrollTop = keepY; const fl = P.querySelector('.xm-font-list'); if (fl) fl.scrollTop = keepL; });   // 다시 그려도 보던 자리 그대로 (글꼴 고르면 맨 위로 튀던 것)
+  { const st = $('#xmStage'); if (st) P.style.maxHeight = Math.max(120, innerHeight - st.getBoundingClientRect().bottom - 6) + 'px'; } const X = xm(), it = xmItem();
   if (it && xmIsStk(it)) {
     const ord = (front) => xmSet(x => { const a = x.items, i = a.indexOf(it); a.splice(i, 1); front ? a.push(it) : a.unshift(it); });
     const R = (label, ...k) => h('div', { class: 'xm-row' }, label ? h('label', null, label) : '', ...k);
@@ -6340,7 +6342,7 @@ function xmPanel() {
       R('글꼴', xmFontSel(it.font || 'script:' + (it.f || 'Great Vibes'), v => xmSet(() => { it.font = v; }), true)));
     if (it.k === 'note') P.append(R('모양', xmChips(XBS, it.bs || 'talk', v => xmSet(() => { it.bs = v; }))), R('글', (() => { const t = h('textarea', { class: 'xm-in', rows: 2 }); t.value = it.text || ''; t.onfocus = () => xmSnap(); t.oninput = () => { it.text = t.value; }; t.onchange = () => xmSave(); return t; })()),
       R('색', h('div', { class: 'xm-sws' }, it.bs === 'memo' ? XMEMO.map(([c, n], i) => h('button', { class: 'xm-sw' + ((it.mcol || 0) === i ? ' on' : ''), style: { background: c }, 'aria-label': n, onclick: () => xmSet(() => { it.mcol = i; }) })) : XNOTE.map(([c, fc, n], i) => h('button', { class: 'xm-sw' + ((it.col || 0) === i ? ' on' : ''), style: { background: c }, 'aria-label': n, onclick: () => xmSet(() => { it.col = i; }) })))),
-      xmSizeR(it, '글씨 크기', 's', 12, 160, 40, v => Math.round(v / 40 * 100) + '%'),
+      it.bs === 'memo' ? xmSizeR(it, '글씨 크기', 'fz', .5, 2.4, 1, v => Math.round(v * 100) + '%') : xmSizeR(it, '글씨 크기', 's', 12, 160, 40, v => Math.round(v / 40 * 100) + '%'),
       R('글꼴', xmFontSel(it.font || '', v => xmSet(() => { it.font = v; }))),
       !['shout', 'memo'].includes(it.bs || 'talk') ? R('꼬리', xmChips(XTAIL, it.tail || 'bl', v => xmSet(() => { it.tail = v; }))) : '');
     if (it.k !== 'note') P.append(R('자리', xmChips([['front', '트리 앞'], ['back', '트리 뒤']], it.back ? 'back' : 'front', v => xmSet(() => { it.back = v === 'back'; }))));
