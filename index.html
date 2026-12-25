@@ -1228,7 +1228,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-160';
+const APP_VER = 'p2d-161';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -4942,8 +4942,8 @@ function splitGraphemes(str) {
 }
 function blockOf(node) { let el = node.nodeType === 3 ? node.parentElement : node; const f = F(); while (el && el !== f) { if (getComputedStyle(el).display !== 'inline') return el; el = el.parentElement; } return el || f; }
 const spanMeasure = () => window.__spanMeasure != null ? !!window.__spanMeasure : document.documentElement.classList.contains('no-ulo');   // 사파리 · iOS
-/* 사파리 · iOS 저장: 화면(DOM)이 잡은 …의 칸보다 캔버스가 그리는 …가 넓을 때가 있어 뒤 글자와 붙는다(안드로이드는 같다).
-   → 화면에서 잰 칸을 그대로 두고, 그 안에 마침표를 같은 간격으로 놓는다. 점이 가운데 높이에 있는 글꼴은 모양이 달라지므로 그대로 둔다 */
+/* 저장할 때 …: 글꼴에 든 …는 점 셋의 간격과 양옆 여백이 따로라, ……처럼 이으면 이음새만 좁거나 넓다. 사파리는 캔버스가 칸보다 넓게 그려 뒤 글자와 붙기도 한다.
+   → 화면에서 잰 칸(폭)은 그대로 두고, 그 안에 마침표를 모두 같은 간격으로 놓는다(… 하나든 여러 개든 같은 간격). 점이 가운데 높이에 있는 글꼴은 모양이 달라지므로 그대로 둔다 */
 function dotInfo(pe) {
   const cs = getComputedStyle(pe), key = [cs.fontStyle, cs.fontWeight, cs.fontSize, cs.fontFamily].join('|'), C = dotInfo.c || (dotInfo.c = new Map());
   if (C.has(key)) return C.get(key);
@@ -4954,7 +4954,7 @@ function dotInfo(pe) {
     if (!(hi > lo * 1.8)) w = d.width; } catch (_) {}
   C.set(key, w); return w;
 }
-const plainOf = () => F().textContent.replace(/\s+/g, '').replace(/\u2026/g, '...');   // 굳히기 앞뒤 글 비교용 (iOS는 …를 점 셋으로 놓는다)
+const plainOf = () => F().textContent.replace(/\s+/g, '').replace(/\u2026/g, '...');   // 굳히기 앞뒤 글 비교용 (…를 점 셋으로 놓는다)
 function freezeTextLayout() {
   if (dotInfo.c) dotInfo.c.clear();
   const k = scaleK(), plans = [], boxes = [];
@@ -4991,7 +4991,7 @@ function freezeTextLayout() {
        · 영어 낱말(fi · fl 합자, 글자 짝 간격): 자간이 0일 때만 (자간이 있으면 글자마다 벌어져야 해서) */
     const LINK = /^[\u2026\u22EF\u2025\u2014\u2015\u2500\u2E3A\u2E3B~\uFF5E\u301C]$/, LAT = /^[A-Za-z]$/;
     const lsOf = new Map(), lsZero = node => { if (!lsOf.has(node)) { const pe = node.parentElement, v = pe ? getComputedStyle(pe).letterSpacing : 'normal'; lsOf.set(node, v === 'normal' || Math.abs(parseFloat(v) || 0) < .01); } return lsOf.get(node); };
-    const kind = m => LINK.test(m.ch) ? 'D' : LAT.test(m.ch) && lsZero(m.node) ? 'L' : null;
+    const kind = m => m.ch === '\u2026' ? 'E' : LINK.test(m.ch) ? 'D' : LAT.test(m.ch) && lsZero(m.node) ? 'L' : null;
     for (let i = 0; i < met.length; i++) { const m = met[i]; if (m.skip || m.merged) continue; const k = kind(m); if (!k) continue;
       for (let j = i + 1; j < met.length; j++) { const nx = met[j]; if (nx.skip || kind(nx) !== k || nx.node !== m.node || nx.lineStart || nx.needBr || Math.abs(nx.top - m.top) > 2) break;
         m.ch += nx.ch; m.len += nx.len; m.adv = Math.round((m.adv + nx.adv) * 100) / 100; nx.merged = true; } }
@@ -5007,7 +5007,7 @@ function freezeTextLayout() {
       const s = document.createElement('span'); s.setAttribute('data-glyph', '1'); s.style.cssText = 'display:inline-block;width:' + m.adv + 'px;white-space:pre;letter-spacing:normal;word-spacing:normal;text-indent:0;vertical-align:baseline';
       if (deco) { s.style.textDecorationLine = deco; s.style.textDecorationThickness = '.55px'; s.style.textUnderlineOffset = ulOff.toFixed(2) + 'px'; s.style.textDecorationColor = 'currentColor'; }
       if (ital && /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF\u3040-\u30FF\u4E00-\u9FFF]/.test(m.ch)) { s.style.fontStyle = 'normal'; s.style.transform = 'skewX(-11deg)'; s.style.transformOrigin = '50% 85%'; }
-      const dots = pe && spanMeasure() && /^\u2026+$/.test(m.ch) && m.adv > 0 ? dotInfo(pe) : 0;
+      const dots = pe && /^\u2026+$/.test(m.ch) && m.adv > 0 ? dotInfo(pe) : 0;
       if (dots) { const n = m.ch.length * 3, cell = m.adv / n; for (let q = 0; q < n; q++) { const d = s.cloneNode(false); d.style.width = cell.toFixed(3) + 'px'; d.style.textIndent = ((cell - dots) / 2).toFixed(3) + 'px'; d.textContent = '.'; frag.appendChild(d); } continue; }
       s.textContent = m.ch; frag.appendChild(s); }
     if (node.parentNode) node.parentNode.replaceChild(frag, node); }
