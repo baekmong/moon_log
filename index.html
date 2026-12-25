@@ -1228,7 +1228,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-158';
+const APP_VER = 'p2d-159';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -5999,12 +5999,12 @@ async function importLooks() {
   persist(); toast(`프리셋 ${n}개를 가져왔어요 — 눌러서 적용해요`); reopen();
 }
 
-/* ===== 크리스마스 트리 꾸미기 (12/1 ~ 1/7: 가운데 달 자리에 선물상자) =====
+/* ===== 크리스마스 트리 꾸미기 (12/1 ~ 12/31: 가운데 달 자리에 선물상자) =====
    S.ui.xmas = { bg: a1|a3|a4, snow, tsnow(트리 위 눈), light, items: [오너먼트], nid }
    오너먼트 = { id, shape: circle|square|heart|star|cut(사진 모양), col(0~4), convex, tint, img, px, py, pz(사진 위치 · 확대), x, y, s(반지름), r(회전) }
    장면 좌표는 300 × 400 (저장 1080 × 1440) */
 const XW = 300, XH = 400, XOX = 25, XOY = 38;   // 트리(250 × 350 기준)를 장면 안에 놓는 자리
-const xmSeason = () => { const d = new Date(), m = d.getMonth(), dd = d.getDate(); return m === 11 || (m === 0 && dd <= 1); };
+const xmSeason = () => new Date().getMonth() === 11;   /* 12월 1일 ~ 31일 */
 const XBG = {
   a1: { n: '금빛 밤', bg: '#121A33', t1: '#1F6B45', t2: '#174F35', t3: '#185A3A', floor: '#FFFFFF' },
   a3: { n: '벽난로 실내', bg: '#3A1418', t1: '#24704A', t2: '#1A5536', t3: '#1B5B3B', floor: 'chk', win: { x: 206, y: 36, w: 78, h: 104 } },
@@ -6773,8 +6773,8 @@ const UP_SLIDES = [
   { t: `HTML을 본문에 넣을 수 있어요`, b: `본문 입력 칸에 Html 넣기 버튼이 생겼어요! 혹은 +Html 1+ 입력해도 미리보기에서 코드를 넣을 수 있어요. HTML 코드를 붙여넣으면 이미지로 바뀌어 글 사이에 들어가요. 이미지만 따로 저장할 수도 있답니다. ^___^`,
     pic: `<div class="up-pic"><div class="up-code">&lt;div class="…"&gt;<br>&lt;b&gt;오늘…&lt;/b&gt;<br>체력 62<br>&lt;/div&gt;</div>${UP_ARR}<div class="up-stat"><b>오늘의 상태</b><span>체력<u><s style="width:62%;background:#D4606E"></s></u></span><span>기분<u><s style="width:80%;background:#7FC8A0"></s></u></span></div></div>` },
   { t: `사진을 본문 너비에 맞춰요`, b: `+사진+으로 넣은 사진을 누르면 <b>본문 너비</b> 버튼이 생겼어용. 한 번에 꽉 채우거나, 작게 · 크게로 크기를 바꿀 수 있어요.<br><br>* 중앙 정렬이 안되던 오류도 수정햇더욤`, pic: `<div class="up-pic">${upPg(46, 30)}${UP_ARR}${upPg(100, 62)}</div>` },
-  /* 문구에 12월 31일까지라고 적혀 있어 그 뒤로는 뺀다 */
-  { t: `크리스마스 트리를 꾸며요`, b: `맨 위 선물상자를 누르면 나만의 트리를 꾸밀 수 있어요. 사진 오너먼트를 달고, 움직이는 GIF로도 저장해 보세요! 12월 31일까지! &gt;///&lt;`, pic: '<img class="up-pic" src="up/tree.jpg" alt="눈밭에 선 크리스마스 트리">', when: () => new Date().getMonth() === 11, go: ['트리 꾸미러 가기', () => openXmas()] },
+  /* 선물상자와 같은 날(12월 31일)까지 */
+  { t: `크리스마스 트리를 꾸며요`, b: `맨 위 선물상자를 누르면 나만의 트리를 꾸밀 수 있어요. 사진 오너먼트를 달고, 움직이는 GIF로도 저장해 보세요! 12월 31일까지! &gt;///&lt;`, pic: '<img class="up-pic" src="up/tree.jpg" alt="눈밭에 선 크리스마스 트리">', when: xmSeason, go: ['트리 꾸미러 가기', () => openXmas()] },
 ];
 const UP = { on: false };
 const upDue = () => S.ui.upSeen !== UP_ID;
