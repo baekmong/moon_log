@@ -1239,7 +1239,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-164';
+const APP_VER = 'p2d-165';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -2963,9 +2963,13 @@ function tokenHtml(p, m) {
   const ic = { dial: TOK_DIAL, vdial: TOK_VDIAL, missed: TOK_MISS, missed2: TOK_MISS, video: TOK_VIDEO }[t] || TOK_PHONE;
   return `<span class="tok-call${t === 'missed' ? ' miss' : ''}${v ? '' : ' ico'}">${ic}${v ? `<b>${v}</b>` : ''}</span>`;
 }
+/* 채팅 · 웹에서 복사한 글에는 줄이 안 바뀌는 공백(nbsp)이 섞인다. 그대로 두면 글 전체가 한 낱말이 되어 '단어 유지'가 듣지 않는다
+   → 보여 줄 때만 보통 공백으로 바꾼다. 일부러 여러 칸 띄운 것은 폭이 남도록 마지막 한 칸만 바꾼다 */
+const NB = /[\u00a0\u202f\u2007]/g, spSame = s => String(s).replace(NB, ' ');
+const spBreak = h => h.replace(/(?:[ \u00a0\u202f\u2007]|&nbsp;)+/g, r => r.includes(' ') ? r : r.replace(/(?:[\u00a0\u202f\u2007]|&nbsp;)$/, ' '));
 function paraBodyHtml(p, m) {
   if (p.tok) return `<span class="tx tok-body" contenteditable="false">${tokenHtml(p, m)}</span>`;
-  let tx = (m && m.html != null && htmlText(m.html) === p.text) ? m.html : (p.html || esc(p.text));
+  let tx = (m && m.html != null && spSame(htmlText(m.html)) === spSame(p.text)) ? m.html : (p.html || esc(p.text));
   const bb = pBub(p), bubbled = !!bb && (bb.theme || S.bubble.theme) !== 'plain', virt = !bb && p.kind === 'dia' && !!p.spk && S.bubble.plNoChar !== false, inl = S.fmt.mixDia !== false && !bubbled && (p.kind === 'narr' || (p.kind === 'dia' && p.mix));
   if (p.kind === 'narr' && /^['‘’]/.test(p.text) && S.fmt.sqq && S.fmt.sqq !== 'keep') {   // ' ' 지문: 맨 앞 · 맨 뒤 홑따옴표만 굽은/숨김
     const sp = (ch, to) => `<span class="q${S.fmt.sqq === 'hide' ? ' q-hide' : ''}" contenteditable="false" data-q="${esc(ch)}">${S.fmt.sqq === 'hide' ? '' : to}</span>`;
@@ -2974,10 +2978,10 @@ function paraBodyHtml(p, m) {
   else if (p.kind === 'dia') tx = dqWrap(tx, (!!bb || virt) && S.bubble.dqHide !== false ? 'hide' : S.fmt.dq);   // 기본(그대로) 모양도 따옴표 숨기기를 따른다   // 말풍선 안 따옴표는 기본 숨김
   if (p.spk && !bb && !virt) tx = esc(p.spkRaw).replace(esc(p.spk), `<b class="spk">${esc(p.spk)}</b>`) + tx;   // 인물로 못 정한 이름은 입력 그대로 (이름은 굵게)
   const ps = paraStyle(p, m);
-  let out = `<span class="tx${ps.size ? ' sz-' + ps.size : ''}">${tx}</span>`;
+  let out = `<span class="tx${ps.size ? ' sz-' + ps.size : ''}">${spBreak(tx)}</span>`;
   if (p.trans) {
     const th = (m && m.thtml != null && htmlText(m.thtml).replace(/\s/g, '') === p.trans.replace(/\s/g, '')) ? m.thtml : (p.transHtml || textToHtml(p.trans));
-    out += `<span class="tr">${S.opts.emdash ? '<span class="dash" contenteditable="false">— </span>' : ''}<span class="trx">${th}</span></span>`;
+    out += `<span class="tr">${S.opts.emdash ? '<span class="dash" contenteditable="false">— </span>' : ''}<span class="trx">${spBreak(th)}</span></span>`;
   }
   return out;
 }
@@ -5062,8 +5066,8 @@ function freezeTextLayout() {
       s.textContent = m.ch; frag.appendChild(s); }
     if (node.parentNode) node.parentNode.replaceChild(frag, node); }
   boxes.forEach(([el, w]) => { if (w > 0) { el.style.boxSizing = 'border-box'; el.style.width = w + 'px'; el.style.flex = '0 0 auto'; el.style.maxWidth = 'none'; } });
-  /* 기본 모양: 줄바꿈은 위에서 <br>로 다 박아 뒀으니, 폭이 소수점만큼 넘쳐도 다시 접히지 않게 (iOS에서 '대사 아래로'가 한 줄 더 생기던 것) */
-  F().querySelectorAll('.th-plain').forEach(el => { el.style.whiteSpace = 'nowrap'; });
+  /* 줄바꿈은 위에서 <br>로 다 박아 뒀으니, 폭이 소수점만큼 넘쳐도 다시 접히지 않게 (iOS: '대사 아래로'가 한 줄 더 생기던 것, 양끝 + 단어 유지에서 끝 글자가 떨어져 맞춤이 취소되던 것) */
+  F().querySelectorAll(UNIT_SEL).forEach(el => { if (el.classList.contains('th-plain') || getComputedStyle(el).whiteSpace === 'normal') el.style.whiteSpace = 'nowrap'; });
   F().style.letterSpacing = 'normal'; F().style.wordSpacing = 'normal';
   return true;
 }
