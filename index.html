@@ -1193,7 +1193,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-154';
+const APP_VER = 'p2d-155';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -1216,7 +1216,7 @@ const DEFAULT = {
   pageDeco: {}, stkV: 2,
   pages: { mode: 'manual', sep: false, num: { on: true, style: 'frac', pos: 'bc' } },
   noteStyle: { font: 'same', size: 9, color: null, bgOn: false, bg: '#FFFFFF', bgA: 1, arrow: true, shadow: true },
-  fmt: { spoil: 'block', qtext: null, dq: 'keep', sq: 'narr', sqq: 'keep', nmBar: true, nmColon: true, nmBr: true, narrIt: false, mixDia: true, enDot: true },
+  fmt: { spoil: 'block', qtext: null, dq: 'keep', sq: 'narr', sqq: 'keep', nmBar: true, nmColon: true, nmBr: true, narrIt: false, mixDia: true },
   sms: { on: true, style: 'bubble', side: 'R', bg: '#E9E9EB', fg: '#151515', accent: '#5B8DEF', brackets: false, head: true, maxw: 78 },
   hr: { map: { star: 'stars', dash: 'short' }, color: null, weight: 1, gap: 14, sym: 'diamond', symText: '♥', text: '시간이 흐르고' },
   bubble: { fs: 1, plNoChar: true, pl: { show: 'raw', bold: true, sep: 'raw', col: 'char', color: '#151515', gap: 4, hang: true }, showAv: true, theme: 'msg', contHide: true, today: false, maxw: 74, radius: 16, tail: true, avSize: 24, ims: false, dqHide: true, style: 'basic', heartTint: '#D6D6DC', charColor: false },
@@ -2872,19 +2872,6 @@ function dqWrap(html, mode) {
   html = html.replace(/(&quot;|&#39;|&#x27;|&apos;|["“”'‘’])((?:<[^>]+>|\s)*)$/, (_, q, a) => sp(ent(q), DQ_CLOSE[ent(q)]) + a);
   return html;
 }
-/* 영어 앞뒤의 말줄임표(…)를 마침표 셋(...)으로 보여 준다: 한글 글꼴의 …는 점이 넓게 벌어져 바로 뒤 알파벳만 붙어 보인다.
-   보이는 모양만 바꾸고, 저장할 때(cleanHtml) .el을 다시 …로 되돌린다. 한글 사이의 …는 그대로 */
-function elWrap(html) {
-  if (S.fmt.enDot === false || !html || !html.includes('…')) return html;
-  const flat = html.replace(/<[^>]+>/g, t => '\u0001'.repeat(t.length)).replace(/&(?:#\w+|\w+);/g, t => '"'.repeat(t.length));
-  const LET = /[A-Za-z\u00C0-\u024F\u1100-\u11FF\u3040-\u30FF\u3130-\u318F\u4E00-\u9FFF\uAC00-\uD7AF]/, EN = /[A-Za-z\u00C0-\u024F]/, SKIP = /[\u0001"'“”‘’*_]/;
-  const look = (i, d) => { let near = true; for (; i >= 0 && i < flat.length; i += d) { const c = flat[i]; if (LET.test(c)) return { en: EN.test(c), near }; if (!SKIP.test(c)) near = false; } return null; };
-  return html.replace(/…+/g, (run, at) => {
-    if (flat[at] !== '…') return run;
-    const a = look(at - 1, -1), b = look(at + run.length, 1);
-    const en = (b && b.near && b.en) || (a && a.near && a.en && !(b && b.near)) || ((a || b) && (!a || a.en) && (!b || b.en));
-    return en ? '<span class="el">...</span>'.repeat(run.length) : run; });
-}
 /* 문단 안의 "대사"만 감싸기: 태그를 건너지 않게 글 조각마다 따로 감싼다. 따옴표 표시(그대로 · 굽은 · 숨김)도 같이 */
 function dqInline(html, mode) {
   const mark = (ch, open) => { const shown = mode === 'curly' && /["“”]/.test(ch) ? (open ? '“' : '”') : ch;
@@ -2930,13 +2917,12 @@ function paraBodyHtml(p, m) {
     tx = tx.replace(/^((?:<[^>]+>|\s)*)(&#39;|&#x27;|&apos;|['‘’])/, (_, a, q) => a + sp("'", '‘')).replace(/(&#39;|&#x27;|&apos;|['‘’])((?:<[^>]+>|\s)*)$/, (_, q, a) => sp("'", '’') + a); }
   if (inl) tx = dqInline(tx, ((bb && !bubbled) || virt) && S.bubble.dqHide !== false ? 'hide' : S.fmt.dq);   // 문단 속 대사만 대사 색
   else if (p.kind === 'dia') tx = dqWrap(tx, (!!bb || virt) && S.bubble.dqHide !== false ? 'hide' : S.fmt.dq);   // 기본(그대로) 모양도 따옴표 숨기기를 따른다   // 말풍선 안 따옴표는 기본 숨김
-  tx = elWrap(tx);
   if (p.spk && !bb && !virt) tx = esc(p.spkRaw).replace(esc(p.spk), `<b class="spk">${esc(p.spk)}</b>`) + tx;   // 인물로 못 정한 이름은 입력 그대로 (이름은 굵게)
   const ps = paraStyle(p, m);
   let out = `<span class="tx${ps.size ? ' sz-' + ps.size : ''}">${tx}</span>`;
   if (p.trans) {
     const th = (m && m.thtml != null && htmlText(m.thtml).replace(/\s/g, '') === p.trans.replace(/\s/g, '')) ? m.thtml : (p.transHtml || textToHtml(p.trans));
-    out += `<span class="tr">${S.opts.emdash ? '<span class="dash" contenteditable="false">— </span>' : ''}<span class="trx">${elWrap(th)}</span></span>`;
+    out += `<span class="tr">${S.opts.emdash ? '<span class="dash" contenteditable="false">— </span>' : ''}<span class="trx">${th}</span></span>`;
   }
   return out;
 }
@@ -3402,8 +3388,6 @@ function syncSelectionParas(r) {
 function cleanHtml(el) {
   const c = el.cloneNode(true);
   $$('.q[data-q]', c).forEach(x => x.replaceWith(document.createTextNode(x.dataset.q)));
-  /* 영어 말줄임표(.el의 ...)를 원래 글자 …로: 안쪽에 형광펜 등이 씌워져 있으면 그 안 첫 글에 … 하나를 남긴다 */
-  $$('.el', c).forEach(x => { if (x.textContent === '...') { const w = document.createTreeWalker(x, NodeFilter.SHOW_TEXT), ns = []; while (w.nextNode()) ns.push(w.currentNode); ns.forEach((n, i) => { n.nodeValue = i ? '' : '…'; }); $$('*', x).forEach(e => { if (!e.textContent) e.remove(); }); } unwrap(x); });
   $$('.dq-in', c).forEach(unwrap);   // 문단 속 대사 표시는 그릴 때마다 다시 붙인다
   $$('[contenteditable], .pick, .dash', c).forEach(x => x.remove());
   $$('span', c).forEach(sp => { if (!sp.attributes.length) unwrap(sp); });
@@ -4284,7 +4268,6 @@ SHEETS.fmt = (B, R) => {
     row('<br>(번역)', tog('opts.brTrans')), h('p', { class: 'hint' }, '원문<br>(번역) 형식으로 붙여 넣으면 괄호를 빼고 번역으로 읽어요. *(번역)* 처럼 감싸거나 다음 줄을 <br>(번역)으로 시작해도 돼요.'),
     row('번역 앞 —', tog('opts.emdash')), h('p', { class: 'hint' }, '번역 줄 맨 앞에 줄표(—)를 붙여요.'),
     row('지문 기울이기', tog('fmt.narrIt')), h('p', { class: 'hint' }, '지문을 모두 기울여요. 지문 안의 *기울임*은 따로 바뀌지 않고, 굵게 · 형광펜 같은 다른 서식은 그대로 돼요.'),
-    row('영어 말줄임표', h('span', { class: 'hint', style: { margin: 0, flex: 1 } }, '…를 ...처럼 촘촘하게'), tog('fmt.enDot')),
     row('문단 속 대사', h('span', { class: 'hint', style: { margin: 0, flex: 1 } }, '지문 속 " "만 대사 색'), tog('fmt.mixDia')),
     row('대사 따옴표', seg('fmt.dq', [['keep', '그대로'], ['curly', '굽은 “ ”'], ['hide', '안 보이게']])), h('p', { class: 'hint' }, '대사 맨 앞 · 맨 뒤 따옴표만 바꿔요. 입력한 글은 그대로예요.'),
     row("' ' 홑따옴표", seg('fmt.sq', [['narr', '지문'], ['dia', '대사']])), h('p', { class: 'hint' }, "' '로 시작하는 줄을 지문(속마음 등)으로 볼지 대사로 볼지 정해요."),
@@ -4908,7 +4891,21 @@ function splitGraphemes(str) {
 }
 function blockOf(node) { let el = node.nodeType === 3 ? node.parentElement : node; const f = F(); while (el && el !== f) { if (getComputedStyle(el).display !== 'inline') return el; el = el.parentElement; } return el || f; }
 const spanMeasure = () => window.__spanMeasure != null ? !!window.__spanMeasure : document.documentElement.classList.contains('no-ulo');   // 사파리 · iOS
+/* 사파리 · iOS 저장: 화면(DOM)이 잡은 …의 칸보다 캔버스가 그리는 …가 넓을 때가 있어 뒤 글자와 붙는다(안드로이드는 같다).
+   → 화면에서 잰 칸을 그대로 두고, 그 안에 마침표를 같은 간격으로 놓는다. 점이 가운데 높이에 있는 글꼴은 모양이 달라지므로 그대로 둔다 */
+function dotInfo(pe) {
+  const cs = getComputedStyle(pe), key = [cs.fontStyle, cs.fontWeight, cs.fontSize, cs.fontFamily].join('|'), C = dotInfo.c || (dotInfo.c = new Map());
+  if (C.has(key)) return C.get(key);
+  let w = 0;
+  try { const g = (dotInfo.g || (dotInfo.g = document.createElement('canvas').getContext('2d')));
+    g.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const e = g.measureText('\u2026'), d = g.measureText('.'), hi = e.actualBoundingBoxAscent, lo = d.actualBoundingBoxAscent;
+    if (!(hi > lo * 1.8)) w = d.width; } catch (_) {}
+  C.set(key, w); return w;
+}
+const plainOf = () => F().textContent.replace(/\s+/g, '').replace(/\u2026/g, '...');   // 굳히기 앞뒤 글 비교용 (iOS는 …를 점 셋으로 놓는다)
 function freezeTextLayout() {
+  if (dotInfo.c) dotInfo.c.clear();
   const k = scaleK(), plans = [], boxes = [];
   F().querySelectorAll('.bub, .bub-row, .bub-col, .bub-face, .bub-name, .bub-time, .bub-meta, .bub-line, .log-head, .tl-head, .q-body').forEach(el => boxes.push([el, Math.round(el.getBoundingClientRect().width * k * 100) / 100]));
   F().querySelectorAll(UNIT_SEL).forEach(p => {
@@ -4939,10 +4936,9 @@ function freezeTextLayout() {
     for (let i = 0; i < met.length; i++) { const m = met[i], nx = met[i + 1]; const same = nx && Math.abs(nx.top - m.top) <= 2 && nx.left >= m.left && cont(nx.node) === cont(m.node); m.adv = Math.round((same ? (nx.left - m.left) : Math.max(0, m.right - m.left)) * k * 100) / 100; }
     for (let i = 0; i < met.length; i++) { if (!met[i].lineStart) continue; let j = i - 1; while (j >= 0 && (met[j].ch === ' ' || met[j].ch === '\t')) { met[j].skip = true; j--; } }
     /* 이어 그려야 모양이 맞는 것은 한 칸으로 묶어 한 번에 그린다 (따로 그리면 이음새가 틀어진다)
-       · 이어진 마침표(...)도 한 칸으로: 점 간격이 고르게
        · 말줄임표 · 줄표 · 물결이 이어진 것(…… —— ～～): 이음새 점 간격 · 선이 끊김
        · 영어 낱말(fi · fl 합자, 글자 짝 간격): 자간이 0일 때만 (자간이 있으면 글자마다 벌어져야 해서) */
-    const LINK = /^[.\u2026\u22EF\u2025\u2014\u2015\u2500\u2E3A\u2E3B~\uFF5E\u301C]$/, LAT = /^[A-Za-z]$/;
+    const LINK = /^[\u2026\u22EF\u2025\u2014\u2015\u2500\u2E3A\u2E3B~\uFF5E\u301C]$/, LAT = /^[A-Za-z]$/;
     const lsOf = new Map(), lsZero = node => { if (!lsOf.has(node)) { const pe = node.parentElement, v = pe ? getComputedStyle(pe).letterSpacing : 'normal'; lsOf.set(node, v === 'normal' || Math.abs(parseFloat(v) || 0) < .01); } return lsOf.get(node); };
     const kind = m => LINK.test(m.ch) ? 'D' : LAT.test(m.ch) && lsZero(m.node) ? 'L' : null;
     for (let i = 0; i < met.length; i++) { const m = met[i]; if (m.skip || m.merged) continue; const k = kind(m); if (!k) continue;
@@ -4960,6 +4956,8 @@ function freezeTextLayout() {
       const s = document.createElement('span'); s.setAttribute('data-glyph', '1'); s.style.cssText = 'display:inline-block;width:' + m.adv + 'px;white-space:pre;letter-spacing:normal;word-spacing:normal;text-indent:0;vertical-align:baseline';
       if (deco) { s.style.textDecorationLine = deco; s.style.textDecorationThickness = '.55px'; s.style.textUnderlineOffset = ulOff.toFixed(2) + 'px'; s.style.textDecorationColor = 'currentColor'; }
       if (ital && /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF\u3040-\u30FF\u4E00-\u9FFF]/.test(m.ch)) { s.style.fontStyle = 'normal'; s.style.transform = 'skewX(-11deg)'; s.style.transformOrigin = '50% 85%'; }
+      const dots = pe && spanMeasure() && /^\u2026+$/.test(m.ch) && m.adv > 0 ? dotInfo(pe) : 0;
+      if (dots) { const n = m.ch.length * 3, cell = m.adv / n; for (let q = 0; q < n; q++) { const d = s.cloneNode(false); d.style.width = cell.toFixed(3) + 'px'; d.style.textIndent = ((cell - dots) / 2).toFixed(3) + 'px'; d.textContent = '.'; frag.appendChild(d); } continue; }
       s.textContent = m.ch; frag.appendChild(s); }
     if (node.parentNode) node.parentNode.replaceChild(frag, node); }
   boxes.forEach(([el, w]) => { if (w > 0) { el.style.boxSizing = 'border-box'; el.style.width = w + 'px'; el.style.flex = '0 0 auto'; el.style.maxWidth = 'none'; } });
@@ -5077,11 +5075,11 @@ async function captureBoard(h2c) {
   F().querySelectorAll('.rp-n, .rp-t, .rp-h, .rp-qt').forEach(e => { const rr = e.getBoundingClientRect(), hh = rr.height * (e.offsetWidth / (rr.width || 1)); if (!hh) return;
     e.style.display = 'block'; e.style.webkitLineClamp = 'none'; e.style.boxSizing = 'border-box'; e.style.height = hh.toFixed(3) + 'px'; e.style.maxHeight = hh.toFixed(3) + 'px'; e.style.overflow = 'hidden'; });
   await raf2();
-  const fzHTML = F().innerHTML, fzH = F().getBoundingClientRect().height, fzText = F().textContent.replace(/\s+/g, '');
+  const fzHTML = F().innerHTML, fzH = F().getBoundingClientRect().height, fzText = plainOf();
   const restore = async () => { F().innerHTML = fzHTML; F().style.letterSpacing = ''; F().style.wordSpacing = ''; await raf2(); };
   for (let attempt = 0; attempt < 3; attempt++) {
     lateFont = false;
-    try { frozen = freezeTextLayout(); if (frozen) { await raf2(); if (Math.abs(F().getBoundingClientRect().height - fzH) > 1 || F().textContent.replace(/\s+/g, '') !== fzText) frozen = false; } }
+    try { frozen = freezeTextLayout(); if (frozen) { await raf2(); if (Math.abs(F().getBoundingClientRect().height - fzH) > 1 || plainOf() !== fzText) frozen = false; } }
     catch (e) { console.warn('freezeTextLayout', e); frozen = false; }
     if (!frozen) break;
     try { await document.fonts.ready; } catch (_) {}
