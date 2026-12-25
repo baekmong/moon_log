@@ -226,7 +226,7 @@ body.multi .note-box,body.multi .credit-block{opacity:.35}
 .tx.sz-sub{font-size:.78em;opacity:.8}
 .pp.mdq{padding-left:.95em;border-left:2px solid var(--c-qbar);border-radius:0;color:var(--c-qtext, inherit)}
 .flow.spoil-blur .spoil{background:none;filter:blur(.32em)}
-.pp.mdc{text-align:center}
+.pp.al-center{text-align:center}.pp.al-left{text-align:left}.pp.al-right{text-align:right}.pp.al-justify{text-align:justify}
 .spoil{background:currentColor;border-radius:.18em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .flow s{text-decoration:line-through;text-decoration-thickness:.55px}
 .flow u{text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:.55px}
@@ -826,6 +826,9 @@ span.tok-call.ico{min-width:0;padding:.05em .1em}
 .th-plain.hang .pl-row{display:flex;align-items:baseline}
 .th-plain.hang .pl-pre{flex:none}
 .th-plain.hang .pl-body{flex:1 1 auto;min-width:0}
+/* 이 문단만 가운데 · 오른쪽이면 이름과 대사가 함께 움직인다 */
+.th-plain.hang.al-center .pl-row{justify-content:center}.th-plain.hang.al-right .pl-row{justify-content:flex-end}
+.th-plain.hang.al-center .pl-body,.th-plain.hang.al-right .pl-body{flex:0 1 auto}
 .th-plain:not(.hang) .pl-row,.th-plain:not(.hang) .pl-body{display:inline}
 
 /* ===== 크리스마스 트리 꾸미기 ===== */
@@ -901,7 +904,7 @@ body.xm-on .dock{display:none!important}
 .hx-pv{border-radius:14px;padding:16px;box-shadow:inset 0 0 0 1px var(--line);min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;flex:none;transition:opacity .15s}.hx-pv.busy{opacity:.5}.hx-pv img{display:block;height:auto}.hx-pv .hint{color:#66665F;text-align:center;margin:0}
 #sheet[data-cur="html"] #sheetClose{display:none}
 .tok-img.tok-html{border-radius:0}
-.pp.mdc .tok-img,.pp.mdc .tok-ph{margin-left:auto;margin-right:auto}
+.pp.al-center .tok-img,.pp.al-center .tok-ph{margin-left:auto;margin-right:auto}.pp.al-right .tok-img,.pp.al-right .tok-ph{margin-left:auto;margin-right:0}.pp.al-left .tok-img,.pp.al-left .tok-ph{margin-left:0;margin-right:auto}
 .hx-x{width:36px;height:36px;border-radius:50%;color:var(--sub);display:grid;place-items:center;padding:0;flex:none}.hx-x svg{width:18px;height:18px}
 #sheet[data-cur="html"] .sheet-head-r{align-items:center}
 
@@ -932,6 +935,9 @@ body.xm-on .dock{display:none!important}
 .sv-warn{display:flex;gap:11px;align-items:flex-start;background:var(--sunk);border-radius:14px;padding:13px 14px;margin-bottom:12px;word-break:keep-all}
 .sv-warn i{flex:none;width:22px;height:22px;border-radius:50%;background:#C8322B;color:#fff;font:700 14px/22px sans-serif;text-align:center}
 .sv-warn b{font-size:14px;color:var(--ink)}.sv-warn p{margin:3px 0 5px;font-size:13px;line-height:1.5;color:var(--ink)}.sv-warn a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}.sv-warn small{font-size:11px;color:var(--sub)}
+
+/* 문단 도구줄: 정렬 버튼 */
+.al-b{display:inline-flex;align-items:center;gap:5px}.al-b svg{flex:none}
 
 </style>
 </head>
@@ -1233,7 +1239,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-163';
+const APP_VER = 'p2d-164';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -2886,10 +2892,12 @@ function plainBlock(p, m, c, B, pick, body) {
       const br = /^\[/.test(raw);
       const ncol = P.col === 'char' ? c.nameColor : P.col === 'custom' ? P.color : null;
       const nameH = `<span class="pl-name" style="${P.bold ? 'font-weight:700;' : ''}${ncol ? 'color:' + ncol : ''}">${br ? '[' : ''}${nm}${br ? ']' : ''}</span>`;
-      const sepH = P.show === 'raw' && sc ? `<span class="pl-sep${/^[:：]$/.test(sc) ? ' col' : ''}">${esc(sc)}</span>` : '';
-      const pre = P.show === 'hide' ? '' : `<span class="pl-pre" contenteditable="false" style="margin-right:${+P.gap || 0}px">${nameH}${sepH}</span>`;
+      /* 이름과 대사 사이 여백은 기호 양옆에 반씩 나눠, 기호가 늘 가운데 온다. 쌍점은 이름에 붙여 쓰는 부호라 여백을 뒤에만 둔다 */
+      const gap = +P.gap || 0, colon = /^[:：]$/.test(sc), mid = P.show === 'raw' && sc && !colon;
+      const sepH = P.show === 'raw' && sc ? `<span class="pl-sep${colon ? ' col' : ''}"${mid ? ` style="margin:0 calc(.55em + ${gap / 2}px)"` : ''}>${esc(sc)}</span>` : '';
+      const pre = P.show === 'hide' ? '' : `<span class="pl-pre" contenteditable="false" style="margin-right:${mid ? 0 : gap}px">${nameH}${sepH}</span>`;
       const dcol = c.diaColor && P.dcol !== 'off' ? `--c-dia:${c.diaColor}` : '';   // 인물마다 대사 색
-      return `<div class="pp dia th-plain${P.hang ? ' hang' : ''}${p.mix && S.fmt.mixDia !== false ? ' mix' : ''}${ps.quote ? ' mdq' : ''}${ps.center ? ' mdc' : ''}" data-k="${esc(p.key)}" style="${dcol}">${pick}<div class="pl-row">${pre}<div class="pl-body">${body}</div></div></div>`;
+      return `<div class="pp dia th-plain${P.hang ? ' hang' : ''}${p.mix && S.fmt.mixDia !== false ? ' mix' : ''}${ps.quote ? ' mdq' : ''}${alCls(ps)}" data-k="${esc(p.key)}" style="${dcol}">${pick}<div class="pl-row">${pre}<div class="pl-body">${body}</div></div></div>`;
 }
 function newChar(name) {
   const i = S.chars.length, p = CHAR_COLORS[i % CHAR_COLORS.length];
@@ -2905,7 +2913,9 @@ function ensureChars() { if (!S.chars.length) { S.chars.push(newChar('달')); S.
 let PARAS = [];
 function renderAll() { applyTheme(); renderBoard(); scheduleBg(); }
 /* 문단 단위 서식: 입력 마크다운 값 위에 미리보기에서 고른 값(meta.ps)을 덮는다 */
-function paraStyle(p, m) { const o = (m && m.ps) || {}; return { size: o.size !== undefined ? o.size : (p.size || null), quote: o.quote !== undefined ? o.quote : !!p.quote, center: o.center !== undefined ? o.center : !!p.center }; }
+function paraStyle(p, m) { const o = (m && m.ps) || {}; return { size: o.size !== undefined ? o.size : (p.size || null), quote: o.quote !== undefined ? o.quote : !!p.quote, align: o.align || (o.center !== undefined ? (o.center ? 'center' : p.center ? 'left' : null) : p.center ? 'center' : null) }; }
+/* 이 문단만의 정렬. null이면 전체 정렬을 따른다 (예전 글의 ps.center도 그대로 읽는다) */
+const alCls = ps => ps.align ? ' al al-' + ps.align : '';
 /* 대사 따옴표 표기: 맨 앞 · 맨 뒤 따옴표를 굽은 따옴표로 / 숨김. 원래 글자는 data-q에 두고 고칠 때 되돌린다 */
 const DQ_OPEN = { '"': '“', '“': '“', '”': '“', "'": '‘', '‘': '‘', '’': '‘' }, DQ_CLOSE = { '"': '”', '“': '”', '”': '”', "'": '’', '‘': '’', '’': '’' };
 function dqWrap(html, mode) {
@@ -3017,8 +3027,8 @@ function pageHtml(list, pi, pc, measure) {
     if (!bub) { prevChar = null; prevTh = null; const ps = paraStyle(p, m);
       /* 인물을 안 정한 사진 · 서식 말풍선: 프사가 보이는 스타일이면 말풍선 줄(프사 옆)에 맞춰 들여쓴다 */
       const st0 = APP_COL[B.style] ? B.style : null, avOn = B.theme === 'msg' && (st0 ? (st0 === 'kakao' || st0 === 'line') : B.showAv !== false);
-      const ind = p.tok && p.tok.t !== 'html' && !ps.center && avOn ? ` style="padding-left:calc(${B.avSize || 24}px + .8em)"` : '';
-      html += `<div class="pp ${p.kind}${p.mix && S.fmt.mixDia !== false ? ' mix' : ''}${ps.quote ? ' mdq' : ''}${ps.center ? ' mdc' : ''}" data-k="${esc(p.key)}"${ind}><span class="pick" contenteditable="false"></span>${paraBodyHtml(p, m)}</div>`; return; }
+      const ind = p.tok && p.tok.t !== 'html' && ps.align !== 'center' && ps.align !== 'right' && avOn ? ` style="padding-left:calc(${B.avSize || 24}px + .8em)"` : '';
+      html += `<div class="pp ${p.kind}${p.mix && S.fmt.mixDia !== false ? ' mix' : ''}${ps.quote ? ' mdq' : ''}${alCls(ps)}" data-k="${esc(p.key)}"${ind}><span class="pick" contenteditable="false"></span>${paraBodyHtml(p, m)}</div>`; return; }
     const th = bub.theme || B.theme;   // 말풍선마다 모양을 따로 고를 수 있다
     const ST = th === 'msg' && APP_COL[B.style] ? B.style : null;   // 앱 스타일이면 묶음 · 색 · 프사를 앱처럼
     const c = charById(bub.char), cont = (B.contHide || ST) && prevChar === c.id && prevTh === th; prevChar = c.id; prevTh = th;
@@ -3455,6 +3465,12 @@ function showTalk(k, sub) {
   const p = PARAS.find(x => x.key === k), m = S.meta[k], has = m && m.bub && charById(m.bub.char);
   const bar = $('#talkBar'); bar.innerHTML = '';
   const ps = p ? paraStyle(p, m) : {};
+  /* 정렬: 누를 때마다 가운데 → 왼쪽 → 오른쪽 → 양끝. 원래 정렬과 같은 것은 건너뛰고, 한 바퀴 돌면 원래대로 */
+  const alBtn = () => { const base = p && p.center ? 'center' : S.style.align || 'left', now = ps.align || base, own = !!ps.align && ps.align !== base;
+    const seq = ['center', 'left', 'right', ...(p && p.tok ? [] : ['justify'])].filter(a => a !== base), next = own ? seq[seq.indexOf(ps.align) + 1] || null : seq[0];
+    const w = now === 'justify' ? 12 : 8, x = now === 'center' ? 4 : now === 'right' ? 6 : 2, L = { center: '가운데', left: '왼쪽', right: '오른쪽', justify: '양끝' };
+    return h('button', { class: 'al-b' + (own ? ' pri' : ''), 'aria-label': `정렬: ${L[now]}`, onclick: () => { checkpoint(); const mm = S.meta[k] || (S.meta[k] = {}), o = Object.assign({}, mm.ps || {}); delete o.center; delete o.align; if (next) o.align = next; mm.ps = o; persist(); renderBoard(); showTalk(k, sub); },
+      html: `<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 3h12M${x} 6.4h${w}M2 9.8h12M${x} 13.2h${w}"/></svg>${L[now]}` }); };
   const setPs = (key, v) => { checkpoint(); const mm = S.meta[k] || (S.meta[k] = {}); mm.ps = Object.assign({}, mm.ps || {}, { [key]: v }); persist(); renderBoard(); showTalk(k, sub); };
   if (p && p.kind === 'sms' && !sub) {
     const o = (m && m.sms) || {}, side = o.side || S.sms.side;
@@ -3471,7 +3487,7 @@ function showTalk(k, sub) {
     if (p && p.tok && p.tok.t === 'html') {   // +HTML 1+: 코드 고치기 · 크기 · 가운데
       const n = p.tok.v, X = S.htmls[n], sz = d => { hxSize(n, d); showTalk(k); };
       bar.append(h('button', { class: 'pri', onclick: () => hxOpen(n) }, X ? '코드 고치기' : 'HTML 넣기'));
-      if (X) bar.append(h('button', { onclick: () => sz(-1) }, '작게'), h('button', { onclick: () => sz(1) }, '크게'), h('button', { class: X.pct === 100 ? 'on-sm' : '', onclick: () => sz('full') }, '본문 너비'), h('button', { class: ps.center ? 'on-sm' : '', onclick: () => setPs('center', !ps.center) }, '가운데'));
+      if (X) bar.append(h('button', { onclick: () => sz(-1) }, '작게'), h('button', { onclick: () => sz(1) }, '크게'), h('button', { class: X.pct === 100 ? 'on-sm' : '', onclick: () => sz('full') }, '본문 너비'), alBtn());
       if (p.ln != null) bar.append(h('span', { class: 'sep' }), h('button', { class: 'danger-t', onclick: () => delPara(k) }, '삭제'));
       bar.hidden = false; $('#fmtBar').hidden = true; return;
     }
@@ -3487,7 +3503,7 @@ function showTalk(k, sub) {
       bar.append(h('button', { onclick: () => startMulti(k) }, '여러 개'), h('span', { class: 'sep' }));
     }
     bar.append(h('button', { onclick: () => showTalk(k, 'size') }, '크기' + (ps.size ? ' ·' : '')));
-    if (!has) bar.append(h('button', { class: ps.quote ? 'pri' : '', onclick: () => setPs('quote', !ps.quote) }, '인용'), h('button', { class: ps.center ? 'pri' : '', onclick: () => setPs('center', !ps.center) }, '가운데'));
+    if (!has) bar.append(h('button', { class: ps.quote ? 'pri' : '', onclick: () => setPs('quote', !ps.quote) }, '인용'), alBtn());
     if (p && p.ln != null) bar.append(h('span', { class: 'sep' }), h('button', { class: 'danger-t', onclick: () => delPara(k) }, '삭제'));
   }
   bar.hidden = false; $('#fmtBar').hidden = true;
@@ -4284,7 +4300,7 @@ SHEETS.mdhelp = (B) => {
     ['+음성통화+', '거는 중 (수화기 ↗) · +전화중+ 도 됨'], ['+영상통화+', '거는 중 (영상 ↗)'], ['+부재중+', '부재중 (빨강 ↙)'], ['+부재중2+', '부재중 (말풍선 글자색)'], ['+삭제+', '가운데 알약 “삭제된 메시지입니다”'], ['>> 원래 말', '바로 아래 대사가 그 말에 답장 (앞쪽에서 같은 말을 찾아 이어요)'], ['>> 이름: 원래 말', '앞에 없는 말에 답장할 때']]),
     h('p', { class: 'hint' }, '대사처럼 누가 보냈는지 정할 수 있어요. 앞뒤에 따옴표가 있어도 돼요: "+사진+"'),
     h('div', { class: 'divider' }),
-    h('p', { class: 'hint' }, '미리보기에서도 똑같이 바꿀 수 있어요. 글자를 끌어 고르면 굵게 · 기울임 · 밑줄 · 취소선 · 형광펜 · 가리기 · 글자색, 문단을 누르면 크기 · 인용 · 가운데가 나와요. 미리보기에서 바꾼 것이 입력 기호보다 우선해요.'));
+    h('p', { class: 'hint' }, '미리보기에서도 똑같이 바꿀 수 있어요. 글자를 끌어 고르면 굵게 · 기울임 · 밑줄 · 취소선 · 형광펜 · 가리기 · 글자색, 문단을 누르면 크기 · 인용 · 정렬이 나와요. 미리보기에서 바꾼 것이 입력 기호보다 우선해요.'));
 };
 
 SHEETS.sms = (B) => {
