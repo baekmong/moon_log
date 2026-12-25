@@ -939,6 +939,10 @@ body.xm-on .dock{display:none!important}
 /* 문단 도구줄: 정렬 버튼 */
 .al-b{display:inline-flex;align-items:center;gap:5px}.al-b svg{flex:none}
 
+/* 이 문단만 고치기 */
+textarea.pe-t{flex:none;width:100%;box-sizing:border-box;font-size:16px;min-height:0;resize:none;margin-bottom:8px;overflow-y:auto}
+body.sheet-open .sheet.kb{padding-bottom:12px}
+
 </style>
 </head>
 <body>
@@ -1239,7 +1243,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-166';
+const APP_VER = 'p2d-167';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -2970,7 +2974,7 @@ function tokenHtml(p, m) {
 }
 /* 채팅 · 웹에서 복사한 글에는 줄이 안 바뀌는 공백(nbsp)이 섞인다. 그대로 두면 글 전체가 한 낱말이 되어 '단어 유지'가 듣지 않는다
    → 보여 줄 때만 보통 공백으로 바꾼다. 일부러 여러 칸 띄운 것은 폭이 남도록 마지막 한 칸만 바꾼다 */
-const NB = /[\u00a0\u202f\u2007]/g, spSame = s => noZW(s).replace(NB, ' ');
+const NB = /[\u00a0\u202f\u2007]/g, spSame = s => noZW(s).replace(NB, ' ').replace(/\n/g, '');
 const spBreak = h => noZW(h).replace(/(?:[ \u00a0\u202f\u2007]|&nbsp;)+/g, r => r.includes(' ') ? r : r.replace(/(?:[\u00a0\u202f\u2007]|&nbsp;)$/, ' '));
 function paraBodyHtml(p, m) {
   if (p.tok) return `<span class="tx tok-body" contenteditable="false">${tokenHtml(p, m)}</span>`;
@@ -3484,7 +3488,7 @@ function showTalk(k, sub) {
   if (p && p.kind === 'sms' && !sub) {
     const o = (m && m.sms) || {}, side = o.side || S.sms.side;
     const setSide = v => { checkpoint(); const mm = S.meta[k] || (S.meta[k] = {}); mm.sms = Object.assign({}, mm.sms || {}, { side: v }); persist(); renderBoard(); showTalk(k); };
-    bar.append(h('button', { class: 'pri', onclick: () => openSheet('sms') }, '메시지 편집'),
+    bar.append(h('button', { onclick: () => openPara(k) }, '고치기'), h('button', { class: 'pri', onclick: () => openSheet('sms') }, '메시지 편집'),
       ...[['L', '왼쪽'], ['C', '가운데'], ['R', '오른쪽']].map(([v, l]) => h('button', { class: side === v ? 'on-sm' : '', onclick: () => setSide(v) }, (side === v ? '✓ ' : '') + l)),
       h('span', { class: 'sep' }), h('button', { onclick: () => showTalk(k, 'size') }, '크기'));
     bar.hidden = false; $('#fmtBar').hidden = true; return;
@@ -3506,6 +3510,7 @@ function showTalk(k, sub) {
       if (ph && ph.img) bar.append(h('button', { onclick: () => tokPhotoSize(k, -1) }, '작게'), h('button', { onclick: () => tokPhotoSize(k, 1) }, '크게'), h('button', { class: ph.pct === 100 ? 'pri' : '', onclick: () => tokPhotoSize(k, 'full') }, '본문 너비'));
       bar.append(h('span', { class: 'sep' }));
     }
+    if (p && p.ln != null && !(p.tok && p.tok.t === 'photo')) bar.append(h('button', { onclick: () => openPara(k) }, '고치기'));
     if (p && p.kind === 'dia') {
       if (!has) bar.append(h('button', { class: 'pri', onclick: () => makeBubble(k) }, 'talk 말풍선'));
       else bar.append(h('button', { class: 'pri', onclick: () => openSheet('bubble') }, '말풍선 편집'), h('button', { onclick: () => { checkpoint(); delete S.meta[k].bub; delete S.meta[k].split; persist(); renderAll(); showTalk(k); } }, '풀기'));
@@ -3531,8 +3536,8 @@ function tokPhotoSize(k, d) { const m = S.meta[k]; if (!m || !m.ph) return;
 function delPara(k) {
   const p = PARAS.find(x => x.key === k); if (!p || p.ln == null) return;
   const L = String(S.src).replace(/\r/g, '').split('\n'), rm = new Set([p.ln, ...(p.tl || [])]);
-  checkpoint(); S.src = L.filter((_, i) => !rm.has(i)).join('\n'); delete S.meta[k]; delete S.meta[k + '~n'];
-  const ta = $('#src'); if (ta) ta.value = S.src;
+  const out = [], map = new Map(); L.forEach((s, i) => { if (!rm.has(i)) { map.set(i, out.length); out.push(s); } });
+  checkpoint(); swapSrc(out, map);   // 똑같은 글이 또 있어도 그 문단의 설정이 밀리지 않게
   hideTalk(); persist(); renderAll(); toast('문단을 지웠어요 · 되돌리기로 살릴 수 있어요');
 }
 function hideTalk() { TAP = null; $('#talkBar').hidden = true; $$('.pp.tapsel', flowEl()).forEach(e => e.classList.remove('tapsel')); }
@@ -3601,8 +3606,9 @@ function clearNoteSel() { SEL_NOTE = null; $$('.note-box.sel', flowEl()).forEach
 
 /* ═══════════ 시트 틀 ═══════════ */
 const SHEET = { cur: null, tab: {} };
-const SHEET_TITLE = { html: 'HTML 넣기', preset: '프리셋', fmt: '서식', sms: '메시지', mdhelp: '입력 문법', library: '보관함', saveAsk: '저장', hr: '구분선', font: '글꼴', title: '제목', align: '정렬', color: '색', bg: '배경', board: '판', bubble: '대사', note: '주석 · 출처', settings: '설정', save: '저장' };
+const SHEET_TITLE = { para: '내용 고치기', html: 'HTML 넣기', preset: '프리셋', fmt: '서식', sms: '메시지', mdhelp: '입력 문법', library: '보관함', saveAsk: '저장', hr: '구분선', font: '글꼴', title: '제목', align: '정렬', color: '색', bg: '배경', board: '판', bubble: '대사', note: '주석 · 출처', settings: '설정', save: '저장' };
 function openSheet(name, keep) {
+  if (SHEET.cur === 'para' && name !== 'para') peCommit();
   const body = $('#sheetBody'), sc = keep ? body.scrollTop : 0;
   SHEET.cur = name; $('#sheetTitle').textContent = SHEET_TITLE[name] || ''; if (typeof moonFace === 'function') moonFace();
   body.innerHTML = ''; $('#sheetHeadR').innerHTML = '';
@@ -3616,7 +3622,7 @@ function openSheet(name, keep) {
   if (keep) body.scrollTop = sc;
   $('#fmtBar').hidden = true;
 }
-function closeSheet() { if (typeof clearNoteSel === 'function') clearNoteSel(); const wasSet = SHEET.cur === 'settings'; SHEET.cur = null; if (wasSet && typeof moonFace === 'function') setTimeout(moonFace, 0); $('#sheet').hidden = true; document.body.classList.remove('sheet-open'); $$('#dock button').forEach(b => b.classList.remove('on')); }
+function closeSheet() { if (SHEET.cur === 'para') { SHEET.cur = null; peCommit(); } if (typeof clearNoteSel === 'function') clearNoteSel(); const wasSet = SHEET.cur === 'settings'; SHEET.cur = null; if (wasSet && typeof moonFace === 'function') setTimeout(moonFace, 0); $('#sheet').hidden = true; document.body.classList.remove('sheet-open'); $$('#dock button').forEach(b => b.classList.remove('on')); }
 const reopen = () => SHEET.cur && openSheet(SHEET.cur, true);
 /* 꾸미기 전체 초기화: 글 · 제목 글자 · 주석 · 스티커 · 템플릿 글자(프사 · 댓글 · 문구)는 남긴다 */
 function resetAllDeco() {
@@ -6866,6 +6872,108 @@ function openUpdate() {
   function close(then) { if (!UP.on) return; UP.on = false; upSeen(); document.removeEventListener('keydown', key); box.remove(); if (back && back.focus && back !== document.body) back.focus({ preventScroll: true }); then ? then() : moonFace(); }
   document.addEventListener('keydown', key); draw(); document.body.append(box); next.focus({ preventScroll: true });
 }
+
+/* ═══════════ 미리보기에서 이 문단만 고치기 ═══════════
+   말풍선 · 서식 · 배치는 문단의 글(열쇠)에 묶여 저장된다. 글을 바꾸면 열쇠도 바뀌므로,
+   입력 글의 몇 번째 줄이 몇 번째 줄이 됐는지로 짝을 지어 설정을 새 열쇠로 옮긴다 */
+let PE = null;
+const peBase = k => String(k).replace(/~n$/, '');
+const peLines = () => noZW(S.src).replace(/\r/g, '').split('\n');
+function swapSrc(lines, map) {
+  const by = () => { const m = new Map(); parse(S.src).forEach(p => { if (p.key && p.ln != null) m.set(p.ln, peBase(p.key)); }); return m; };
+  const a = by(); S.src = lines.join('\n'); const b = by(), ren = new Map();
+  a.forEach((k, ln) => ren.set(k, map.has(ln) ? b.get(map.get(ln)) || null : null));
+  const move = M => { const out = {}; for (const k in M) { const base = peBase(k), suf = k.slice(base.length); if (!ren.has(base)) { if (!(k in out)) out[k] = M[k]; } else if (ren.get(base)) out[ren.get(base) + suf] = M[k]; } return out; };
+  S.meta = move(S.meta || {}); if (S.layout && S.layout.para) S.layout.para = move(S.layout.para);
+  /* 답장 · 답글이 가리키는 문단 */
+  for (const k in S.meta) { const u = S.meta[k] && S.meta[k].bub; if (u) for (const f of ['rpTo', 'replyTo']) if (u[f] && ren.has(u[f])) u[f] = ren.get(u[f]); }
+  const ta = $('#src'); if (ta) ta.value = S.src;
+  return ren;
+}
+/* 미리보기에서 칠한 형광펜 · 굵게 등: 바뀐 글자만 갈아 끼우고 나머지 서식은 남긴다 */
+function pePatch(html, was, now) {
+  const d = document.createElement('div'); d.innerHTML = noZW(html); d.querySelectorAll('br').forEach(b => b.replaceWith('\n')); d.normalize();
+  const old = d.textContent; if (spSame(old) !== spSame(was)) return html;
+  if (![...d.querySelectorAll('*')].length) return null;
+  /* 낱말끼리 견줘 바뀐 토막들을 찾는다 (형광펜 앞뒤를 함께 고쳐도 형광펜이 남게) */
+  const E = x => x.replace(NB, ' '), A = E(old).split(/(\s+)/), Z = E(now).split(/(\s+)/), nA = A.length, nZ = Z.length, hunks = [];
+  if (nA * nZ > 4e6) hunks.push([0, old.length, 0, now.length]);
+  else { const T = Array.from({ length: nA + 1 }, () => new Uint16Array(nZ + 1));
+    for (let i = nA - 1; i >= 0; i--) for (let j = nZ - 1; j >= 0; j--) T[i][j] = A[i] === Z[j] ? T[i + 1][j + 1] + (/\S/.test(A[i]) ? 2 : 1) : Math.max(T[i + 1][j], T[i][j + 1]);
+    let i = 0, j = 0, x = 0, y = 0, cur = null;
+    while (i < nA || j < nZ) { if (i < nA && j < nZ && A[i] === Z[j]) { cur = null; x += A[i++].length; y += Z[j++].length; continue; }
+      if (!cur) hunks.push(cur = [x, x, y, y]);
+      if (j >= nZ || (i < nA && T[i + 1][j] >= T[i][j + 1])) { x += A[i++].length; cur[1] = x; } else { y += Z[j++].length; cur[3] = y; } } }
+  for (let [a, end, c, e2] of hunks.reverse()) {
+    while (a < end && c < e2 && E(old)[a] === E(now)[c]) { a++; c++; } while (end > a && e2 > c && E(old)[end - 1] === E(now)[e2 - 1]) { end--; e2--; }
+    const mid = now.slice(c, e2), w = document.createTreeWalker(d, NodeFilter.SHOW_TEXT, null), ns = []; let t, at = 0, put = false;
+    while (t = w.nextNode()) { ns.push([t, at, at + t.length]); at += t.length; }
+    for (const [t, s, e] of ns) { const x = Math.max(a, s) - s, y = Math.min(end, e) - s, here = !put && (a < e || (a === e && (e === at || a === end)));
+      if (here) { put = true; t.data = t.data.slice(0, x) + mid + t.data.slice(Math.max(x, y)); } else if (y > x) t.data = t.data.slice(0, x) + t.data.slice(y); } }
+  d.querySelectorAll('*').forEach(e => { if (!e.textContent) e.remove(); });
+  if (spSame(d.textContent) !== spSame(now)) return null;
+  return [...d.querySelectorAll('*')].length ? d.innerHTML.replace(/\n/g, '<br>') : null;
+}
+/* 말풍선이 있는 대사에서 따옴표를 지웠으면 다시 씌운다 (따옴표가 없으면 지문이 되어 말풍선이 풀린다) */
+function peQuote(line, p) {
+  const pre = p.spkRaw ? noZW(p.spkRaw).trim() : ''; let head = '', t = line;
+  if (pre && t.startsWith(pre)) { head = pre + ' '; t = t.slice(pre.length).trim(); }
+  const q = (/["“”'‘’「『«〈《]/.exec(p.raw || '') || ['"'])[0], c = { '“': '”', '”': '”', '‘': '’', '「': '」', '『': '』', '«': '»', '〈': '〉', '《': '》' }[q] || q;
+  return head + (q === '”' ? '“' : q) + t.replace(/["”'’」』»〉》]\s*$/, '') + c;
+}
+function peApply(k, main, tr) {
+  const base = peBase(k), all = parse(S.src), p = all.find(x => x.key === base); if (!p || p.ln == null) return null;
+  const L = peLines(), join = s => s.trim().replace(/[ \t]*\n[ \t]*/g, ' /n '), tl = new Set(p.tl || all.filter(x => peBase(x.key || '') === base).flatMap(x => x.tl || []));
+  const build = line => { const out = [], map = new Map(), T = tr == null ? null : tr.split('\n').map(s => s.trim()).filter(Boolean).map(s => '= ' + s); let done = T == null;
+    L.forEach((s, i) => { if (T != null && tl.has(i)) { if (!done) { out.push(...T); done = true; } return; }
+      map.set(i, out.length); out.push(i === p.ln ? line : s); if (i === p.ln && !tl.size && !done) { out.push(...T); done = true; } });
+    return [out, map]; };
+  const kindOf = ([o, m]) => { const x = parse(o.join('\n')).find(y => y.ln === m.get(p.ln)); return x && x.kind; };
+  let line = join(main), R = build(line); const M0 = S.meta[base];
+  if (p.kind === 'dia' && !p.tok && M0 && M0.bub && kindOf(R) !== 'dia') R = build(peQuote(line, p));
+  if (p.kind === 'sms' && kindOf(R) !== 'sms') R = build((p.side === 'L' ? '<' : '') + '[' + line.replace(/^<?\[|\]>?$/g, '') + ']' + (p.side === 'R' ? '>' : ''));
+  checkpoint();
+  const olds = all.filter(x => peBase(x.key || '') === base);
+  /* 이 말에 답장한 >> 줄도 새 글로 (안 그러면 답장이 끊긴다) */
+  const reps = all.filter(q => q.rp && q.rp.ref === base).map(q => { for (let i = q.ln - 1; i >= 0; i--) if (/^\s*>>/.test(L[i])) return i; return -1; }).filter(i => i >= 0);
+  const nk = swapSrc(R[0], R[1]).get(base); if (!nk) return null;
+  const news = parse(S.src).filter(x => peBase(x.key || '') === nk);
+  for (const o of olds) { const suf = o.key.slice(base.length), n = news.find(x => x.key === nk + suf), m = S.meta[nk + suf]; if (!m) continue;
+    if (m.html != null) { const v = n ? pePatch(m.html, o.text, n.text) : null; if (v == null) delete m.html; else m.html = v; }
+    if (m.thtml != null) { const v = n && n.trans && o.trans ? pePatch(m.thtml, o.trans, n.trans) : null; if (v == null) delete m.thtml; else m.thtml = v; } }
+  if (reps.length && news[0]) { const l2 = S.src.split('\n'), id = new Map(l2.map((_, i) => [i, i])), say = news[0].text.replace(/\s*\n\s*/g, ' ').replace(/^["“'‘「『]\s*|\s*["”'’」』]$/g, '');
+    reps.forEach(i => { const j = R[1].get(i); l2[j] = l2[j].replace(/^(\s*>>\s*(?:[^:：\d\s][^:：]{0,11}[:：]\s+)?).*$/, (_, a) => a + say); }); swapSrc(l2, id); }
+  persist(); renderAll(); if (typeof scheduleLibSave === 'function') scheduleLibSave();
+  return nk + k.slice(base.length);
+}
+/* 창을 닫으면(완료 · 끌어내리기 · 다른 메뉴) 반영한다. 취소만 버린다 */
+function peCommit() {
+  const e = PE; PE = null; peKb(false); if (!e || !e.ta) return;
+  const v = e.ta.value, t = e.tt ? e.tt.value : null; if (v === e.v0 && t === e.t0) return;
+  if (!v.trim()) { toast('내용이 비어 있어서 그대로 뒀어요. 지우려면 삭제를 눌러 주세요'); return; }
+  const sel = TAP === e.k, nk = peApply(e.k, v, t); if (!nk) return;
+  if (sel && VIEW === 'preview' && ppByKey(nk)) showTalk(nk); else if (sel) hideTalk();
+}
+/* 자판이 올라오면 창을 자판 바로 위로 */
+function peKb(on) { const vv = window.visualViewport, sh = $('#sheet'); if (!vv) return;
+  if (!on) { if (peKb.f) { vv.removeEventListener('resize', peKb.f); vv.removeEventListener('scroll', peKb.f); peKb.f = null; } sh.style.bottom = sh.style.maxHeight = ''; sh.classList.remove('kb'); return; }
+  if (peKb.f) return;
+  peKb.f = () => { const gap = Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop)), up = gap > 80; sh.classList.toggle('kb', up); sh.style.bottom = up ? gap + 'px' : ''; sh.style.maxHeight = up ? Math.round(vv.height - 12) + 'px' : ''; };
+  vv.addEventListener('resize', peKb.f); vv.addEventListener('scroll', peKb.f); peKb.f();
+}
+function openPara(k) { PE = { k }; openSheet('para'); if (PE && PE.ta) { PE.ta.focus({ preventScroll: true }); const n = PE.ta.value.length; PE.ta.setSelectionRange(n, n); } }
+SHEETS.para = (B, R) => {
+  const base = PE && peBase(PE.k), all = parse(S.src), p = base && all.find(x => x.key === base);
+  if (!p || p.ln == null) { PE = null; B.append(h('p', { class: 'hint' }, '고칠 문단을 다시 눌러 주세요.')); return; }
+  const ps = all.filter(x => peBase(x.key || '') === base), tl = ps.flatMap(x => x.tl || []), L = peLines(), nl = s => s.replace(/[ \t]*\/n(?![A-Za-z])[ \t]*/g, '\n');
+  const area = (v, l, r) => { const t = h('textarea', { class: 'txt pe-t', rows: r, 'aria-label': l }); t.value = v; const fit = () => { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight + 2, 260) + 'px'; }; t.addEventListener('input', fit); requestAnimationFrame(fit); return t; };
+  const v0 = nl(L[p.ln].trim()), hasT = !ps.some(x => x.trans) || tl.length, t0 = hasT && !p.tok ? nl([...new Set(tl)].map(i => L[i].trim().replace(/^=\s*/, '')).join('\n')) : null;
+  Object.assign(PE, { v0, t0, ta: area(v0, '내용', 3), tt: t0 == null ? null : area(t0, '번역', 1) });
+  B.append(PE.ta); if (PE.tt) { PE.tt.placeholder = '번역 (없으면 비워 두세요)'; B.append(PE.tt); }
+  B.append(h('p', { class: 'hint' }, `이 문단만 바뀌어요.${S.meta[base] && S.meta[base].bub ? ' 말풍선 설정은 그대로예요.' : ''} 줄을 바꾸면 문단 안에서 줄이 바뀌어요.`));
+  R.append(h('button', { class: 'btn-sm', onclick: () => { PE = null; peKb(false); closeSheet(); } }, '취소'));
+  peKb(true);
+};
 
 /* ═══════════ 앱 배경 움직임 ═══════════ */
 const APPBG = { dark: false, dirty: true, last: 0 };
