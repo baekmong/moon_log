@@ -1205,7 +1205,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-156';
+const APP_VER = 'p2d-157';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -6518,7 +6518,7 @@ async function xmExport() {
 /* 가운데 달 자리: 선물상자 */
 const XGIFT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><g class="gf-sp" fill="#F4D27A" stroke="none"><path d="M5 3.2l.5 1.2 1.2.5-1.2.5L5 6.6l-.5-1.2-1.2-.5 1.2-.5z"/><path d="M19.5 1.6l.4 1 1 .4-1 .4-.4 1-.4-1-1-.4 1-.4z"/><circle cx="12.5" cy="1.6" r=".8"/></g><rect x="3.5" y="10" width="17" height="10.5" rx="1.5" fill="#C8312B" stroke="currentColor"/><path d="M12 10.5v10" stroke="#F4D27A" stroke-width="2.2"/><g class="gf-lid"><rect x="2.5" y="6.5" width="19" height="4" rx="1" fill="#E04A3F" stroke="currentColor"/><path d="M12 6.5v4" stroke="#F4D27A" stroke-width="2.2"/><path d="M12 6.5c-1.5-3.5-5-3.8-5-1.6 0 1.4 2.6 1.6 5 1.6zM12 6.5c1.5-3.5 5-3.8 5-1.6 0 1.4-2.6 1.6-5 1.6z" fill="#F4D27A"/></g></svg>';
 
-/* ---------- 배경 캐롤: bgm/carol.mp3 (해일 캐롤 메들리) 반복 재생. 끄기는 S.ui.xmMute ---------- */
+/* ---------- 배경 캐롤: bgm/carol.mp3 반복 재생. 끄기는 S.ui.xmMute ---------- */
 const XMUS = { el: null };
 function xmMusic(on) { const M = XMUS;
   if (!on) { if (M.el) M.el.pause(); return; }
