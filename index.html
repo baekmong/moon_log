@@ -1228,7 +1228,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-161';
+const APP_VER = 'p2d-162';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -4943,20 +4943,51 @@ function splitGraphemes(str) {
 function blockOf(node) { let el = node.nodeType === 3 ? node.parentElement : node; const f = F(); while (el && el !== f) { if (getComputedStyle(el).display !== 'inline') return el; el = el.parentElement; } return el || f; }
 const spanMeasure = () => window.__spanMeasure != null ? !!window.__spanMeasure : document.documentElement.classList.contains('no-ulo');   // 사파리 · iOS
 /* 저장할 때 …: 글꼴에 든 …는 점 셋의 간격과 양옆 여백이 따로라, ……처럼 이으면 이음새만 좁거나 넓다. 사파리는 캔버스가 칸보다 넓게 그려 뒤 글자와 붙기도 한다.
-   → 화면에서 잰 칸(폭)은 그대로 두고, 그 안에 마침표를 모두 같은 간격으로 놓는다(… 하나든 여러 개든 같은 간격). 점이 가운데 높이에 있는 글꼴은 모양이 달라지므로 그대로 둔다 */
-function dotInfo(pe) {
-  const cs = getComputedStyle(pe), key = [cs.fontStyle, cs.fontWeight, cs.fontSize, cs.fontFamily].join('|'), C = dotInfo.c || (dotInfo.c = new Map());
+   → 화면에서 잰 칸(폭)은 그대로 두고, 그 안에 마침표를 모두 같은 간격으로 놓는다(… 하나든 여러 개든 같은 간격).
+   글자 굳히기 검사가 끝난 뒤에 따로 해서, 굳히기가 되든 안 되든 똑같이 적용된다.
+   점이 가운데 높이에 있는 글꼴은 모양이 달라지므로 그대로 둔다. 높이는 글꼴 수치 대신 실제로 그려 본 픽셀로 본다(사파리는 수치를 다르게 줄 때가 있다) */
+let DOT_LOG = { n: 0, mid: 0 };
+function dotMid(cs) {
+  const key = [cs.fontStyle, cs.fontWeight, cs.fontFamily].join('|'), C = dotMid.c || (dotMid.c = new Map());
   if (C.has(key)) return C.get(key);
-  let w = 0;
-  try { const g = (dotInfo.g || (dotInfo.g = document.createElement('canvas').getContext('2d')));
-    g.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-    const e = g.measureText('\u2026'), d = g.measureText('.'), hi = e.actualBoundingBoxAscent, lo = d.actualBoundingBoxAscent;
-    if (!(hi > lo * 1.8)) w = d.width; } catch (_) {}
-  C.set(key, w); return w;
+  let mid = false;
+  try { const cv = document.createElement('canvas'); cv.width = 160; cv.height = 120; const g = cv.getContext('2d', { willReadFrequently: true });
+    const top = ch => { g.clearRect(0, 0, 160, 120); g.font = `${cs.fontStyle} ${cs.fontWeight} 60px ${cs.fontFamily}`; g.textBaseline = 'alphabetic'; g.fillStyle = '#000'; g.fillText(ch, 30, 90);
+      const d = g.getImageData(0, 0, 160, 120).data; for (let i = 3; i < d.length; i += 4) if (d[i] > 90) return Math.floor(i / 640); return -1; };
+    const e = top('\u2026'), d = top('.'); mid = e >= 0 && d >= 0 && d - e > 8; } catch (_) {}
+  C.set(key, mid); return mid;
 }
-const plainOf = () => F().textContent.replace(/\s+/g, '').replace(/\u2026/g, '...');   // 굳히기 앞뒤 글 비교용 (…를 점 셋으로 놓는다)
+function evenDots() {
+  if (dotMid.c) dotMid.c.clear(); DOT_LOG = { n: 0, mid: 0 };
+  const k = scaleK(), jobs = [], rng = document.createRange();
+  F().querySelectorAll(UNIT_SEL).forEach(p => { const w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT, null); let n;
+    while (n = w.nextNode()) if (n.textContent.includes('\u2026') && !n.parentElement.closest('svg') && !jobs.includes(n)) jobs.push(n); });
+  for (const node of jobs) { const pe = node.parentElement, cs = getComputedStyle(pe); if (dotMid(cs)) { DOT_LOG.mid++; continue; }
+    const cell0 = pe.hasAttribute('data-glyph') && /^\u2026+$/.test(node.textContent) ? parseFloat(pe.style.width) || 0 : 0;
+    /* 굳힌 칸이면 그 폭, 아니면 화면에서 줄마다 잰 폭. 재기를 먼저 다 하고 나서 바꾼다 */
+    const segs = []; let last = 0; const t = node.textContent;
+    if (cell0) segs.push([t.length, cell0]);
+    else for (const m of t.matchAll(/\u2026+/g)) { if (m.index > last) segs.push(t.slice(last, m.index)); let q = m.index; const end = q + m[0].length;
+      while (q < end) { rng.setStart(node, q); rng.setEnd(node, q + 1); let r = charRect(rng), L = r.left, R = r.right, e = q + 1;
+        while (e < end) { rng.setStart(node, e); rng.setEnd(node, e + 1); const r2 = charRect(rng); if (Math.abs(r2.top - r.top) > 2) break; R = r2.right; e++; }
+        segs.push([e - q, Math.max(0, R - L) * k]); q = e; } last = end; }
+    if (!cell0 && last < t.length) segs.push(t.slice(last));
+    const frag = document.createDocumentFragment();
+    for (const g of segs) { if (typeof g === 'string') { frag.appendChild(document.createTextNode(g)); continue; }
+      const n = g[0] * 3, W = g[1], cell = W / n; if (!(W > 0)) { frag.appendChild(document.createTextNode('\u2026'.repeat(g[0]))); continue; }
+      const box = document.createElement('span'), dots = []; box.setAttribute('data-dots', '1');
+      box.style.cssText = `display:inline-block;width:${W.toFixed(3)}px;white-space:nowrap;letter-spacing:normal;word-spacing:normal;text-indent:0;vertical-align:baseline`;
+      for (let i = 0; i < n; i++) { const d = document.createElement('span'); d.setAttribute('data-glyph', '1'); d.textContent = '.';
+        d.style.cssText = `display:inline-block;width:${cell.toFixed(3)}px;white-space:pre;letter-spacing:normal;word-spacing:normal;text-indent:0;text-align:left;vertical-align:baseline`;
+        for (const q of ['textDecorationLine', 'textDecorationThickness', 'textUnderlineOffset', 'textDecorationColor']) if (cell0 && pe.style[q]) d.style[q] = pe.style[q];
+        box.appendChild(d); dots.push(d); }
+      frag.appendChild(box); jobs.done = (jobs.done || []); jobs.done.push([dots, cell]); DOT_LOG.n++; }
+    node.replaceWith(frag); if (cell0) { pe.removeAttribute('data-glyph'); pe.style.textDecorationLine = 'none'; } }
+  /* 점 폭도 화면에서 재서 칸 가운데에 놓는다 */
+  const ws = (jobs.done || []).map(([dots]) => { rng.selectNodeContents(dots[0]); return charRect(rng).width * k; });
+  (jobs.done || []).forEach(([dots, cell], i) => dots.forEach(d => { d.style.textIndent = ((cell - ws[i]) / 2).toFixed(3) + 'px'; }));
+}
 function freezeTextLayout() {
-  if (dotInfo.c) dotInfo.c.clear();
   const k = scaleK(), plans = [], boxes = [];
   F().querySelectorAll('.bub, .bub-row, .bub-col, .bub-face, .bub-name, .bub-time, .bub-meta, .bub-line, .log-head, .tl-head, .q-body').forEach(el => boxes.push([el, Math.round(el.getBoundingClientRect().width * k * 100) / 100]));
   F().querySelectorAll(UNIT_SEL).forEach(p => {
@@ -5007,8 +5038,6 @@ function freezeTextLayout() {
       const s = document.createElement('span'); s.setAttribute('data-glyph', '1'); s.style.cssText = 'display:inline-block;width:' + m.adv + 'px;white-space:pre;letter-spacing:normal;word-spacing:normal;text-indent:0;vertical-align:baseline';
       if (deco) { s.style.textDecorationLine = deco; s.style.textDecorationThickness = '.55px'; s.style.textUnderlineOffset = ulOff.toFixed(2) + 'px'; s.style.textDecorationColor = 'currentColor'; }
       if (ital && /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF\u3040-\u30FF\u4E00-\u9FFF]/.test(m.ch)) { s.style.fontStyle = 'normal'; s.style.transform = 'skewX(-11deg)'; s.style.transformOrigin = '50% 85%'; }
-      const dots = pe && /^\u2026+$/.test(m.ch) && m.adv > 0 ? dotInfo(pe) : 0;
-      if (dots) { const n = m.ch.length * 3, cell = m.adv / n; for (let q = 0; q < n; q++) { const d = s.cloneNode(false); d.style.width = cell.toFixed(3) + 'px'; d.style.textIndent = ((cell - dots) / 2).toFixed(3) + 'px'; d.textContent = '.'; frag.appendChild(d); } continue; }
       s.textContent = m.ch; frag.appendChild(s); }
     if (node.parentNode) node.parentNode.replaceChild(frag, node); }
   boxes.forEach(([el, w]) => { if (w > 0) { el.style.boxSizing = 'border-box'; el.style.width = w + 'px'; el.style.flex = '0 0 auto'; el.style.maxWidth = 'none'; } });
@@ -5126,11 +5155,11 @@ async function captureBoard(h2c) {
   F().querySelectorAll('.rp-n, .rp-t, .rp-h, .rp-qt').forEach(e => { const rr = e.getBoundingClientRect(), hh = rr.height * (e.offsetWidth / (rr.width || 1)); if (!hh) return;
     e.style.display = 'block'; e.style.webkitLineClamp = 'none'; e.style.boxSizing = 'border-box'; e.style.height = hh.toFixed(3) + 'px'; e.style.maxHeight = hh.toFixed(3) + 'px'; e.style.overflow = 'hidden'; });
   await raf2();
-  const fzHTML = F().innerHTML, fzH = F().getBoundingClientRect().height, fzText = plainOf();
+  const fzHTML = F().innerHTML, fzH = F().getBoundingClientRect().height, fzText = F().textContent.replace(/\s+/g, '');
   const restore = async () => { F().innerHTML = fzHTML; F().style.letterSpacing = ''; F().style.wordSpacing = ''; await raf2(); };
   for (let attempt = 0; attempt < 3; attempt++) {
     lateFont = false;
-    try { frozen = freezeTextLayout(); if (frozen) { await raf2(); if (Math.abs(F().getBoundingClientRect().height - fzH) > 1 || plainOf() !== fzText) frozen = false; } }
+    try { frozen = freezeTextLayout(); if (frozen) { await raf2(); if (Math.abs(F().getBoundingClientRect().height - fzH) > 1 || F().textContent.replace(/\s+/g, '') !== fzText) frozen = false; } }
     catch (e) { console.warn('freezeTextLayout', e); frozen = false; }
     if (!frozen) break;
     try { await document.fonts.ready; } catch (_) {}
@@ -5141,8 +5170,9 @@ async function captureBoard(h2c) {
     await restore(); await ensureFontsReady(); await sleep(400);
   }
   if (!frozen) { await restore(); freezeLineBreaks(); await raf2(); }
+  try { evenDots(); await raf2(); } catch (e) { console.warn('evenDots', e); DOT_LOG.err = String(e && e.message || e); }
   try { document.fonts && document.fonts.removeEventListener('loadingdone', onDone); } catch (_) {}
-  const diag = { frozen, overflow: +overflow.toFixed(3), lateFont }; console.log('[DARLOG] 정밀맞춤', diag);
+  const diag = { dots: DOT_LOG, frozen, overflow: +overflow.toFixed(3), lateFont }; console.log('[DARLOG] 정밀맞춤', diag);
   /* 프사 사진: 저장 크기에 딱 맞춰 계단식으로 미리 줄인다 */
   for (const im of F().querySelectorAll('.av-img')) { const px = Math.max(16, Math.round(im.offsetWidth * SC));
     try { const cv = await cropImage(im.src, {}, px); im.src = cv.toDataURL('image/png'); await im.decode().catch(() => {}); } catch (_) {} }
@@ -5293,6 +5323,8 @@ SHEETS.save = (B) => {
   if (canShare) row1.append(h('button', { class: 'btn-primary', onclick: async () => { try { await navigator.share({ files, title: 'DARLOG' }); } catch (e) { if (e && e.name !== 'AbortError') toast('공유하지 못했어요 · 내려받기를 써 주세요', 'err'); } } }, L.length > 1 ? `${L.length}장 공유 · 사진에 저장` : '공유 · 사진에 저장'));
   row1.append(h('button', { class: canShare ? 'btn-ghost' : 'btn-primary', onclick: async () => { for (const e of L) { const a = h('a', { href: e.url, download: e.name }); document.body.append(a); a.click(); a.remove(); await sleep(350); } } }, L.length > 1 ? `${L.length}장 내려받기` : '내려받기'));
   B.append(row1);
+  /* 테스트 서버에서만: 아이폰에서 무엇이 적용됐는지 눈으로 볼 수 있게 */
+  if (/moon_log/.test(location.pathname)) { const g = L[0].diag || {}, d = g.dots || {}; B.append(h('p', { class: 'hint', style: { textAlign: 'center' } }, `테스트 표시 · ${APP_VER} · 말줄임표 ${d.n || 0}곳 맞춤${d.mid ? ` · ${d.mid}곳 건너뜀` : ''}${d.err ? ' · 오류 ' + d.err : ''} · 글자맞춤 ${g.frozen ? '됨' : '안 됨'}`)); }
 };
 
 /* 캔버스 일부를 흐리게 (상자 흐림 3번 = 가우스 비슷). ctx.filter가 없는 Safari도 같은 결과 */
