@@ -122,7 +122,7 @@ body.exporting .safe-guide{display:none!important}
 .pp{position:relative;margin:0}
 .pp.narr{color:var(--c-narr)}
 .pp.dia{color:var(--c-dia)}
-.pp .tr{display:block;color:var(--c-trans);font-size:.86em;margin-top:.25em}
+.pp .tr{display:block;color:var(--c-trans);font-size:var(--trs,.86em);margin-top:.25em}
 .pp .dash{color:inherit}
 /* 형광펜: 배경 대신 굵은 밑줄로 칠한다. 배경은 글꼴의 위아래 여백(content area)을 따라가서 글꼴마다 글자보다 위로 뜨지만, 밑줄은 기준선에서 재므로 어떤 글꼴이든 글자에 맞는다 */
 .hl{text-decoration:underline;text-decoration-color:var(--hl);-webkit-text-decoration-color:var(--hl);text-decoration-thickness:var(--hl-t,1.16em);text-underline-offset:var(--hl-o,-.88em);-webkit-text-decoration-skip:none;text-decoration-skip-ink:none}
@@ -716,7 +716,7 @@ body.multi #flow .pp.dia{cursor:pointer;-webkit-user-select:none;user-select:non
 #flow .bubp.th-msg.st-heart .bub{background:linear-gradient(var(--hc-tint,#D6D6DC),#fff 58%);color:#151515;border:1px solid #DCDCE0;border-radius:1.6em;padding:.85em 1.7em;box-shadow:0 2px 6px rgba(0,0,0,.05)}
 #flow .bubp.th-msg.st-heart.side-L:not(.cont) .bub{border-top-left-radius:.7em}
 #flow .bubp.th-msg.st-heart.side-R:not(.cont) .bub{border-top-right-radius:.7em}
-#flow .bubp.st-heart .bub .tr{border-top:1px solid #DADADD;margin-top:.65em;padding-top:.65em;opacity:1;font-size:.88em}
+#flow .bubp.st-heart .bub .tr{border-top:1px solid #DADADD;margin-top:.65em;padding-top:.65em;opacity:1;font-size:var(--trs,.86em)}
 #flow .bubp.st-heart .bub .tr .dash{display:none}
 .hc-head{display:flex;align-items:baseline;gap:.5em;margin:0 0 .45em .8em;font-size:.95em}.hc-head b{font-weight:700;color:#151515}
 .side-R > .hc-head{justify-content:flex-end;margin:0 .8em .45em 0}
@@ -1228,7 +1228,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-159';
+const APP_VER = 'p2d-160';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -1237,7 +1237,7 @@ const DEFAULT = {
   v: 4,
   src: '',
   opts: { defaultKind: 'narr', emdash: true, brTrans: true, md: true, splitMix: false },
-  style: { font: 'noto-sans', size: 9, lh: 1.75, ls: 0, gap: 10, pad: 36, align: 'left', valign: 'center', brk: 'keep-all' },
+  style: { font: 'noto-sans', size: 9, trs: 86, lh: 1.75, ls: 0, gap: 10, pad: 36, align: 'left', valign: 'center', brk: 'keep-all' },
   colors: { dia: null, narr: null, trans: null, hl: '#FFD65A', hlA: 0.55, qbar: '#B08A33', fmt: '#B3202A' },
   fx: { shadow: { on: false, a: 0.35, blur: 4, angle: 135, dist: 1.5, color: '#000000' }, outline: { on: false, w: 1, color: '#FFFFFF' } },
   title: { on: false, text: '', sub: '', html: null, subHtml: null, font: 'same', size: 20, subSize: 12, pos: 'top', align: 'center', color: null, subColor: null },
@@ -3149,7 +3149,7 @@ function applyVars() {
   b.style.background = boardColor();
   const v = {
     '--f-body': famCss(st.font), '--f-size': st.size + 'px', '--f-lh': st.lh, '--f-ls': (st.ls / 100) + 'em',
-    '--t-align': st.align, '--t-break': st.brk, '--p-gap': st.gap + 'px',
+    '--t-align': st.align, '--t-break': st.brk, '--p-gap': st.gap + 'px', '--trs': (st.trs || 86) / 100 + 'em',
     '--c-dia': C.dia, '--c-dia0': C.dia, '--c-narr': C.narr, '--c-trans': C.trans,
     '--hl': rgbaOf(S.colors.hl, S.colors.hlA), '--c-qbar': S.colors.qbar, '--bub-fs': S.bubble.fs ?? 1,
     '--f-title': T.font === 'same' ? famCss(st.font) : famCss(T.font), '--ttl-size': T.size + 'px', '--sub-size': T.subSize + 'px', '--ttl-align': T.align,
@@ -3599,7 +3599,7 @@ function resetAllDeco() {
 /* 메뉴별 초기화: 그 메뉴가 바꾸는 설정만 기본값으로(글 · 제목 글자 · 스티커는 그대로). 되돌리기로 돌아갈 수 있음 */
 const TPL_RESET = ['tpl.shd', 'tpl.ani', 'tpl.g', 'tpl.cardC', 'tpl.feedC', 'tpl.pc', 'tpl.op', 'tpl.fit', 'tpl.fill', 'tpl.bezel'];
 const RESET = {
-  font: ['style.font', 'style.size', 'style.lh', 'style.ls'], align: ['style.align', 'style.brk', 'style.gap', 'style.pad', 'style.valign'],
+  font: ['style.font', 'style.size', 'style.trs', 'style.lh', 'style.ls'], align: ['style.align', 'style.brk', 'style.gap', 'style.pad', 'style.valign'],
   title: ['title.font', 'title.size', 'title.subSize', 'title.pos', 'title.align', 'title.color', 'title.subColor'],
   color: ['colors', 'fx', 'fmt.qtext'], bg: ['bg', 'deco', 'board.color'], board: ['board'], note: ['noteStyle'],
   bubble: ['bubble'], sms: ['sms'], hr: ['hr'], fmt: ['fmt.spoil', 'fmt.dq', 'fmt.narrIt'], card: TPL_RESET, frame: TPL_RESET };
@@ -3689,7 +3689,10 @@ const SHEETS = {};
 SHEETS.font = (B) => {
   const [tb, cur] = tabs('font', [['list', '글꼴'], ['size', '크기 · 간격']], 'list'); B.append(tb);
   if (cur === 'size') {
-    B.append(row('크기', slider('style.size', 6, 28, 0.5, px)), row('줄 간격', slider('style.lh', 1.2, 2.4, 0.05, v => (+v).toFixed(2))), row('자간', slider('style.ls', -10, 20, 1, v => (v / 100).toFixed(2) + 'em')));
+    if (!S.style.trs) S.style.trs = 86;
+    /* 번역 크기는 본문 글자에 대한 비율. 막대를 움직이면 아래 버튼 표시도 같이 바뀐다 */
+    const trq = seg('style.trs', [[86, '조금 작게'], [100, '본문과 같게']]), trOn = v => [...trq.children].forEach((b, i) => b.classList.toggle('on', v === [86, 100][i]));
+    B.append(row('크기', slider('style.size', 6, 28, 0.5, px)), row('번역 크기', slider('style.trs', 60, 140, 2, v => v + '%', { label: '번역 크기', after: trOn })), row('', trq), row('줄 간격', slider('style.lh', 1.2, 2.4, 0.05, v => (+v).toFixed(2))), row('자간', slider('style.ls', -10, 20, 1, v => (v / 100).toFixed(2) + 'em')));
     return;
   }
   const cat = SHEET.tab.fontCat || '전체';
