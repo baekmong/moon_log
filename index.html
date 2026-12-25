@@ -1239,7 +1239,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-165';
+const APP_VER = 'p2d-166';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -1413,9 +1413,14 @@ function mdApply0(p) {
 function brTr(s) { const m = String(s).match(/^([*_~]{0,3})\s*[(（](.*)[)）]\s*\1\s*(["”'’」』]*)$/); return m ? [m[2].trim(), m[3]] : null; }
 /* 답장 비교용: 따옴표 · 서식 기호 · 띄어쓰기를 뺀 글 */
 function rpNorm(s) { return String(s || '').replace(/["“”'‘’「」『』*~_=|.,…!?~]/g, '').replace(/\s+/g, ''); }
+/* 채팅에서 복사한 글에는 글자 사이마다 폭 없는 문자(U+200B 등)가 든 것이 있다. 줄이 아무 데서나 바뀌고 이름 · 서식 기호도 못 알아본다
+   → 읽을 때 걸러낸다. 이모지를 잇는 U+200D는 남긴다. 이미 꾸민 문단은 열쇠에도 그 문자가 들어 있으므로 같이 정리해 이어 준다 */
+const ZW = /[\u200b\u2060\ufeff\u00ad]/g, noZW = s => String(s == null ? '' : s).replace(ZW, '');
+function zwMeta() { for (const M of [S.meta, S.layout && S.layout.para]) if (M) for (const k of Object.keys(M)) { const n = noZW(k); if (n === k) continue; if (!(n in M)) M[n] = M[k]; delete M[k]; } }
 function parse(src) {
   const out = [], seen = {};
-  const lines = String(src || '').replace(/\r/g, '').split('\n');
+  src = String(src || ''); const clean = noZW(src); if (clean !== src) zwMeta();
+  const lines = clean.replace(/\r/g, '').split('\n');
   let mark = 0, prevLi = -1, rpNext = null;
   for (let li = 0; li < lines.length; li++) { const raw = lines[li];
     while (mark < out.length) out[mark++].ln = prevLi; prevLi = li;   // 문단마다 입력 글의 줄 번호 (삭제용)
@@ -2965,8 +2970,8 @@ function tokenHtml(p, m) {
 }
 /* 채팅 · 웹에서 복사한 글에는 줄이 안 바뀌는 공백(nbsp)이 섞인다. 그대로 두면 글 전체가 한 낱말이 되어 '단어 유지'가 듣지 않는다
    → 보여 줄 때만 보통 공백으로 바꾼다. 일부러 여러 칸 띄운 것은 폭이 남도록 마지막 한 칸만 바꾼다 */
-const NB = /[\u00a0\u202f\u2007]/g, spSame = s => String(s).replace(NB, ' ');
-const spBreak = h => h.replace(/(?:[ \u00a0\u202f\u2007]|&nbsp;)+/g, r => r.includes(' ') ? r : r.replace(/(?:[\u00a0\u202f\u2007]|&nbsp;)$/, ' '));
+const NB = /[\u00a0\u202f\u2007]/g, spSame = s => noZW(s).replace(NB, ' ');
+const spBreak = h => noZW(h).replace(/(?:[ \u00a0\u202f\u2007]|&nbsp;)+/g, r => r.includes(' ') ? r : r.replace(/(?:[\u00a0\u202f\u2007]|&nbsp;)$/, ' '));
 function paraBodyHtml(p, m) {
   if (p.tok) return `<span class="tx tok-body" contenteditable="false">${tokenHtml(p, m)}</span>`;
   let tx = (m && m.html != null && spSame(htmlText(m.html)) === spSame(p.text)) ? m.html : (p.html || esc(p.text));
@@ -3013,7 +3018,7 @@ function pageHtml(list, pi, pc, measure) {
   let prevTh = null;
   let html = '';
   const T = S.title;
-  const titleHtml = T.on && (T.text || T.sub || T.html) ? `<div class="ttl-block pos-${T.pos}" data-k="__title">${(T.text || T.html) ? `<h1 class="ttl" data-f="title">${T.html != null && htmlText(T.html) === T.text ? T.html : esc(T.text)}</h1>` : ''}${(T.sub || T.subHtml) ? `<p class="sub" data-f="sub">${T.subHtml != null && htmlText(T.subHtml) === T.sub ? T.subHtml : esc(T.sub)}</p>` : ''}</div>` : '';
+  const titleHtml = T.on && (T.text || T.sub || T.html) ? `<div class="ttl-block pos-${T.pos}" data-k="__title">${(T.text || T.html) ? `<h1 class="ttl" data-f="title">${T.html != null && spSame(htmlText(T.html)) === spSame(T.text) ? T.html : esc(T.text)}</h1>` : ''}${(T.sub || T.subHtml) ? `<p class="sub" data-f="sub">${T.subHtml != null && spSame(htmlText(T.subHtml)) === spSame(T.sub) ? T.subHtml : esc(T.sub)}</p>` : ''}</div>`.replace(ZW, '') : '';
   const first = pi === 0, last = pi === pc - 1;
   if (T.pos === 'top' && first) html += titleHtml;
   html += '<div class="stack">';
