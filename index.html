@@ -937,6 +937,8 @@ body.xm-on .dock{display:none!important}
 .up-tr{padding:0 12px;gap:5px;font-size:13px;line-height:1.5}.up-tr small{font-size:9px;color:#6B6B65}.up-tr.on small{font-size:13px}
 .up-bub{display:flex;align-items:flex-start;gap:6px;padding:7px;border-radius:9px;border:1.5px solid transparent}.up-bub.on{border-color:#B08A33}.up-bub svg{flex:none}.up-bub span{background:#DDE6DA;border-radius:3px 11px 11px 11px;padding:6px 9px;font-size:11.5px;line-height:1.5;white-space:nowrap}
 .up-pill{align-self:center;display:flex;align-items:center;gap:3px;background:#fff;border-radius:9px;padding:3px;box-shadow:0 2px 8px rgba(0,0,0,.16);font-size:10px;white-space:nowrap}.up-pill b{background:#151515;color:#fff;border-radius:7px;padding:4px 8px}.up-pill span{padding:4px 6px}
+.up-fix{flex:1;height:144px;box-sizing:border-box;background:#fff;color:#151515;border-radius:12px;padding:0 20px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:7px;font-size:14px;line-height:1.5;white-space:nowrap}.up-fix u{text-underline-offset:3px}.up-fix s{color:#6B6B65}
+.up-li{display:block;padding-left:12px;text-indent:-12px;line-height:1.6}.up-li+.up-li{margin-top:3px}
 .up-set{flex:1;height:144px;box-sizing:border-box;background:#fff;color:#151515;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between}.up-set>div{display:flex;align-items:center;gap:7px;font-size:13px}.up-set svg{width:18px;height:18px}
 .up-sl .up-set p{display:flex;flex-direction:column;gap:9px}.up-set i{height:5px;border-radius:3px;background:#DEDED9}.up-set span{font-size:12px;font-weight:500;border-radius:10px;padding:8px 13px;background:#F1F1EE}.up-set span.on{background:#151515;color:#fff;font-weight:700}
 @media (prefers-reduced-motion:reduce){.up-wrap{animation:none}.up-dots i{transition:none}}
@@ -1253,7 +1255,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-170';
+const APP_VER = 'p2d-171';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -6909,6 +6911,7 @@ const upBub = (x, on) => `<div class="up-bub${on ? ' on' : ''}">${UP_FACE}<span>
 const UP_NEWS = [[
   { t: `번역 크기를 바꿀 수 있어요`, b: `<b>글꼴 → 크기 · 간격</b>에 번역 크기가 생겼어요. 막대로 조절하거나, <b>본문과 같게</b>를 누르면 본문이랑 똑같은 크기가 돼요.`, pic: `<div class="up-pic">${upTr(false)}${UP_ARR}${upTr(true)}</div>` },
   { t: `문단만 콕 집어 고쳐요`, b: `미리보기에서 문단이나 대사를 누르고 <b>고치기</b>를 누르면 그 부분만 고칠 수 있어요. 말풍선도 형광펜도 안 풀려요!<br><br>* 입력 화면에서 고쳐도 말풍선이 그대로 남아요`, pic: `<div class="up-pic"><div class="up-c">${upBub('오늘 갈까?', true)}<div class="up-pill"><b>고치기</b><span>크기</span></div></div>${UP_ARR}<div class="up-c">${upBub('내일 갈까?')}</div></div>` },
+  { t: `[자잘자잘]`, b: `<span class="up-li">- 드래그 - 기울임 풀리는 거 수정</span><span class="up-li">- 드래그 - 색 변경 / 따옴표 색칠 안 되었던 거 수정</span><span class="up-li">- 사진 / html 정렬 수정</span><span class="up-li">- 밑줄 취소선 저장 시 사라지는 현상 수정</span>`, pic: `<div class="up-pic"><div class="up-fix"><i>첫눈이 내리고 있었다.</i><span style="color:#B3202A">“오늘은 일찍 갈까?”</span><u>그는 조용히 웃었다.</u><s>조금만 더 있다 가자.</s></div></div>` },
   { t: `지난 소식도 다시 볼 수 있어요`, b: `오른쪽 위 <b>설정</b>을 열고 맨 아래 <b>업데이트 소식</b>을 누르면 이 창이 다시 나와요. 창 아래 <b>지난 소식</b>을 누르면 예전 업데이트도 볼 수 있어요.`, pic: `<div class="up-pic"><div class="up-set"><div>${IC.gear || ''}<b>설정</b></div><p><i style="width:82%"></i><i style="width:56%"></i></p><div><span>문의하기</span><span class="on">업데이트 소식</span></div></div></div>` },
 ], [
   { t: `HTML을 본문에 넣을 수 있어요`, b: `본문 입력 칸에 Html 넣기 버튼이 생겼어요! 혹은 +Html 1+ 입력해도 미리보기에서 코드를 넣을 수 있어요. HTML 코드를 붙여넣으면 이미지로 바뀌어 글 사이에 들어가요. 이미지만 따로 저장할 수도 있답니다. ^___^`,
