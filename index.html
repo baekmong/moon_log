@@ -930,7 +930,14 @@ body.xm-on .dock{display:none!important}
 .up-dots{display:flex;justify-content:center;gap:6px;margin-top:14px}.up-dots i{width:6px;height:6px;border-radius:3px;background:var(--mute);opacity:.45;transition:width .2s}.up-dots i.on{width:18px;background:var(--ink);opacity:1}
 .up-foot{display:flex;gap:8px;padding:16px 20px 0}
 .up-b{flex:1;height:46px;border:0;border-radius:13px;background:var(--sunk);color:var(--ink);font:inherit;font-size:14px;font-weight:500}.up-b.pri{flex:1.6;background:var(--ink);color:var(--surf);font-weight:700}.up-b[hidden]{display:none}
-.up-ask{align-self:center;margin-top:4px;padding:10px 14px;font-size:12px;color:var(--sub);text-decoration:underline;text-underline-offset:3px}
+.up-links{display:flex;justify-content:center;margin-top:4px}.up-wrap.still{animation:none}
+.up-ask{border:0;background:none;font:inherit;padding:10px 12px;font-size:12px;color:var(--sub);text-decoration:underline;text-underline-offset:3px}
+.up-c{flex:1;min-width:0;height:128px;box-sizing:border-box;background:#fff;color:#151515;border-radius:9px;padding:0 6px;display:flex;flex-direction:column;justify-content:center;gap:9px}
+.up-tr{padding:0 12px;gap:5px;font-size:13px;line-height:1.5}.up-tr small{font-size:9px;color:#6B6B65}.up-tr.on small{font-size:13px}
+.up-bub{display:flex;align-items:flex-start;gap:6px;padding:7px;border-radius:9px;border:1.5px solid transparent}.up-bub.on{border-color:#B08A33}.up-bub svg{flex:none}.up-bub span{background:#DDE6DA;border-radius:3px 11px 11px 11px;padding:6px 9px;font-size:11.5px;line-height:1.5;white-space:nowrap}
+.up-pill{align-self:center;display:flex;align-items:center;gap:3px;background:#fff;border-radius:9px;padding:3px;box-shadow:0 2px 8px rgba(0,0,0,.16);font-size:10px;white-space:nowrap}.up-pill b{background:#151515;color:#fff;border-radius:7px;padding:4px 8px}.up-pill span{padding:4px 6px}
+.up-set{flex:1;height:144px;box-sizing:border-box;background:#fff;color:#151515;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between}.up-set>div{display:flex;align-items:center;gap:7px;font-size:13px}.up-set svg{width:18px;height:18px}
+.up-sl .up-set p{display:flex;flex-direction:column;gap:9px}.up-set i{height:5px;border-radius:3px;background:#DEDED9}.up-set span{font-size:12px;font-weight:500;border-radius:10px;padding:8px 13px;background:#F1F1EE}.up-set span.on{background:#151515;color:#fff;font-weight:700}
 @media (prefers-reduced-motion:reduce){.up-wrap{animation:none}.up-dots i{transition:none}}
 
 /* 저장 창: 글자 배열이 어긋났을 때 안내 */
@@ -1245,7 +1252,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-168';
+const APP_VER = 'p2d-169';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -6855,26 +6862,35 @@ SHEETS.html = (B, R) => {
 };
 
 /* ═══════════ 업데이트 소식 팝업 ═══════════
-   큰 업데이트마다 UP_ID를 바꾸면 쓰던 사람에게 한 번 뜬다. 처음 온 사람에게는 띄우지 않는다 */
-const UP_ID = 'u1';
+   큰 업데이트마다 UP_ID를 바꾸고 UP_NEWS 맨 앞에 새 묶음을 더하면, 쓰던 사람에게 한 번 뜬다. 처음 온 사람에게는 띄우지 않는다.
+   예전 묶음은 창 아래 '지난 소식'에서 본다 */
+const UP_ID = 'u2';
 const UP_ASK = 'https://pushoong.com/ask/9262563139';
 const UP_LOGO = '<svg role="img" aria-label="UPDATE" width="104" height="18" viewBox="0 0 52 9" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v8h-1zM6 0h1v8h-1zM1 8h5v1h-5zM9 0h6v1h-6zM9 1h1v8h-1zM15 1h1v3h-1zM10 4h5v1h-5zM18 0h5v1h-5zM18 1h1v7h-1zM23 1h1v1h-1zM24 2h1v5h-1zM23 7h1v1h-1zM18 8h5v1h-5zM29 0h3v1h-3zM28 1h1v1h-1zM32 1h1v1h-1zM27 2h1v7h-1zM33 2h1v7h-1zM28 4h5v1h-5zM36 0h7v1h-7zM39 1h1v8h-1zM45 0h7v1h-7zM45 1h1v8h-1zM46 4h5v1h-5zM46 8h6v1h-6z"/></svg>';
 const UP_ARR = '<svg class="up-arr" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const upBar = w => `<i style="width:${w}%"></i>`;
 const upPg = (w, hh) => `<div class="up-pg">${upBar(88)}${upBar(62)}<img src="up/snow.jpg" alt="" style="width:${w}%;height:${hh}px">${upBar(76)}</div>`;
-const UP_SLIDES = [
+const UP_FACE = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#E6D9E3"/><circle cx="10" cy="8" r="3.4" fill="#B79DB0"/><path d="M3.6 18a6.4 6.4 0 0 1 12.8 0z" fill="#B79DB0"/></svg>';
+const upTr = on => `<div class="up-c up-tr${on ? ' on' : ''}"><span>첫눈이 내렸다.</span><small>It snowed.</small></div>`;
+const upBub = (x, on) => `<div class="up-bub${on ? ' on' : ''}">${UP_FACE}<span>${x}</span></div>`;
+/* 새 소식이 맨 앞 */
+const UP_NEWS = [[
+  { t: `번역 크기를 바꿀 수 있어요`, b: `<b>글꼴 → 크기 · 간격</b>에 번역 크기가 생겼어요. 막대로 조절하거나, <b>본문과 같게</b>를 누르면 본문이랑 똑같은 크기가 돼요.`, pic: `<div class="up-pic">${upTr(false)}${UP_ARR}${upTr(true)}</div>` },
+  { t: `문단만 콕 집어 고쳐요`, b: `미리보기에서 문단이나 대사를 누르고 <b>고치기</b>를 누르면 그 부분만 고칠 수 있어요. 말풍선도 형광펜도 안 풀려요!<br><br>* 입력 화면에서 고쳐도 말풍선이 그대로 남아요`, pic: `<div class="up-pic"><div class="up-c">${upBub('오늘 갈까?', true)}<div class="up-pill"><b>고치기</b><span>크기</span></div></div>${UP_ARR}<div class="up-c">${upBub('내일 갈까?')}</div></div>` },
+  { t: `지난 소식도 다시 볼 수 있어요`, b: `오른쪽 위 <b>설정</b>을 열고 맨 아래 <b>업데이트 소식</b>을 누르면 이 창이 다시 나와요. 창 아래 <b>지난 소식</b>을 누르면 예전 업데이트도 볼 수 있어요.`, pic: `<div class="up-pic"><div class="up-set"><div>${IC.gear || ''}<b>설정</b></div><p><i style="width:82%"></i><i style="width:56%"></i></p><div><span>문의하기</span><span class="on">업데이트 소식</span></div></div></div>` },
+], [
   { t: `HTML을 본문에 넣을 수 있어요`, b: `본문 입력 칸에 Html 넣기 버튼이 생겼어요! 혹은 +Html 1+ 입력해도 미리보기에서 코드를 넣을 수 있어요. HTML 코드를 붙여넣으면 이미지로 바뀌어 글 사이에 들어가요. 이미지만 따로 저장할 수도 있답니다. ^___^`,
     pic: `<div class="up-pic"><div class="up-code">&lt;div class="…"&gt;<br>&lt;b&gt;오늘…&lt;/b&gt;<br>체력 62<br>&lt;/div&gt;</div>${UP_ARR}<div class="up-stat"><b>오늘의 상태</b><span>체력<u><s style="width:62%;background:#D4606E"></s></u></span><span>기분<u><s style="width:80%;background:#7FC8A0"></s></u></span></div></div>` },
   { t: `사진을 본문 너비에 맞춰요`, b: `+사진+으로 넣은 사진을 누르면 <b>본문 너비</b> 버튼이 생겼어용. 한 번에 꽉 채우거나, 작게 · 크게로 크기를 바꿀 수 있어요.<br><br>* 중앙 정렬이 안되던 오류도 수정햇더욤`, pic: `<div class="up-pic">${upPg(46, 30)}${UP_ARR}${upPg(100, 62)}</div>` },
   /* 선물상자와 같은 날(12월 31일)까지 */
   { t: `크리스마스 트리를 꾸며요`, b: `맨 위 선물상자를 누르면 나만의 트리를 꾸밀 수 있어요. 사진 오너먼트를 달고, 움직이는 GIF로도 저장해 보세요! 12월 31일까지! &gt;///&lt;`, pic: '<img class="up-pic" src="up/tree.jpg" alt="눈밭에 선 크리스마스 트리">', when: xmSeason, go: ['트리 꾸미러 가기', () => openXmas()] },
-];
+]];
 const UP = { on: false };
 const upDue = () => S.ui.upSeen !== UP_ID;
 function upSeen() { S.ui.upSeen = UP_ID; persist(); }
-function openUpdate() {
+function openUpdate(at = 0, from) {
   if (UP.on) return; UP.on = true;
-  const list = UP_SLIDES.filter(s => !s.when || s.when()), n = list.length, back = document.activeElement; let cur = 0;
+  const list = UP_NEWS[at].filter(s => !s.when || s.when()), n = list.length, back = from || document.activeElement; let cur = 0;
   const track = h('div', { class: 'up-track', tabindex: '-1' }, ...list.map(s => h('section', { class: 'up-sl', html: `${s.pic}<h3>${s.t}</h3><p>${s.b}</p>` })));
   const num = h('span', { class: 'up-num' }), dots = h('div', { class: 'up-dots', 'aria-hidden': 'true' }, ...list.map(() => h('i')));
   const shut = h('button', { class: 'up-b', onclick: () => close() }, '닫기'), next = h('button', { class: 'up-b pri' });
@@ -6885,7 +6901,11 @@ function openUpdate() {
   track.addEventListener('scroll', () => { const i = Math.max(0, Math.min(n - 1, Math.round(track.scrollLeft / (track.clientWidth || 1)))); if (i !== cur) { cur = i; draw(); } }, { passive: true });
   const box = h('div', { class: 'up-wrap', id: 'upPop', role: 'dialog', 'aria-modal': 'true', 'aria-label': '업데이트 소식' },
     h('div', { class: 'up-card' }, h('div', { class: 'up-top', html: UP_LOGO }), track, dots, h('div', { class: 'up-foot' }, shut, next),
-      h('a', { class: 'up-ask', href: UP_ASK, target: '_blank', rel: 'noopener' }, '문의하기')));
+      h('div', { class: 'up-links' }, at > 0 ? h('button', { class: 'up-ask', onclick: () => turn(at - 1) }, at === 1 ? '최신 소식' : '다음 소식') : null, at < UP_NEWS.length - 1 ? h('button', { class: 'up-ask', onclick: () => turn(at + 1) }, '지난 소식') : null,
+        h('a', { class: 'up-ask', href: UP_ASK, target: '_blank', rel: 'noopener' }, '문의하기'))));
+  if (from) box.classList.add('still');
+  /* 다른 때의 소식으로 바꿔 보기 */
+  const turn = i => { UP.on = false; document.removeEventListener('keydown', key); box.remove(); openUpdate(i, back || document.body); };
   box.querySelector('.up-top').append(num);
   const key = e => { if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight') move(Math.min(n - 1, cur + 1)); else if (e.key === 'ArrowLeft') move(Math.max(0, cur - 1)); };
   function close(then) { if (!UP.on) return; UP.on = false; upSeen(); document.removeEventListener('keydown', key); box.remove(); if (back && back.focus && back !== document.body) back.focus({ preventScroll: true }); then ? then() : moonFace(); }
