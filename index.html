@@ -727,6 +727,7 @@ body.multi #flow .pp.dia{cursor:pointer;-webkit-user-select:none;user-select:non
 .tx [style^="color"] .dq-in,.tx [style*=" color"] .dq-in,.tx [style*=";color"] .dq-in{color:inherit}
 #flow.narr-it .pp.dia.mix .tx{font-style:italic}
 #flow.narr-it .pp .dq-in{font-style:normal}
+#flow.narr-it .tx [style*="font-style"] .dq-in,#flow.narr-it .tx i .dq-in,#flow.narr-it .tx em .dq-in{font-style:inherit}
 .tb button.danger-t,#talkBar button.danger-t{color:#B3202A}
 .st-seg button{display:inline-flex;flex-direction:column;align-items:center;line-height:1.2}.st-tag{font-size:9.5px;opacity:.7;font-weight:400}.tint-dot{width:12px;height:12px;border-radius:50%;display:inline-block;margin-right:4px;vertical-align:-1px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
 .dlg3 .opts3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
@@ -1252,7 +1253,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-169';
+const APP_VER = 'p2d-170';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -3354,8 +3355,8 @@ function paraOf(node) { const el = node && (node.nodeType === 3 ? node.parentEle
 function bindFlow() {
   const f = flowEl();
   f.addEventListener('beforeinput', e => {
-    if (/^format(Bold|Italic|Underline)$/.test(e.inputType)) { setTimeout(() => syncSelectionParas(), 0); return; }
     e.preventDefault();
+    const fm = /^format(Bold|Italic|Underline|StrikeThrough)$/.exec(e.inputType); if (fm) applyFmt({ Bold: 'bold', Italic: 'italic', Underline: 'underline', StrikeThrough: 'strike' }[fm[1]]);
   });
   f.addEventListener('paste', e => e.preventDefault());
   f.addEventListener('drop', e => e.preventDefault());
@@ -3416,6 +3417,32 @@ function fmtColorRow() {
   const b = $('#fmtBar'), cs = [...new Set([S.colors.fmt, '#B3202A', '#2F4F9A', '#B08A33', '#2E6B4A', '#151515', ...(S.ui.recent || [])].map(c => c.toUpperCase()))].slice(0, 7);
   b.innerHTML = '<button data-fmt="back">‹</button>' + cs.map(c => `<button data-c="${c}" aria-label="${c}"><span class="col-ic" style="background:${c};width:18px;height:18px"></span></button>`).join('') + '<button data-fmt="pick">+ 직접</button>';
 }
+/* 굵게 · 기울임 · 밑줄 · 취소선: 켜고 끄기.
+   브라우저 명령은 문단을 통째로 고르면 글자가 아니라 글 칸(.tx)에 서식을 걸어, 다시 그릴 때(다른 장에 다녀오면) 풀렸다 → 직접 감싸고 푼다 */
+const decoOn = (tag, v) => e => { for (; e && !e.matches('.pp, .ttl-block'); e = e.parentElement) if (tag.test(e.tagName) || (e.style && e.style.textDecorationLine.includes(v))) return true; return false; };
+const decoP = (tag, v) => ({ on: decoOn(tag, v), has: e => tag.test(e.tagName) || e.style.textDecorationLine.includes(v), tag, add: w => { w.style.textDecorationLine = v; },
+  off: e => { const t = e.style.textDecorationLine.split(' ').filter(x => x && x !== v).join(' '); e.style.removeProperty('text-decoration'); if (t) e.style.textDecorationLine = t; } });
+const FMT_P = {
+  bold: { on: e => +getComputedStyle(e).fontWeight >= 600, has: e => /^(B|STRONG)$/.test(e.tagName) || !!e.style.fontWeight, tag: /^(B|STRONG)$/, add: w => { w.style.fontWeight = '700'; }, off: e => { e.style.fontWeight = ''; }, neg: w => { w.style.fontWeight = '400'; } },
+  italic: { on: e => getComputedStyle(e).fontStyle !== 'normal', has: e => /^(I|EM)$/.test(e.tagName) || !!e.style.fontStyle, tag: /^(I|EM)$/, add: w => { w.style.fontStyle = 'italic'; }, off: e => { e.style.fontStyle = ''; }, neg: w => { w.style.fontStyle = 'normal'; } },
+  underline: decoP(/^U$/, 'underline'), strike: decoP(/^(S|STRIKE|DEL)$/, 'line-through') };
+/* w만 남도록 바깥 태그 a를 앞 · 뒤로 갈라 놓는다 */
+function isolate(w, a) { let n = w; while (n !== a) { const p = n.parentNode;
+  if (n.previousSibling) { const c = p.cloneNode(false); while (p.firstChild !== n) c.appendChild(p.firstChild); p.before(c); }
+  if (n.nextSibling) { const c = p.cloneNode(false); while (n.nextSibling) c.appendChild(n.nextSibling); p.after(c); } n = p; } }
+function fmtToggle(r, kind) {
+  const P = FMT_P[kind], BOX = '.tx, .trx, .ttl, .sub', ws = wrapRange(r, () => document.createElement('span'), true); if (!ws.length) return;
+  const vis = ws.filter(w => w.textContent.trim() && !w.querySelector('.q')), on = (vis.length ? vis : ws).every(w => P.on(w));
+  const holder = w => { for (let e = w.parentElement; e && !e.matches(BOX); e = e.parentElement) if (P.has(e)) return e; return null; };
+  for (const w of ws) { if (!on && P.on(w)) continue; let a;
+    while (a = holder(w)) { if (!on && !P.neg) break; isolate(w, a); if (P.tag.test(a.tagName)) { while (a.firstChild) a.before(a.firstChild); a.remove(); } else { P.off(a); if (P.has(a)) break; } }
+    if (P.on(w) === on) (on ? P.neg : P.add) && (on ? P.neg : P.add)(w); }
+  /* 고른 글자를 그대로 다시 골라 둔다 */
+  const T = []; ws.forEach(w => { const tw = document.createTreeWalker(w, NodeFilter.SHOW_TEXT, null); let n; while (n = tw.nextNode()) if (!n.parentElement.closest('.q')) T.push(n); });
+  const pars = new Set(); ws.forEach(w => { if (w.getAttribute('style')) return; const p = w.parentNode; while (w.firstChild) p.insertBefore(w.firstChild, w); p.removeChild(w); pars.add(p); });
+  if (T.length) { const s = getSelection(), nr = document.createRange(); nr.setStart(T[0], 0); nr.setEnd(T[T.length - 1], T[T.length - 1].length); s.removeAllRanges(); s.addRange(nr); }
+  pars.forEach(p => p.normalize());
+}
 /* 서식 적용 */
 function selRange() { const s = getSelection(); if (!s || !s.rangeCount || s.isCollapsed) return null; const r = s.getRangeAt(0); return flowEl().contains(r.commonAncestorContainer) ? r : null; }
 function parasInRange(r) { return $$('.pp, .ttl, .sub', flowEl()).filter(el => r.intersectsNode(el)); }
@@ -3427,10 +3454,7 @@ function applyFmt(kind) {
   if (!r) return;
   checkpoint();
   document.execCommand('styleWithCSS', false, true);
-  if (kind === 'bold') document.execCommand('bold');
-  else if (kind === 'italic') document.execCommand('italic');
-  else if (kind === 'underline') document.execCommand('underline');
-  else if (kind === 'strike') document.execCommand('strikeThrough');
+  if (FMT_P[kind]) fmtToggle(r, kind);
   /* 형광펜 · 가리기 · 글자색은 브라우저 명령(execCommand) 대신 직접 감싼다 — iOS Safari가 문단 전체를 칠하거나 글자를 바꿔 서식이 풀리던 문제 */
   else if (kind === 'spoil') wrapRange(r, () => { const x = document.createElement('span'); x.className = 'spoil'; return x; });
   else if (kind === 'hl') wrapRange(r, () => { const x = document.createElement('span'); x.className = 'hl'; return x; });
@@ -3484,6 +3508,7 @@ function cleanHtml(el) {
   $$('.q[data-q]', c).forEach(x => x.replaceWith(document.createTextNode(x.dataset.q)));
   $$('.dq-in', c).forEach(unwrap);   // 문단 속 대사 표시는 그릴 때마다 다시 붙인다
   $$('[contenteditable], .pick, .dash', c).forEach(x => x.remove());
+  $$('[style=""]', c).forEach(x => x.removeAttribute('style'));
   $$('span', c).forEach(sp => { if (!sp.attributes.length) unwrap(sp); });
   return c.innerHTML;
 }
@@ -5050,6 +5075,7 @@ function evenDots() {
   (jobs.done || []).forEach(([dots, cell], i) => dots.forEach(d => { d.style.textIndent = ((cell - ws[i]) / 2).toFixed(3) + 'px'; }));
 }
 function freezeTextLayout() {
+  const decoSp = [];
   const k = scaleK(), plans = [], boxes = [];
   F().querySelectorAll('.bub, .bub-row, .bub-col, .bub-face, .bub-name, .bub-time, .bub-meta, .bub-line, .log-head, .tl-head, .q-body').forEach(el => boxes.push([el, Math.round(el.getBoundingClientRect().width * k * 100) / 100]));
   F().querySelectorAll(UNIT_SEL).forEach(p => {
@@ -5094,15 +5120,21 @@ function freezeTextLayout() {
   if (!plans.length) return false;
   for (const { node, items } of plans) { const frag = document.createDocumentFragment();
     /* 글자를 inline-block으로 굳히면 부모의 밑줄 · 취소선이 안 내려오고, 한글 기울임은 저장에서 빠질 수 있다 → 글자마다 직접 단다 */
-    const pe = node.parentElement, deco = [pe && pe.closest('u, ins') ? 'underline' : '', pe && pe.closest('s, del, strike') ? 'line-through' : ''].filter(Boolean).join(' ');
+    const pe = node.parentElement, deco = [pe && (pe.closest('u, ins') || FMT_P.underline.on(pe)) ? 'underline' : '', pe && (pe.closest('s, del, strike') || FMT_P.strike.on(pe)) ? 'line-through' : ''].filter(Boolean).join(' ');
     const cs = pe ? getComputedStyle(pe) : null, ital = cs && cs.fontStyle !== 'normal', ulOff = cs ? (parseFloat(cs.fontSize) || 12) * .18 : 2;
-    for (const m of items) { if (m.needBr) { const br = document.createElement('br'); br.setAttribute('data-frozen', '1'); frag.appendChild(br); } if (m.skip) continue;
+    let prev = null;
+    for (const m of items) { if (m.needBr) { const br = document.createElement('br'); br.setAttribute('data-frozen', '1'); frag.appendChild(br); prev = null; } if (m.skip) continue;
+      /* 밑줄 · 취소선: 공백만 든 칸은 html2canvas가 그리지 않아 띄어쓰기에서 줄이 끊긴다 → 앞 글자 칸에 붙인다 */
+      if (deco && prev && /^[ \u00a0]+$/.test(m.ch) && !prev.style.transform && !prev.textContent.includes('\u2026')) { const w = parseFloat(m.adv) || 0; prev.textContent += ' '; prev.style.width = (parseFloat(prev.style.width) + w).toFixed(3) + 'px'; decoSp.push([prev, w]); prev = null; continue; }
       const s = document.createElement('span'); s.setAttribute('data-glyph', '1'); s.style.cssText = 'display:inline-block;width:' + m.adv + 'px;white-space:pre;letter-spacing:normal;word-spacing:normal;text-indent:0;vertical-align:baseline';
       if (deco) { s.style.textDecorationLine = deco; s.style.textDecorationThickness = '.55px'; s.style.textUnderlineOffset = ulOff.toFixed(2) + 'px'; s.style.textDecorationColor = 'currentColor'; }
       if (ital && /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF\u3040-\u30FF\u4E00-\u9FFF]/.test(m.ch)) { s.style.fontStyle = 'normal'; s.style.transform = 'skewX(-11deg)'; s.style.transformOrigin = '50% 85%'; }
-      s.textContent = m.ch; frag.appendChild(s); }
+      s.textContent = m.ch; frag.appendChild(s); prev = s; }
     if (node.parentNode) node.parentNode.replaceChild(frag, node); }
   boxes.forEach(([el, w]) => { if (w > 0) { el.style.boxSizing = 'border-box'; el.style.width = w + 'px'; el.style.flex = '0 0 auto'; el.style.maxWidth = 'none'; } });
+  /* 붙인 공백을 화면에서 잰 폭만큼 벌린다 (양끝 정렬로 넓어진 띄어쓰기까지 줄이 이어지게) */
+  { const r = document.createRange(), k2 = scaleK(), nat = decoSp.map(([s]) => { const n = s.firstChild; r.setStart(n, n.length - 1); r.setEnd(n, n.length); return r.getBoundingClientRect().width * k2; });
+    decoSp.forEach(([s, w], i) => { s.style.wordSpacing = Math.max(0, w - nat[i]).toFixed(3) + 'px'; }); }
   /* 줄바꿈은 위에서 <br>로 다 박아 뒀으니, 폭이 소수점만큼 넘쳐도 다시 접히지 않게 (iOS: '대사 아래로'가 한 줄 더 생기던 것, 양끝 + 단어 유지에서 끝 글자가 떨어져 맞춤이 취소되던 것) */
   F().querySelectorAll(UNIT_SEL).forEach(el => { if (el.classList.contains('th-plain') || getComputedStyle(el).whiteSpace === 'normal') el.style.whiteSpace = 'nowrap'; });
   F().style.letterSpacing = 'normal'; F().style.wordSpacing = 'normal';
