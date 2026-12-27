@@ -1275,7 +1275,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-179';
+const APP_VER = 'p2d-180';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -1424,14 +1424,16 @@ function textColors() {
 const QUOTE_START = /^["“”'‘’「『«〈《]/;
 /* 입력 마크다운 → html (글자 그대로는 escape 뒤에 바꾼다) */
 function mdInline(t) {
-  let x = esc(t);
+  /* 이어 쓴 기호(빈칸 ______, 물결 ~~~, **** 등)는 서식이 아니라 글자다: 잠깐 다른 글자로 바꿔 두었다가 되돌린다 */
+  const MK = '_~=|*', hide = r => [...r].map(c => String.fromCharCode(0xE7F0 + MK.indexOf(c))).join('');
+  let x = esc(t).replace(/_{3,}|~{3,}|={3,}|\|{3,}|\*{4,}/g, hide);
   x = x.replace(/\*\*(\S(?:.*?\S)?)\*\*/g, '<b>$1</b>')
        .replace(/==(\S(?:.*?\S)?)==/g, '<span class="hl">$1</span>')
        .replace(/~~(\S(?:.*?\S)?)~~/g, '<s>$1</s>')
        .replace(/__(\S(?:.*?\S)?)__/g, '<u>$1</u>')
        .replace(/\|\|(\S(?:.*?\S)?)\|\|/g, '<span class="spoil">$1</span>')
        .replace(/(^|[^*\w])\*([^\s*](?:[^*]*?[^\s*])?)\*(?![*\w])/g, '$1<i>$2</i>');
-  return x;
+  return x.replace(/[\uE7F0-\uE7F4]/g, c => MK[c.charCodeAt(0) - 0xE7F0]);
 }
 function mdApply(p) {
   /* 본문 속 /n = 문단 안 줄바꿈 (뒤에 영문자가 오는 주소 같은 건 그대로) */
