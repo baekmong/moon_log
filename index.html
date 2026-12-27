@@ -825,7 +825,7 @@ span.tok-call.ico{min-width:0;padding:.05em .1em}
 
 /* 기본(그대로) 대사: 이름 + 기호 + 대사. 줄이 넘치면 대사끼리 맞춤(hang) */
 .th-plain .pl-sep{margin:0 .55em;color:var(--c-dia0,inherit)}   /* 인물 대사 색을 바꿔도 기호는 기본 글자색 */.th-plain .pl-sep.col{margin-left:0}
-.th-plain .pl-pre{white-space:nowrap}
+.th-plain .pl-pre{white-space:nowrap}.th-plain .pl-col{display:inline-block;text-align:left}
 .th-plain.hang .pl-row{display:flex;align-items:baseline}
 .th-plain.hang .pl-pre{flex:none}
 .th-plain.hang .pl-body{flex:1 1 auto;min-width:0}
@@ -1259,7 +1259,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-173';
+const APP_VER = 'p2d-174';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -1285,7 +1285,7 @@ const DEFAULT = {
   fmt: { spoil: 'block', qtext: null, dq: 'keep', sq: 'narr', sqq: 'keep', nmBar: true, nmColon: true, nmBr: true, narrIt: false, mixDia: true },
   sms: { on: true, style: 'bubble', side: 'R', bg: '#E9E9EB', fg: '#151515', accent: '#5B8DEF', brackets: false, head: true, maxw: 78 },
   hr: { map: { star: 'stars', dash: 'short' }, color: null, weight: 1, gap: 14, sym: 'diamond', symText: '♥', text: '시간이 흐르고' },
-  bubble: { fs: 1, plNoChar: true, pl: { show: 'raw', bold: true, sep: 'raw', col: 'char', color: '#151515', gap: 4, hang: true }, showAv: true, theme: 'msg', contHide: true, today: false, maxw: 74, radius: 16, tail: true, avSize: 24, ims: false, dqHide: true, style: 'basic', heartTint: '#D6D6DC', charColor: false },
+  bubble: { fs: 1, plNoChar: true, pl: { show: 'raw', bold: true, sep: 'raw', col: 'char', color: '#151515', gap: 4, hang: true, nw: 0 }, showAv: true, theme: 'msg', contHide: true, today: false, maxw: 74, radius: 16, tail: true, avSize: 24, ims: false, dqHide: true, style: 'basic', heartTint: '#D6D6DC', charColor: false },
   chars: [],
   meta: {},
   htmls: {},
@@ -2914,6 +2914,17 @@ function askNames() {
     F.innerHTML = ''; F.append(go); };
   D.classList.add('dlg-nm'); step1(); D.hidden = false;
 }
+/* 글에 나온 가장 긴 이름의 너비 (em). 실제 글꼴로 화면에서 잰다 */
+function longestName() {
+  const P = S.bubble.pl || {}, names = new Set(), box = document.createElement('div'); let w = 0;
+  parse(S.src).forEach(p => { if (p.kind !== 'dia') return; const u = (S.meta[p.key] || {}).bub, c = (u && u.char && S.chars.find(x => x.id === u.char)) || null; if (u && (u.theme || S.bubble.theme) !== 'plain') return;
+    const n = c ? c.name : p.spk; if (!n) return; const raw = p.spkRaw || ''; names.add((/^\[/.test(raw) ? '[' + n + ']' : n) + (P.show !== 'name' && /[:：]\s*$/.test(raw) ? ':' : '')); });
+  if (!names.size) return 0;
+  box.className = 'pp dia th-plain'; box.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;left:0;top:0'; $('#flow').append(box);
+  const fs = parseFloat(getComputedStyle(box).fontSize) || 12;
+  names.forEach(n => { const s = document.createElement('span'); s.className = 'pl-name'; s.style.cssText = 'display:inline-block' + (P.bold ? ';font-weight:700' : ''); s.textContent = n; box.append(s); w = Math.max(w, s.offsetWidth / fs); });
+  box.remove(); return Math.min(16, Math.ceil(w * 10) / 10);
+}
 function plainBlock(p, m, c, B, pick, body) {
       const P = Object.assign({ show: 'raw', bold: true, sep: 'raw', col: 'char', gap: 4, hang: true }, B.pl || {}), ps = paraStyle(p, m);
       const nm = esc(c.id ? c.name : (p.spk || c.name)), raw = p.spkRaw || '';   // 인물로 찾은 이름(별칭 포함)은 인물 이름으로 표시
@@ -2925,7 +2936,10 @@ function plainBlock(p, m, c, B, pick, body) {
       /* 이름과 대사 사이 여백은 기호 양옆에 반씩 나눠, 기호가 늘 가운데 온다. 쌍점은 이름에 붙여 쓰는 부호라 여백을 뒤에만 둔다 */
       const gap = +P.gap || 0, colon = /^[:：]$/.test(sc), mid = P.show === 'raw' && sc && !colon;
       const sepH = P.show === 'raw' && sc ? `<span class="pl-sep${colon ? ' col' : ''}"${mid ? ` style="margin:0 calc(.55em + ${gap / 2}px)"` : ''}>${esc(sc)}</span>` : '';
-      const pre = P.show === 'hide' ? '' : `<span class="pl-pre" contenteditable="false" style="margin-right:${mid ? 0 : gap}px">${nameH}${sepH}</span>`;
+      /* 이름 칸 맞춤: 이름 길이가 달라도 기호 · 대사가 같은 자리에서 시작하게 이름 칸에 최소 너비를 준다. 쌍점은 이름에 붙는 부호라 칸 안에 함께 넣는다 */
+      const nw = +P.nw || 0, col = x => `<span class="pl-col" style="min-width:${nw}em${colon && P.show === 'raw' ? ';margin-right:.55em' : ''}">${x}</span>`;
+      const head = !nw ? nameH + sepH : colon ? col(nameH + sepH.replace('class="pl-sep col"', 'class="pl-sep col" style="margin:0"')) : col(nameH) + sepH;
+      const pre = P.show === 'hide' ? '' : `<span class="pl-pre" contenteditable="false" style="margin-right:${mid ? 0 : gap}px">${head}</span>`;
       const dcol = c.diaColor && P.dcol !== 'off' ? `--c-dia:${c.diaColor}` : '';   // 인물마다 대사 색
       return `<div class="pp dia th-plain${P.hang ? ' hang' : ''}${p.mix && S.fmt.mixDia !== false ? ' mix' : ''}${ps.quote ? ' mdq' : ''}${alCls(ps)}" data-k="${esc(p.key)}" style="${dcol}">${pick}<div class="pl-row">${pre}<div class="pl-body">${body}</div></div></div>`;
 }
@@ -4084,7 +4098,13 @@ SHEETS.bubble = (B) => {
   if (themesInUse().has('plain') || S.bubble.plNoChar !== false) { S.bubble.pl = Object.assign({ show: 'raw', bold: true, sep: 'raw', col: 'char', color: '#151515', gap: 4, hang: true }, S.bubble.pl || {});
     B.append(h('div', { class: 'sec-t' }, '기본 모양', h('small', null, '말풍선 없이 글 그대로 · 앞에 이름')),
       row('이름 표시', seg('bubble.pl.show', [['raw', '이름 + 기호'], ['name', '이름만'], ['hide', '숨기기']])),
-      row('이름과 대사 사이', slider('bubble.pl.gap', 0, 24, 1, px)),
+      row('이름과 대사 사이', slider('bubble.pl.gap', 0, 24, 1, px)));
+    /* 이름 길이가 달라도 기호 · 대사 시작 자리를 맞춘다. 켤 때 가장 긴 이름에 맞춰 시작한다 */
+    if (S.bubble.pl.show !== 'hide') { const nw = +S.bubble.pl.nw || 0, fit = () => { set('bubble.pl.nw', longestName() || 3); reopen(); };
+      B.append(row('시작 맞춤', tog2(nw > 0, on => { if (on) fit(); else { set('bubble.pl.nw', 0); reopen(); } }, '시작 맞춤')));
+      if (nw) B.append(row('이름 칸 너비', slider('bubble.pl.nw', 1, 16, .1, v => (+v).toFixed(1) + '자', { label: '이름 칸 너비' })), row('', h('button', { class: 'btn-sm', onclick: fit }, '가장 긴 이름에 맞추기')));
+      B.append(h('p', { class: 'hint' }, nw ? '이 너비보다 긴 이름은 그만큼 뒤로 밀려요.' : '이름 길이가 달라도 기호와 대사가 같은 자리에서 시작해요.')); }
+    B.append(
       row('줄이 넘치면', seg('bubble.pl.hang', [[true, '대사끼리 맞춤'], [false, '이름 아래로']])),
       row('이름 굵게', tog('bubble.pl.bold')),
       row('이름 색', seg('bubble.pl.col', [['char', '인물 이름 색'], ['ink', '글자색'], ['custom', '직접']])));
