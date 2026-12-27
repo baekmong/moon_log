@@ -966,6 +966,12 @@ body.sheet-open .sheet.kb{padding-bottom:12px}
 .held{transform:scale(1.08);transition:transform .15s}.dragging{position:relative;z-index:5;transition:none;opacity:.92;filter:drop-shadow(0 5px 10px rgba(0,0,0,.22))}
 .sorting{scroll-behavior:auto;cursor:grabbing}
 
+/* 프리셋 폴더 */
+.pf-tabs{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:6px 5px 8px;margin:-4px -3px 0}.pf-tabs::-webkit-scrollbar{display:none}
+.pf-tab{flex:none;height:34px;padding:0 13px;border-radius:17px;background:var(--sunk);color:var(--ink);font-size:12.5px;font-weight:500;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.pf-tab small{opacity:.65;font-size:11px;margin-left:4px}
+.pf-tab.on{background:var(--ink);color:var(--surf);font-weight:700}.pf-tab.add{color:var(--sub)}.pf-tab.drop-on{outline:2.5px solid var(--gold);outline-offset:2px}
+.drag-ghost{position:fixed;z-index:90;pointer-events:none;margin:0;transform-origin:50% 50%;filter:drop-shadow(0 6px 12px rgba(0,0,0,.28))}
+
 </style>
 </head>
 <body>
@@ -1266,7 +1272,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-176';
+const APP_VER = 'p2d-177';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -4195,11 +4201,34 @@ SHEETS.bubble = (B) => {
   if (themesInUse().has('msg')) B.append(row('글자 크기', slider('bubble.fs', .8, 1.2, .01, v => Math.round(v * 100) + '%')), row('모서리', slider('bubble.radius', 4, 24, 1, px)), row('최대 너비', slider('bubble.maxw', 50, 92, 1, v => v + '%')), (S.bubble.style || 'basic') === 'basic' ? row('꼬리', tog('bubble.tail')) : '');
 };
 const PRESET_KEYS = ['name', 'alias', 'diaColor', 'handle', 'av', 'bub', 'fg', 'nameColor', 'logColor', 'qbar', 'xmas', 'showName'];
+/* ─── 프리셋 폴더 ───
+   S.ui.pfold = [{ id, name }], 프리셋의 fo = 폴더 id (없으면 '전체'에만). 마지막에 본 폴더는 S.ui.pfCur */
+const pfName = (was, fn) => { const n = prompt('폴더 이름 (롤플 이름 등)', was || ''); if (n && n.trim()) fn([...n.trim()].slice(0, 12).join('')); };
+const pfOf = id => (S.ui.presets || []).filter(p => p.fo === id);
+const josaUn = w => { const c = w.charCodeAt(w.length - 1); return w + (c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? '은' : '는'); };
+const presetFrom = c => { const p = { id: 'p' + uid() }; PRESET_KEYS.forEach(k => { if (c[k] !== undefined) p[k] = JSON.parse(JSON.stringify(c[k])); }); return p; };
+/* 손대지 않은 기본 인물(달 · 루 · 인물2 …)은 빼도 잃을 것이 없다 */
+const plainChar = c => (['달', '루', '별', '해'].includes(c.name) || /^인물\d*$/.test(c.name)) && !c.alias && !c.handle && !c.diaColor && (!c.av || c.av.type === 'default') && CHAR_COLORS.some(k => k.bub === c.bub);
+/* 폴더 인물을 이 글에: 말풍선에 쓴 인물은 남기고, 안 쓰는 인물은 빼고, 폴더 인물로 채운다 */
+function pfLoad(fo) {
+  const L = pfOf(fo.id); if (!L.length) return;
+  const used = new Set(Object.values(S.meta).map(m => m && m.bub && m.bub.char).filter(Boolean)), stay = S.chars.filter(c => used.has(c.id)), out = S.chars.filter(c => !used.has(c.id));
+  const has = (arr, n) => arr.some(x => nmNorm(x.name) === nmNorm(n)), lost = out.filter(c => !plainChar(c) && !has(S.ui.presets, c.name));
+  const go = save => { checkpoint(); if (save) lost.forEach(c => S.ui.presets.push(presetFrom(c)));
+    S.chars = stay.slice(); let first = null;
+    L.forEach(p => { if (has(stay, p.name)) return; const c = newChar(p.name); PRESET_KEYS.forEach(k => { if (p[k] !== undefined) c[k] = JSON.parse(JSON.stringify(p[k])); }); S.chars.push(c); first = first || c; });
+    SHEET.tab.char = (first || S.chars[0]).id; SHEET.tab.presetOpen = null; persist(); renderBoard(); reopen();
+    toast(`“${fo.name}” 인물을 넣었어요${save ? ` · 프리셋에 ${lost.length}명 추가` : ''}`); };
+  if (!lost.length) return go(false);
+  const nm = lost.slice(0, 3).map(c => c.name).join(', ');
+  showDialog(`${lost.length > 3 ? `${nm} 외 ${lost.length - 3}명은` : josaUn(nm)} 아직 프리셋에 없어요`, '이 글의 말풍선에 쓰지 않은 인물이라 목록에서 빠져요. 프리셋에 추가해 두면 나중에 다시 쓸 수 있어요.', [['취소', null], ['제거', () => go(false)], ['프리셋에 추가', () => go(true), true]]);
+}
 function presetRow(B, c) {
-  const P = S.ui.presets || (S.ui.presets = []), edit = !!SHEET.tab.presetEdit;
+  const P = S.ui.presets || (S.ui.presets = []), FO = S.ui.pfold || (S.ui.pfold = []), edit = !!SHEET.tab.presetEdit;
+  const cur = FO.find(f => f.id === S.ui.pfCur) || null, V = cur ? pfOf(cur.id) : P;
   const r = h('div', { class: 'char-row' }), chips = [];
-  r.append(h('button', { class: 'char-chip add', onclick: () => { const p = { id: 'p' + uid() }; PRESET_KEYS.forEach(k => { if (c[k] !== undefined) p[k] = JSON.parse(JSON.stringify(c[k])); }); P.push(p); persist(); toast(`“${c.name}” 프리셋을 만들었어요`); reopen(); }, html: '<span class="plus">+</span><span>지금 인물 저장</span>' }));
-  P.forEach(p => {
+  r.append(h('button', { class: 'char-chip add', onclick: () => { const p = presetFrom(c); if (cur) p.fo = cur.id; P.push(p); persist(); toast(`“${c.name}” 프리셋을 ${cur ? `“${cur.name}”에 ` : ''}만들었어요`); reopen(); }, html: '<span class="plus">+</span><span>지금 인물 저장</span>' }));
+  V.forEach(p => {
     const chip = h('button', { class: 'char-chip preset' + (edit && SHEET.tab.presetOpen === p.id ? ' on' : ''), onclick: () => {
       if (edit) { SHEET.tab.presetOpen = SHEET.tab.presetOpen === p.id ? null : p.id; reopen(); return; }
       showDialog(`“${p.name}” 프리셋을 적용할까요?`, `지금 고른 인물 “${c.name}”의 이름 · 프사 · 색이 프리셋으로 바뀌어요. 되돌리기로 되돌릴 수 있어요.`,
@@ -4208,8 +4237,23 @@ function presetRow(B, c) {
     if (edit) chip.append(h('span', { class: 'pedit', 'aria-hidden': 'true' }, '✎'));
     chips.push([chip, p]); r.append(chip);
   });
-  if (P.length > 1) dragSort(r, chips, L => { S.ui.presets = L; persist(); reopen(); });
-  B.append(h('div', { class: 'sec-t' }, '프리셋', P.length ? h('button', { class: 'link-btn', onclick: () => { SHEET.tab.presetEdit = !edit; SHEET.tab.presetOpen = null; reopen(); } }, edit ? '다 했어요' : '편집') : h('small', null, '인물 모양을 저장해 두고 눌러서 적용')), r);
+  /* 폴더만 보는 중이면, 전체 목록에서 그 폴더 인물이 있던 자리들 안에서만 순서를 바꾼다. 폴더 이름표 위에 놓으면 그 폴더로 옮긴다 */
+  if (V.length > 1 || (V.length && FO.length)) dragSort(r, chips, L => { let i = 0; S.ui.presets = P.map(p => V.includes(p) ? L[i++] : p); persist(); reopen(); }, null,
+    { sel: '.pf-tab[data-f]', fn: (p, t) => { const id = t.dataset.f, f = FO.find(x => x.id === id); if (f) p.fo = f.id; else delete p.fo; persist(); toast(f ? `“${p.name}” → “${f.name}”` : `“${p.name}” 폴더에서 뺐어요`); reopen(); } });
+  B.append(h('div', { class: 'sec-t' }, '프리셋', P.length ? h('button', { class: 'link-btn', onclick: () => { SHEET.tab.presetEdit = !edit; SHEET.tab.presetOpen = null; reopen(); } }, edit ? '다 했어요' : '편집') : h('small', null, '인물 모양을 저장해 두고 눌러서 적용')));
+  if (P.length || FO.length) {
+    const see = id => { S.ui.pfCur = id; SHEET.tab.presetOpen = null; persist(); reopen(); }, tabs = h('div', { class: 'pf-tabs' }), ft = [];
+    tabs.append(h('button', { class: 'pf-tab' + (cur ? '' : ' on'), 'data-f': '', 'aria-pressed': String(!cur), onclick: () => see(null) }, '전체', h('small', null, String(P.length))));
+    FO.forEach(f => { const b = h('button', { class: 'pf-tab' + (cur === f ? ' on' : ''), 'data-f': f.id, 'aria-pressed': String(cur === f), onclick: () => see(f.id) }, f.name, h('small', null, String(pfOf(f.id).length))); ft.push([b, f]); tabs.append(b); });
+    tabs.append(h('button', { class: 'pf-tab add', onclick: () => pfName('', n => { const f = { id: 'f' + uid(), name: n }; FO.push(f); see(f.id); }) }, '+ 폴더'));
+    if (FO.length > 1) dragSort(tabs, ft, L => { S.ui.pfold = L; persist(); reopen(); });
+    B.append(tabs);
+  }
+  B.append(r);
+  if (cur) { const more = h('button', { class: 'btn-sm', onclick: () => popMenu(more, [['이름 바꾸기', () => pfName(cur.name, n => { cur.name = n; persist(); reopen(); })],
+      ['폴더 지우기', () => showDialog(`“${cur.name}” 폴더를 지울까요?`, '안에 있던 인물은 지워지지 않고 전체에 남아요.', [['취소', null], ['지우기', () => { pfOf(cur.id).forEach(p => { delete p.fo; }); S.ui.pfold = FO.filter(f => f !== cur); S.ui.pfCur = null; persist(); reopen(); }, true]]), 'danger']]) }, '폴더 이름 · 지우기');
+    B.append(h('div', { class: 'btn-row' }, V.length ? h('button', { class: 'btn-sm', onclick: () => pfLoad(cur) }, `${V.length}명 모두 이 글에 넣기`) : '', more)); }
+  if (FO.length && P.length) B.append(h('p', { class: 'hint' }, cur ? (V.length ? '이 글에서 안 쓰는 인물은 빠지고 이 폴더 인물로 채워져요. 말풍선에 쓴 인물은 남아요.' : "'지금 인물 저장'을 누르거나, 전체에서 인물을 꾹 눌러 이 폴더 이름 위로 끌어 넣어요.") : '인물을 꾹 눌러 폴더 이름 위로 끌면 그 폴더에 들어가요.'));
 }
 function charEditor(B, c) {
   if (!c) return;
@@ -4225,6 +4269,8 @@ function charEditor(B, c) {
     c = pe;
   }
   const isP = !!pe;
+  if (isP && (S.ui.pfold || []).length) { const cp0 = v => { if (v) pe.fo = v; else delete pe.fo; persist(); reopen(); };
+    B.append(row('폴더', h('div', { class: 'mseg' }, [[null, '없음'], ...S.ui.pfold.map(f => [f.id, f.name])].map(([v, l]) => h('button', { class: (pe.fo || null) === v ? 'on' : '', onclick: () => cp0(v) }, l))))); }
   const cp = (k, v, how = {}) => { if (!how.merge) checkpoint(); else checkpoint(true); setPath(c, k, v); persist(); how.render === false ? 0 : scheduleRender(); };
   const name = h('input', { class: 'txt', value: c.name, maxlength: 16 }); name.oninput = () => cp('name', name.value, { merge: true });
   B.append(row('이름', name, tog2(c.showName !== false, v => { cp('showName', v); reopen(); }, '이름 표시')));
@@ -4545,26 +4591,33 @@ function longPress(el, onLong, ms = 450) { let tm = 0, x0 = 0, y0 = 0, fired = f
   el.addEventListener('click', e => { if (fired) { e.stopImmediatePropagation(); e.preventDefault(); fired = false; } }, true);
   el.addEventListener('contextmenu', e => { e.preventDefault(); clearTimeout(tm); onLong(e); }); return el; }
 /* 꾹 눌러 끌어서 순서 바꾸기 (옆으로 늘어선 줄). items: [[칸, 값], …], done(새 순서의 값들)
-   꾹 누르기 전에는 평소처럼 옆으로 넘기기 · 누르기가 된다. onHold가 있으면 꾹 눌렀을 때 먼저 부르고(메뉴), 그대로 끌면 메뉴를 닫고 옮긴다 */
-function dragSort(row, items, done, onHold) {
+   꾹 누르기 전에는 평소처럼 옆으로 넘기기 · 누르기가 된다. onHold가 있으면 꾹 눌렀을 때 먼저 부르고(메뉴), 그대로 끌면 메뉴를 닫고 옮긴다
+   drop: { sel, fn(값, 놓은 칸) } — 줄 밖의 그 칸 위에 놓으면 순서 대신 fn을 부른다 */
+function dragSort(row, items, done, onHold, drop) {
   const val = new Map(items), els = () => [...row.children].filter(e => val.has(e));
-  let el = null, tm = 0, armed = false, moved = false, x = 0, x0 = 0, y0 = 0, grab = 0, raf = 0, eat = false;
-  const place = () => { const R = row.getBoundingClientRect(), at = e => e.offsetLeft - row.offsetLeft; let L = els(), i = L.indexOf(el);
+  let el = null, tm = 0, armed = false, moved = false, x = 0, x0 = 0, y0 = 0, grab = 0, raf = 0, eat = false, y = 0, ghost = null, hit = null;
+  /* 줄 밖으로 나가면 줄에 잘리므로 화면에 뜬 복사본을 끌고 다닌다 */
+  const outside = () => { const R = row.getBoundingClientRect(), out = !!drop && (y < R.top - 6 || y > R.bottom + 6);
+    if (out && !ghost) { const r = el.getBoundingClientRect(); ghost = el.cloneNode(true); ghost.className += ' drag-ghost'; ghost.style.cssText = `left:0;top:0;width:${el.offsetWidth}px`; document.body.append(ghost); el.style.opacity = '.25'; }
+    if (!out && ghost) { ghost.remove(); ghost = null; el.style.opacity = ''; }
+    const t = out ? document.elementsFromPoint(x, y).map(e => e.closest(drop.sel)).find(Boolean) || null : null; if (t !== hit) { if (hit) hit.classList.remove('drop-on'); hit = t; if (t) { t.classList.add('drop-on'); if (navigator.vibrate) navigator.vibrate(8); } }
+    if (ghost) ghost.style.transform = `translate(${x - grab}px,${y - 92}px) scale(1.08)`; return out; };
+  const place = () => { if (outside()) return; const R = row.getBoundingClientRect(), at = e => e.offsetLeft - row.offsetLeft; let L = els(), i = L.indexOf(el);
     const cx = x - R.left + row.scrollLeft - grab, mid = cx + el.offsetWidth / 2;
     /* 끄는 칸은 그대로 두고 이웃을 반대편으로 옮긴다 (끄는 칸을 떼면 손가락을 놓친다) */
     for (let n; (n = L[i + 1]) && mid > at(n) + n.offsetWidth / 2;) { row.insertBefore(n, el); L = els(); i = L.indexOf(el); }
     for (let p; (p = L[i - 1]) && mid < at(p) + p.offsetWidth / 2;) { el.after(p); L = els(); i = L.indexOf(el); }
     el.style.transform = `translateX(${cx - at(el)}px) scale(1.08)`; };
-  const tick = () => { if (!moved) return; const R = row.getBoundingClientRect(), d = x > R.right - 36 ? 7 : x < R.left + 36 ? -7 : 0; if (d) { row.scrollLeft += d; place(); } raf = requestAnimationFrame(tick); };
-  const end = ok => { clearTimeout(tm); cancelAnimationFrame(raf); if (!el) return; const e = el, m = moved, before = items.map(i => i[0]), now = els(); el = null; armed = moved = false; e.classList.remove('dragging', 'held'); e.style.transform = ''; row.classList.remove('sorting');
-    if (!m) return; const changed = now.some((n, i) => n !== before[i]); if (!changed) return;
+  const tick = () => { if (!moved) return; const R = row.getBoundingClientRect(), d = ghost ? 0 : x > R.right - 36 ? 7 : x < R.left + 36 ? -7 : 0; if (d) { row.scrollLeft += d; place(); } raf = requestAnimationFrame(tick); };
+  const end = ok => { clearTimeout(tm); cancelAnimationFrame(raf); if (!el) return; const e = el, m = moved, to = hit; if (ghost) ghost.remove(); ghost = null; if (hit) hit.classList.remove('drop-on'); hit = null; e.style.opacity = ''; const before = items.map(i => i[0]), now = els(); el = null; armed = moved = false; e.classList.remove('dragging', 'held'); e.style.transform = ''; row.classList.remove('sorting');
+    if (!m) return; if (ok && to) { drop.fn(val.get(e), to); return; } const changed = now.some((n, i) => n !== before[i]); if (!changed) return;
     if (!ok) { const tail = now[now.length - 1].nextSibling; before.forEach(b => row.insertBefore(b, tail)); return; }
     /* 다시 그려도 넘겨 둔 자리 그대로 */
     const ALL = '#sheetBody .char-row, #sheetBody .lk-strip', at = $$(ALL).indexOf(row), sl = row.scrollLeft; done(now.map(n => val.get(n))); const nr = $$(ALL)[at]; if (nr) nr.scrollLeft = sl; };
   items.forEach(([e]) => e.addEventListener('pointerdown', ev => { if (ev.button || ev.target.closest('.pdel')) return; end(false); eat = false; el = e; x = x0 = ev.clientX; y0 = ev.clientY; const r = e.getBoundingClientRect(); grab = ev.clientX - r.left;
     tm = setTimeout(() => { armed = eat = true; try { e.setPointerCapture(ev.pointerId); } catch (_) {} if (navigator.vibrate) navigator.vibrate(12); e.classList.add('held'); if (onHold) onHold(val.get(e), e); }, onHold ? 450 : 320); }));
-  row.addEventListener('pointermove', ev => { if (!el) return; x = ev.clientX; if (!armed) { if (Math.hypot(x - x0, ev.clientY - y0) > 8) end(false); return; }
-    if (!moved) { if (Math.abs(x - x0) < 8) return; moved = true; $$('.pop-menu').forEach(m => m.remove()); el.classList.add('dragging'); row.classList.add('sorting'); raf = requestAnimationFrame(tick); } place(); });
+  row.addEventListener('pointermove', ev => { if (!el) return; x = ev.clientX; y = ev.clientY; if (!armed) { if (Math.hypot(x - x0, ev.clientY - y0) > 8) end(false); return; }
+    if (!moved) { if (Math.hypot(x - x0, drop ? y - y0 : 0) < 8) return; moved = true; $$('.pop-menu').forEach(m => m.remove()); el.classList.add('dragging'); row.classList.add('sorting'); raf = requestAnimationFrame(tick); } place(); });
   row.addEventListener('pointerup', () => end(true)); row.addEventListener('pointercancel', () => end(false));
   row.addEventListener('touchmove', ev => { if (armed) ev.preventDefault(); }, { passive: false });
   row.addEventListener('contextmenu', ev => { const e = [...val.keys()].find(k => k.contains(ev.target)); if (!e) return; ev.preventDefault(); if (onHold && !armed) { end(false); onHold(val.get(e), e); } });
@@ -5963,7 +6016,7 @@ async function exportBackup(ids) {   // ids: 고른 글만 (없으면 전체 + �
   const myStk = part ? [] : S.ui.myStk || [], favStk = part ? [] : S.ui.favStk || [];
   const refs = new Set([...docs.flatMap(d => d.refs || []), ...(part ? [] : docRefs(S)), ...(part ? [] : S.ui.presets || []).flatMap(p => [p.av.img, p.av.src]), ...myStk.flatMap(m => [m.id, m.src]), ...favStk.flatMap(r => stkRefs({ stickers: [r] })), ...(part ? [] : S.ui.looks || []).flatMap(p => lookRefs(p.look))].filter(Boolean));
   const images = {}; refs.forEach(k => { if (IMG[k]) images[k] = IMG[k]; });
-  const data = { app: 'darlog', v: 2, exported: Date.now(), docs, images, presets: part ? [] : S.ui.presets || [], myStk, favStk, looks: part ? [] : S.ui.looks || [] };
+  const data = { app: 'darlog', v: 2, exported: Date.now(), docs, images, presets: part ? [] : S.ui.presets || [], pfold: part ? [] : S.ui.pfold || [], myStk, favStk, looks: part ? [] : S.ui.looks || [] };
   const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
   const d = new Date(), p2 = n => String(n).padStart(2, '0'), ymd = `${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}`, safe = t => String(t || '글').replace(/[^\p{L}\p{N} _.-]/gu, '').trim().slice(0, 20) || '글';
   const name = !part ? `darlog_backup_${ymd}.json` : docs.length === 1 ? `darlog_${safe(docs[0].title)}_${ymd}.json` : `darlog_backup_${docs.length}개_${ymd}.json`;
@@ -5985,6 +6038,7 @@ async function importBackup() {
     if (ex && ex.updated >= d.updated) continue;
     await idbTx('docs', 'readwrite', s => s.put(d)); LIB.list = LIB.list.filter(x => x.id !== d.id).concat(d); ex ? updated++ : added++;
   }
+  const PF = S.ui.pfold || (S.ui.pfold = []); for (const f of (data.pfold || [])) if (f && f.id && !PF.some(x => x.id === f.id)) PF.push({ id: String(f.id), name: String(f.name || '폴더').slice(0, 12) });
   const P = S.ui.presets || (S.ui.presets = []); for (const p of (data.presets || [])) if (!P.some(x => x.id === p.id)) P.push(p);
   const M = S.ui.myStk || (S.ui.myStk = []); let ms = 0; for (const m of (data.myStk || [])) if (m && m.id && !M.some(x => x.id === m.id)) { M.push(m); ms++; }
   const LKS = S.ui.looks || (S.ui.looks = []); for (const p of (data.looks || [])) if (p && !LKS.some(x => x.id === p.id)) LKS.push(p);
