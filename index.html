@@ -1275,7 +1275,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-181';
+const APP_VER = 'p2d-182';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -5457,10 +5457,14 @@ async function captureBoard(h2c) {
     cv.width = Math.ceil(w * z); cv.height = Math.ceil(h * z); const g = cv.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, cv.height);
     gr.addColorStop(0, tint); gr.addColorStop(.58, '#FFFFFF'); gr.addColorStop(1, '#FFFFFF'); g.fillStyle = gr; g.fillRect(0, 0, cv.width, cv.height);
     b.dataset.hcg = String(hcG.length); hcG.push(cv.toDataURL('image/png')); });
-  /* 주석 그림자: html2canvas는 배율을 키우면 그림자를 엉뚱한 곳에 그려 사라진다 → 그림자만 그림으로 미리 만들어 깐다 (상자 안은 비워 둠) */
+  /* 주석 그림자: html2canvas는 배율을 키우면 그림자를 엉뚱한 곳에 그려 사라진다 → 그림자만 그림으로 미리 만들어 상자 바로 뒤에 깐다.
+     불투명한 상자는 그림자를 통째로 깐다: 상자 자리를 비우면 소수점 차이로 상자와 그림자 사이에 바탕색 틈이 보인다.
+     비치는 상자만 자리를 비우고, 크기는 소수점까지 잰 값을 쓴다 */
   const shG = [];
   F().querySelectorAll('.note-box, .note-box .nb-t1, .note-box .nb-t2').forEach(el => { const cs = getComputedStyle(el), bs = cs.boxShadow; if (!bs || bs === 'none' || /inset/.test(bs)) return;
-    const w = el.offsetWidth, hh = el.offsetHeight; if (!w || !hh) return;
+    const bw = cs.boxSizing === 'border-box', sum = (...q) => q.reduce((a, k) => a + (parseFloat(cs[k]) || 0), 0);
+    const w = parseFloat(cs.width) + (bw ? 0 : sum('paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth')), hh = parseFloat(cs.height) + (bw ? 0 : sum('paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth')); if (!w || !hh) return;
+    const ba = /rgba\([^)]*,\s*([\d.]+)\)|\/\s*([\d.]+)(%?)\s*\)/.exec(cs.backgroundColor), see = cs.backgroundColor === 'transparent' || (ba && (ba[1] !== undefined ? +ba[1] : +ba[2] / (ba[3] ? 100 : 1)) < .995);
     const sh = bs.split(/,(?![^()]*\))/).map(one => { const col = (one.match(/rgba?\([^)]*\)|#[0-9a-f]+/i) || ['rgba(0,0,0,.1)'])[0], n = (one.replace(col, '').match(/-?[\d.]+px/g) || []).map(parseFloat); return { col, ox: n[0] || 0, oy: n[1] || 0, b: n[2] || 0, s: n[3] || 0 }; });
     const P = Math.ceil(Math.max(...sh.map(o => o.b * 1.5 + Math.abs(o.ox) + Math.abs(o.oy) + Math.abs(o.s))) + 2), z = Math.max(2, SC || 2);
     const rad = ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'].map(k => { const v = cs['border' + k + 'Radius'] || '0'; const f = parseFloat(v) || 0; return Math.min(/%/.test(v) ? f / 100 * Math.min(w, hh) : f, w / 2, hh / 2); });
@@ -5469,8 +5473,8 @@ async function captureBoard(h2c) {
     const M = w + P * 4 + 50;   // 모양은 캔버스 밖에 그리고 그림자만 안으로 들인다 (그림자 위치 · 흐림은 배율 안 먹으니 z를 곱함)
     for (const o of sh) { g.save(); g.shadowColor = o.col; g.shadowBlur = o.b * z; g.shadowOffsetX = (M + o.ox) * z; g.shadowOffsetY = o.oy * z; g.fillStyle = '#000';
       rr(g, P - o.s - M, P - o.s, w + o.s * 2, hh + o.s * 2, rad.map(r => r ? r + o.s : 0)); g.fill(); g.restore(); }
-    g.globalCompositeOperation = 'destination-out'; rr(g, P, P, w, hh, rad); g.fill();
-    el.dataset.shg = String(shG.length); shG.push({ u: cv.toDataURL('image/png'), P, w, hh, bl: parseFloat(cs.borderLeftWidth) || 0, bt: parseFloat(cs.borderTopWidth) || 0 }); });
+    if (see) { g.globalCompositeOperation = 'destination-out'; rr(g, P + .6, P + .6, w - 1.2, hh - 1.2, rad.map(q => Math.max(0, q - .6))); g.fill(); }
+    el.dataset.shg = String(shG.length); shG.push({ u: cv.toDataURL('image/png'), P, w, hh, cw: cv.width / z, ch: cv.height / z, l: parseFloat(cs.left) || 0, t: parseFloat(cs.top) || 0, cssH: cs.height, tf: cs.transform, to: cs.transformOrigin, zi: cs.zIndex, op: cs.opacity }); });
   const shot = await h2c(board, { scale: SC, backgroundColor: null, useCORS: true, logging: false, width: W, height: Hh, windowWidth: W, windowHeight: Hh, scrollX: 0, scrollY: 0,
     ignoreElements: el => ['boardBg', 'safeGuide', 'stkBelow', 'stkAbove', 'lySel', 'lyGv', 'lyGh', 'tplBack', 'tplOver'].includes(el.id),
     onclone: doc => { /* 주석: 판 밖으로 나가도 줄이 바뀌지 않게 (복사본 창 폭 · 회전과 상관없이) */
@@ -5482,9 +5486,12 @@ async function captureBoard(h2c) {
          화면과 같은 순서로 그려지게, 음수 칸을 '나중에 그릴 것이 앞'이 되도록 다시 늘어놓는다 (절대 위치라 자리는 그대로) */
       { const fl = doc.getElementById('flow'); if (fl) { const neg = [...fl.children].map((e, i) => ({ e, i, z: parseInt(doc.defaultView.getComputedStyle(e).zIndex, 10) })).filter(o => o.z < 0 && doc.defaultView.getComputedStyle(o.e).position !== 'static');
         neg.sort((a, b2) => a.z - b2.z || a.i - b2.i).reverse().forEach(o => fl.appendChild(o.e)); } }
-      doc.querySelectorAll('[data-shg]').forEach(el => { const o = shG[+el.dataset.shg]; if (!o) return; el.style.boxShadow = 'none';
-        const d = doc.createElement('div'); d.style.cssText = `position:absolute;left:${-o.P - o.bl}px;top:${-o.P - o.bt}px;width:${o.w + o.P * 2}px;height:${o.hh + o.P * 2}px;background:url(${o.u}) 0 0/100% 100% no-repeat;pointer-events:none;margin:0;padding:0;border:0`;
-        el.insertBefore(d, el.firstChild); });
+      doc.querySelectorAll('[data-shg]').forEach(el => { const o = shG[+el.dataset.shg]; if (!o) return; el.style.boxShadow = 'none'; el.style.height = o.cssH;   // 복사본에서 높이가 줄어 그림자와 틈이 생기지 않게
+       
+        const d = doc.createElement('div'), q = doc.createElement('div');
+        d.style.cssText = `position:absolute;left:${o.l}px;top:${o.t}px;width:${o.w}px;height:${o.hh}px;transform:${o.tf};transform-origin:${o.to};z-index:${o.zi};opacity:${o.op};pointer-events:none;margin:0;padding:0;border:0`;
+        q.style.cssText = `position:absolute;left:${-o.P}px;top:${-o.P}px;width:${o.cw}px;height:${o.ch}px;background:url(${o.u}) 0 0/100% 100% no-repeat;margin:0;padding:0;border:0`;
+        d.appendChild(q); el.parentNode.insertBefore(d, el); });
       doc.querySelectorAll('[data-gy]').forEach(g => { g.style.position = 'relative'; g.style.top = (-parseFloat(g.dataset.gy)) + 'px'; });
       doc.querySelectorAll('[data-hcg]').forEach(b => { const u = hcG[+b.dataset.hcg]; if (!u) return; b.style.backgroundImage = `url(${u})`; b.style.backgroundSize = '100% 100%'; b.style.backgroundRepeat = 'no-repeat'; b.style.backgroundOrigin = 'border-box'; b.style.backgroundColor = '#FFFFFF'; });
       doc.querySelectorAll('[data-hlk]').forEach(mk => { mk.style.background = 'transparent'; mk.style.backgroundImage = 'none'; mk.style.textDecoration = 'none'; });
