@@ -1275,7 +1275,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-178';
+const APP_VER = 'p2d-179';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -3731,10 +3731,13 @@ const RESET = {
   title: ['title.font', 'title.size', 'title.subSize', 'title.pos', 'title.align', 'title.color', 'title.subColor'],
   color: ['colors', 'fx', 'fmt.qtext'], bg: ['bg', 'deco', 'board.color'], board: ['board'], note: ['noteStyle'],
   bubble: ['bubble'], sms: ['sms'], hr: ['hr'], fmt: ['fmt.spoil', 'fmt.dq', 'fmt.narrIt'], card: TPL_RESET, frame: TPL_RESET };
+/* 출처 탭에서는 출처 모양만 되돌린다 (제작자 · 캐릭터 이름은 그대로) */
+const CREDIT_RESET = ['note.pos', 'note.every', 'note.align', 'note.size'];
+const resetKeys = name => name === 'note' && SHEET.tab.note === 'credit' ? CREDIT_RESET : RESET[name];
 function resetSheet(name) {
   checkpoint();
   const getP = (o, k) => k.split('.').reduce((a, x) => a == null ? a : a[x], o);
-  RESET[name].forEach(k => { const ks = k.split('.'), last = ks.pop(), par = ks.reduce((a, x) => a[x] = a[x] || {}, S), v = getP(DEFAULT, k); par[last] = v === undefined ? undefined : JSON.parse(JSON.stringify(v)); });
+  resetKeys(name).forEach(k => { const ks = k.split('.'), last = ks.pop(), par = ks.reduce((a, x) => a[x] = a[x] || {}, S), v = getP(DEFAULT, k); par[last] = v === undefined ? undefined : JSON.parse(JSON.stringify(v)); });
   if (RESET[name] === TPL_RESET && FRAMES[S.tpl.id]) { const dv = FRAMES[S.tpl.id].dev; S.tpl.g = { m: dv ? 24 : 50, pad: dv ? 16 : 35, w: 1, h: 'auto' }; }
   if (name === 'font') ensureFont(S.style.font);
   persist(); renderAll(); reopen(); toast('기본값으로 되돌렸어요 — 되돌리기로 돌아가요');
@@ -7347,11 +7350,16 @@ async function init() {
   $('#newDocBtn').onclick = () => newDoc(true);
   $('#undoBtn').onclick = undo; $('#redoBtn').onclick = redo;
   $('#saveBtn').onclick = () => { if (!parse(S.src).some(p => p.kind !== 'break') && !S.title.on) return toast('입력에 글을 먼저 넣어 주세요'); PAGE.count > 1 ? openSheet('saveAsk') : exportImage('one'); };
+  /* 판을 눌러 시트가 올라올 때, 같은 터치가 손가락 밑에 온 시트 버튼(초기화 · 완료 …)까지 누르지 않게: 시트 밖에서 누르기 시작한 클릭은 버린다 */
+  let inSheet = true;
+  document.addEventListener('pointerdown', e => { inSheet = !!e.target.closest('#sheet'); }, true);
+  $('#sheet').addEventListener('click', e => { if (!inSheet && e.detail) { e.preventDefault(); e.stopPropagation(); } }, true);
   /* 시트 손잡이를 끌어 내리면 닫기 */
   let gy = null; const sh = $('#sheet');
   $('.grab', sh).parentElement.addEventListener('touchstart', e => { if (e.target.closest('.sheet-body')) return; gy = e.touches[0].clientY; }, { passive: true });
   sh.addEventListener('touchmove', e => { if (gy == null) return; const d = e.touches[0].clientY - gy; if (d > 0) sh.style.transform = `translateY(${d}px)`; }, { passive: true });
   sh.addEventListener('touchend', e => { if (gy == null) return; const d = (e.changedTouches[0].clientY - gy); gy = null; sh.style.transform = ''; if (d > 80) closeSheet(); });
+  sh.addEventListener('touchcancel', () => { gy = null; sh.style.transform = ''; });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (S.ui.theme === 'system') renderAll(); });
   addEventListener('resize', () => { APPBG.dirty = true; fitBoard(); });
   new ResizeObserver(() => fitBoard()).observe($('#board'));
