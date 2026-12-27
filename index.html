@@ -1255,7 +1255,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-171';
+const APP_VER = 'p2d-172';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -1263,7 +1263,7 @@ const STORE = 'moon-excerpt-v2', STORE_IMG = 'moon-excerpt-v2-img';
 const DEFAULT = {
   v: 4,
   src: '',
-  opts: { defaultKind: 'narr', emdash: true, brTrans: true, md: true, splitMix: false },
+  opts: { defaultKind: 'narr', emdash: true, brTrans: true, parTrans: false, md: true, splitMix: false },
   style: { font: 'noto-sans', size: 9, trs: 86, lh: 1.75, ls: 0, gap: 10, pad: 36, align: 'left', valign: 'center', brk: 'keep-all' },
   colors: { dia: null, narr: null, trans: null, hl: '#FFD65A', hlA: 0.55, qbar: '#B08A33', fmt: '#B3202A' },
   fx: { shadow: { on: false, a: 0.35, blur: 4, angle: 135, dist: 1.5, color: '#000000' }, outline: { on: false, w: 1, color: '#FFFFFF' } },
@@ -1433,6 +1433,8 @@ function rpNorm(s) { return String(s || '').replace(/["“”'‘’「」『』
    → 읽을 때 걸러낸다. 이모지를 잇는 U+200D는 남긴다. 이미 꾸민 문단은 열쇠에도 그 문자가 들어 있으므로 같이 정리해 이어 준다 */
 const ZW = /[\u200b\u2060\ufeff\u00ad]/g, noZW = s => String(s == null ? '' : s).replace(ZW, '');
 function zwMeta() { for (const M of [S.meta, S.layout && S.layout.para]) if (M) for (const k of Object.keys(M)) { const n = noZW(k); if (n === k) continue; if (!(n in M)) M[n] = M[k]; delete M[k]; } }
+/* 줄 전체가 (번역) · *(번역)* 이면 괄호 안의 글. '(웃음) 그래 (끝)'처럼 괄호가 중간에 닫히면 아니다 */
+const parTr = t => { const m = brTr(t); if (!m || m[1] || !m[0]) return null; let d = 0; for (const c of m[0]) { if (/[(（]/.test(c)) d++; else if (/[)）]/.test(c) && --d < 0) return null; } return m[0]; };
 function parse(src) {
   const out = [], seen = {};
   src = String(src || ''); const clean = noZW(src); if (clean !== src) zwMeta();
@@ -1457,6 +1459,9 @@ function parse(src) {
     /* 다른 플랫폼 형식: 원문<br>(번역) — 줄을 바꿔 <br>(번역)으로 시작해도 바로 앞 문단의 번역 */
     if (S.opts.brTrans && /^<br\s*\/?>/i.test(t)) { const last = out[out.length - 1], ps = t.split(/<br\s*\/?>/i).map(x => x.trim()).filter(Boolean).map(brTr);
       if (last && last.kind !== 'break' && last.kind !== 'hr' && ps.length && ps.every(Boolean)) { const tr = ps.map(x => x[0]).join('\n'); last.trans = last.trans ? last.trans + '\n' + tr : tr; continue; } }
+    /* 대사 바로 아랫줄이 통째로 (괄호)면 그 번역 (서식 › (번역) 줄, 기본 꺼짐). 사이에 빈 줄이 있으면 따로 읽는다 */
+    if (S.opts.parTrans && li > 0 && lines[li - 1].trim() && !rpNext) { const last = out[out.length - 1], m = parTr(t);
+      if (m && last && last.kind !== 'break' && last.kind !== 'hr' && !last.tok && !parTr(last.raw || '')) { last.trans = last.trans ? last.trans + '\n' + m : m; (last.tl = last.tl || []).push(li); continue; } }
     let trans = null;
     if (/<br\s*\/?>/i.test(t)) {
       const parts = t.split(/<br\s*\/?>/i).map(s => s.trim()).filter(Boolean);
@@ -4355,7 +4360,7 @@ SHEETS.mdhelp = (B) => {
   const hl = `background:linear-gradient(transparent 50%, ${rgbaOf(S.colors.hl, Math.max(.5, S.colors.hlA))} 50%)`;
   B.append(h('div', { class: 'sec-t' }, '문단'), T([
     ['"대사"', '따옴표로 시작하면 대사'], ['*지문*', '줄 전체를 별표로 감싸면 지문'], ['= 번역', '다음 줄 맨 앞 = 는 바로 윗문단의 번역'],
-    ['원문<br>(번역)', '괄호 안을 번역으로 (설정에서 끄기)'], ['[메시지]', '휴대폰 메시지처럼 꾸며요 (누르면 위치·모양·보낸 사람)'], ['<[메시지]', '왼쪽 메시지'], ['[메시지]>', '오른쪽 메시지'], ['*** 또는 ---', '구분선 (미리보기에서 눌러 모양 바꾸기)'], ['===', '다음 장으로 넘기기']]),
+    ['원문<br>(번역)', '괄호 안을 번역으로 (설정에서 끄기)'], ['(번역)', '바로 윗줄의 번역 (서식 › (번역) 줄에서 켜기)'], ['[메시지]', '휴대폰 메시지처럼 꾸며요 (누르면 위치·모양·보낸 사람)'], ['<[메시지]', '왼쪽 메시지'], ['[메시지]>', '오른쪽 메시지'], ['*** 또는 ---', '구분선 (미리보기에서 눌러 모양 바꾸기)'], ['===', '다음 장으로 넘기기']]),
     h('div', { class: 'sec-t' }, '글자 서식', h('small', null, '설정 › 마크다운 서식')), T([
     ['**굵게**', '<b style="color:var(--ink)">굵게</b>'], ['*기울임*', '<i>기울임</i> (줄 안쪽에서만)'], ['__밑줄__', '<u>밑줄</u>'], ['~~취소선~~', '<s>취소선</s>'],
     ['==형광펜==', `<span style="${hl}">형광펜</span>`], ['||가리기||', '<span style="background:var(--ink);border-radius:3px;color:var(--ink)">가리기</span> 글자를 막대로 가려요']]),
@@ -4406,6 +4411,7 @@ SHEETS.fmt = (B, R) => {
   B.append(h('div', { class: 'sec-t' }, '입력에서 읽기'),
     row('마크다운', tog('opts.md')), h('p', { class: 'hint' }, '**굵게** ==형광펜== ~~취소선~~ __밑줄__ *기울임* ||가리기||, 줄 앞 # ## -# > ->가운데<-'),
     row('<br>(번역)', tog('opts.brTrans')), h('p', { class: 'hint' }, '원문<br>(번역) 형식으로 붙여 넣으면 괄호를 빼고 번역으로 읽어요. *(번역)* 처럼 감싸거나 다음 줄을 <br>(번역)으로 시작해도 돼요.'),
+    row('(번역) 줄', tog('opts.parTrans')), h('p', { class: 'hint' }, '대사나 지문 바로 아랫줄이 통째로 ( ) 로 감싸여 있으면 괄호를 빼고 번역으로 읽어요. 사이에 빈 줄이 있으면 따로 읽어요.'),
     row('번역 앞 —', tog('opts.emdash')), h('p', { class: 'hint' }, '번역 줄 맨 앞에 줄표(—)를 붙여요.'),
     row('지문 기울이기', tog('fmt.narrIt')), h('p', { class: 'hint' }, '지문을 모두 기울여요. 지문 안의 *기울임*은 따로 바뀌지 않고, 굵게 · 형광펜 같은 다른 서식은 그대로 돼요.'),
     row('문단 속 대사', h('span', { class: 'hint', style: { margin: 0, flex: 1 } }, '지문 속 " "만 대사 색'), tog('fmt.mixDia')),
@@ -7042,7 +7048,8 @@ function syncBase() {
 function peApply(k, main, tr) {
   const base = peBase(k), all = parse(S.src), p = all.find(x => x.key === base); if (!p || p.ln == null) return null;
   const L = peLines(), join = s => s.trim().replace(/[ \t]*\n[ \t]*/g, ' /n '), tl = new Set(p.tl || all.filter(x => peBase(x.key || '') === base).flatMap(x => x.tl || []));
-  const build = line => { const out = [], map = new Map(), T = tr == null ? null : tr.split('\n').map(s => s.trim()).filter(Boolean).map(s => '= ' + s); let done = T == null;
+  const par = tl.size && !/^=/.test(L[Math.min(...tl)].trim());   // (번역) 형식이면 그 형식 그대로
+  const build = line => { const out = [], map = new Map(), T = tr == null ? null : tr.split('\n').map(s => s.trim()).filter(Boolean).map(s => par ? '(' + s + ')' : '= ' + s); let done = T == null;
     L.forEach((s, i) => { if (T != null && tl.has(i)) { if (!done) { out.push(...T); done = true; } return; }
       map.set(i, out.length); out.push(i === p.ln ? line : s); if (i === p.ln && !tl.size && !done) { out.push(...T); done = true; } });
     return [out, map]; };
@@ -7083,7 +7090,7 @@ SHEETS.para = (B, R) => {
   if (!p || p.ln == null) { PE = null; B.append(h('p', { class: 'hint' }, '고칠 문단을 다시 눌러 주세요.')); return; }
   const ps = all.filter(x => peBase(x.key || '') === base), tl = ps.flatMap(x => x.tl || []), L = peLines(), nl = s => s.replace(/[ \t]*\/n(?![A-Za-z])[ \t]*/g, '\n');
   const area = (v, l, r) => { const t = h('textarea', { class: 'txt pe-t', rows: r, 'aria-label': l }); t.value = v; const fit = () => { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight + 2, 260) + 'px'; }; t.addEventListener('input', fit); requestAnimationFrame(fit); return t; };
-  const v0 = nl(L[p.ln].trim()), hasT = !ps.some(x => x.trans) || tl.length, t0 = hasT && !p.tok ? nl([...new Set(tl)].map(i => L[i].trim().replace(/^=\s*/, '')).join('\n')) : null;
+  const v0 = nl(L[p.ln].trim()), hasT = !ps.some(x => x.trans) || tl.length, t0 = hasT && !p.tok ? nl([...new Set(tl)].map(i => L[i].trim()).map(s => /^=/.test(s) ? s.replace(/^=\s*/, '') : parTr(s) || s).join('\n')) : null;
   Object.assign(PE, { v0, t0, ta: area(v0, '내용', 3), tt: t0 == null ? null : area(t0, '번역', 1) });
   B.append(PE.ta); if (PE.tt) { PE.tt.placeholder = '번역 (없으면 비워 두세요)'; B.append(PE.tt); }
   B.append(h('p', { class: 'hint' }, `이 문단만 바뀌어요.${S.meta[base] && S.meta[base].bub ? ' 말풍선 설정은 그대로예요.' : ''} 줄을 바꾸면 문단 안에서 줄이 바뀌어요.`));
