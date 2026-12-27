@@ -961,6 +961,11 @@ body.xm-on .dock{display:none!important}
 textarea.pe-t{flex:none;width:100%;box-sizing:border-box;font-size:16px;min-height:0;resize:none;margin-bottom:8px;overflow-y:auto}
 body.sheet-open .sheet.kb{padding-bottom:12px}
 
+/* 꾹 눌러 끌어서 순서 바꾸기 */
+.char-row .char-chip,.lk-strip .lk-cell{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.held{transform:scale(1.08);transition:transform .15s}.dragging{position:relative;z-index:5;transition:none;opacity:.92;filter:drop-shadow(0 5px 10px rgba(0,0,0,.22))}
+.sorting{scroll-behavior:auto;cursor:grabbing}
+
 </style>
 </head>
 <body>
@@ -1261,7 +1266,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-175';
+const APP_VER = 'p2d-176';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -4172,12 +4177,13 @@ SHEETS.bubble = (B) => {
   const cEdit = !!SHEET.tab.charEdit;
   B.append(h('div', { class: 'divider' }), h('div', { class: 'sec-t' }, '인물', h('button', { class: 'link-btn', onclick: () => { SHEET.tab.charEdit = !cEdit; reopen(); } }, cEdit ? '다 했어요' : '지우기')));
   if (!charById(SHEET.tab.char)) SHEET.tab.char = bub ? bub.char : S.chars[0].id;
-  const cr2 = h('div', { class: 'char-row' });
+  const cr2 = h('div', { class: 'char-row' }), cChips = [];
   S.chars.forEach(c => { const chip = h('button', { class: 'char-chip' + (c.id === SHEET.tab.char ? ' on' : ''), onclick: () => { if (cEdit) return; SHEET.tab.char = c.id; SHEET.tab.presetOpen = null; reopen(); }, html: faceHtml(c, 40) + `<span>${esc(c.name)}</span>` });
     if (cEdit) chip.append(h('span', { class: 'pdel', role: 'button', 'aria-label': c.name + ' 지우기', onclick: e => { e.stopPropagation(); delCharAsk(c); } }, '×'));
-    cr2.append(chip); });
+    cChips.push([chip, c]); cr2.append(chip); });
+  if (S.chars.length > 1) dragSort(cr2, cChips, L => { checkpoint(); S.chars = L; persist(); reopen(); });
   cr2.append(h('button', { class: 'char-chip add', onclick: () => { checkpoint(); const c = newChar('인물' + (S.chars.length + 1)); S.chars.push(c); SHEET.tab.char = c.id; persist(); reopen(); }, html: '<span class="plus">+</span><span>추가</span>' }));
-  B.append(cr2);
+  B.append(cr2); if (S.chars.length > 1) B.append(h('p', { class: 'hint' }, '꾹 눌러 끌면 순서가 바뀌어요. 아래 프리셋도 돼요.'));
   charEditor(B, charById(SHEET.tab.char));
   /* 테마 공통 */
   B.append(h('div', { class: 'divider' }), h('div', { class: 'sec-t' }, '모양'),
@@ -4191,7 +4197,7 @@ SHEETS.bubble = (B) => {
 const PRESET_KEYS = ['name', 'alias', 'diaColor', 'handle', 'av', 'bub', 'fg', 'nameColor', 'logColor', 'qbar', 'xmas', 'showName'];
 function presetRow(B, c) {
   const P = S.ui.presets || (S.ui.presets = []), edit = !!SHEET.tab.presetEdit;
-  const r = h('div', { class: 'char-row' });
+  const r = h('div', { class: 'char-row' }), chips = [];
   r.append(h('button', { class: 'char-chip add', onclick: () => { const p = { id: 'p' + uid() }; PRESET_KEYS.forEach(k => { if (c[k] !== undefined) p[k] = JSON.parse(JSON.stringify(c[k])); }); P.push(p); persist(); toast(`“${c.name}” 프리셋을 만들었어요`); reopen(); }, html: '<span class="plus">+</span><span>지금 인물 저장</span>' }));
   P.forEach(p => {
     const chip = h('button', { class: 'char-chip preset' + (edit && SHEET.tab.presetOpen === p.id ? ' on' : ''), onclick: () => {
@@ -4200,8 +4206,9 @@ function presetRow(B, c) {
         [['취소', null], ['적용', () => { checkpoint(); PRESET_KEYS.forEach(k => { if (p[k] !== undefined) c[k] = JSON.parse(JSON.stringify(p[k])); }); persist(); renderBoard(); toast(`“${p.name}” 적용`); reopen(); }, true]]); }, html: faceHtml(Object.assign({ side: c.side }, p), 40) + `<span>${esc(p.name)}</span>` });
     if (edit) chip.append(h('span', { class: 'pdel', role: 'button', 'aria-label': '프리셋 지우기', onclick: e => { e.stopPropagation(); S.ui.presets = P.filter(x => x !== p); if (SHEET.tab.presetOpen === p.id) SHEET.tab.presetOpen = null; _gcDirty = true; persist(); reopen(); } }, '×'));
     if (edit) chip.append(h('span', { class: 'pedit', 'aria-hidden': 'true' }, '✎'));
-    r.append(chip);
+    chips.push([chip, p]); r.append(chip);
   });
+  if (P.length > 1) dragSort(r, chips, L => { S.ui.presets = L; persist(); reopen(); });
   B.append(h('div', { class: 'sec-t' }, '프리셋', P.length ? h('button', { class: 'link-btn', onclick: () => { SHEET.tab.presetEdit = !edit; SHEET.tab.presetOpen = null; reopen(); } }, edit ? '다 했어요' : '편집') : h('small', null, '인물 모양을 저장해 두고 눌러서 적용')), r);
 }
 function charEditor(B, c) {
@@ -4537,6 +4544,33 @@ function longPress(el, onLong, ms = 450) { let tm = 0, x0 = 0, y0 = 0, fired = f
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => el.addEventListener(t, () => clearTimeout(tm)));
   el.addEventListener('click', e => { if (fired) { e.stopImmediatePropagation(); e.preventDefault(); fired = false; } }, true);
   el.addEventListener('contextmenu', e => { e.preventDefault(); clearTimeout(tm); onLong(e); }); return el; }
+/* 꾹 눌러 끌어서 순서 바꾸기 (옆으로 늘어선 줄). items: [[칸, 값], …], done(새 순서의 값들)
+   꾹 누르기 전에는 평소처럼 옆으로 넘기기 · 누르기가 된다. onHold가 있으면 꾹 눌렀을 때 먼저 부르고(메뉴), 그대로 끌면 메뉴를 닫고 옮긴다 */
+function dragSort(row, items, done, onHold) {
+  const val = new Map(items), els = () => [...row.children].filter(e => val.has(e));
+  let el = null, tm = 0, armed = false, moved = false, x = 0, x0 = 0, y0 = 0, grab = 0, raf = 0, eat = false;
+  const place = () => { const R = row.getBoundingClientRect(), at = e => e.offsetLeft - row.offsetLeft; let L = els(), i = L.indexOf(el);
+    const cx = x - R.left + row.scrollLeft - grab, mid = cx + el.offsetWidth / 2;
+    /* 끄는 칸은 그대로 두고 이웃을 반대편으로 옮긴다 (끄는 칸을 떼면 손가락을 놓친다) */
+    for (let n; (n = L[i + 1]) && mid > at(n) + n.offsetWidth / 2;) { row.insertBefore(n, el); L = els(); i = L.indexOf(el); }
+    for (let p; (p = L[i - 1]) && mid < at(p) + p.offsetWidth / 2;) { el.after(p); L = els(); i = L.indexOf(el); }
+    el.style.transform = `translateX(${cx - at(el)}px) scale(1.08)`; };
+  const tick = () => { if (!moved) return; const R = row.getBoundingClientRect(), d = x > R.right - 36 ? 7 : x < R.left + 36 ? -7 : 0; if (d) { row.scrollLeft += d; place(); } raf = requestAnimationFrame(tick); };
+  const end = ok => { clearTimeout(tm); cancelAnimationFrame(raf); if (!el) return; const e = el, m = moved, before = items.map(i => i[0]), now = els(); el = null; armed = moved = false; e.classList.remove('dragging', 'held'); e.style.transform = ''; row.classList.remove('sorting');
+    if (!m) return; const changed = now.some((n, i) => n !== before[i]); if (!changed) return;
+    if (!ok) { const tail = now[now.length - 1].nextSibling; before.forEach(b => row.insertBefore(b, tail)); return; }
+    /* 다시 그려도 넘겨 둔 자리 그대로 */
+    const ALL = '#sheetBody .char-row, #sheetBody .lk-strip', at = $$(ALL).indexOf(row), sl = row.scrollLeft; done(now.map(n => val.get(n))); const nr = $$(ALL)[at]; if (nr) nr.scrollLeft = sl; };
+  items.forEach(([e]) => e.addEventListener('pointerdown', ev => { if (ev.button || ev.target.closest('.pdel')) return; end(false); eat = false; el = e; x = x0 = ev.clientX; y0 = ev.clientY; const r = e.getBoundingClientRect(); grab = ev.clientX - r.left;
+    tm = setTimeout(() => { armed = eat = true; try { e.setPointerCapture(ev.pointerId); } catch (_) {} if (navigator.vibrate) navigator.vibrate(12); e.classList.add('held'); if (onHold) onHold(val.get(e), e); }, onHold ? 450 : 320); }));
+  row.addEventListener('pointermove', ev => { if (!el) return; x = ev.clientX; if (!armed) { if (Math.hypot(x - x0, ev.clientY - y0) > 8) end(false); return; }
+    if (!moved) { if (Math.abs(x - x0) < 8) return; moved = true; $$('.pop-menu').forEach(m => m.remove()); el.classList.add('dragging'); row.classList.add('sorting'); raf = requestAnimationFrame(tick); } place(); });
+  row.addEventListener('pointerup', () => end(true)); row.addEventListener('pointercancel', () => end(false));
+  row.addEventListener('touchmove', ev => { if (armed) ev.preventDefault(); }, { passive: false });
+  row.addEventListener('contextmenu', ev => { const e = [...val.keys()].find(k => k.contains(ev.target)); if (!e) return; ev.preventDefault(); if (onHold && !armed) { end(false); onHold(val.get(e), e); } });
+  row.addEventListener('dragstart', ev => ev.preventDefault());
+  row.addEventListener('click', ev => { if (eat) { eat = false; ev.stopPropagation(); ev.preventDefault(); } }, true);
+}
 function popMenu(anchor, items) { $$('.pop-menu').forEach(m => m.remove());
   const m = h('div', { class: 'pop-menu glass', role: 'menu' }, items.map(([l, fn, cls]) => h('button', { role: 'menuitem', class: cls || '', onclick: e => { e.stopPropagation(); m.remove(); fn(); } }, l)));
   document.body.append(m); const r = anchor.getBoundingClientRect(), mw = m.offsetWidth, mh = m.offsetHeight;
@@ -6122,16 +6156,17 @@ SHEETS.preset = (B) => {
   B.append(sl, dots);
   /* 내 프리셋 */
   const P = S.ui.looks || (S.ui.looks = []);
-  B.append(h('div', { class: 'divider' }), h('div', { class: 'sec-t' }, '내 프리셋', h('small', null, P.length ? '눌러서 적용 · 길게 눌러 이름 · 지우기' : '지금 꾸미기를 저장해 두고 다시 써요')));
-  const strip = h('div', { class: 'lk-strip' });
+  B.append(h('div', { class: 'divider' }), h('div', { class: 'sec-t' }, '내 프리셋', h('small', null, P.length ? '눌러서 적용 · 꾹 눌러 메뉴 · 끌어서 순서' : '지금 꾸미기를 저장해 두고 다시 써요')));
+  const strip = h('div', { class: 'lk-strip' }), cells = [], menus = new Map();
   strip.append(h('button', { class: 'lk-cell add', onclick: () => saveLook('') }, h('span', { class: 'lk-th' }, h('b', null, '＋'), h('small', null, '지금 꾸미기')), h('em', null, '저장')));
   P.forEach(p => { const c = h('button', { class: 'lk-cell', onclick: () => lookApply(p.look, `“${p.name}” 적용 — 되돌리기로 돌아가요`) }, lookThumb(p.look), h('em', null, p.name));
-    longPress(c, () => popMenu(c, [
+    cells.push([c, p]); menus.set(p, () => popMenu(c, [
       ['이름 바꾸기', () => { const n = prompt('프리셋 이름', p.name); if (n && n.trim()) { p.name = n.trim().slice(0, 16); persist(); reopen(); } }],
       ['내보내기 · 공유', () => exportLooks([p])],
       ['지금 꾸미기로 덮기', () => { p.look = lookPick(); persist(); toast(`“${p.name}”을 지금 꾸미기로 바꿨어요`); reopen(); }],
       ['지우기', () => { if (!confirm(`“${p.name}” 프리셋을 지울까요?`)) return; S.ui.looks = P.filter(x => x !== p); _gcDirty = true; persist(); reopen(); }, 'danger']]));
     strip.append(c); });
+  if (P.length) dragSort(strip, cells, L => { S.ui.looks = L; persist(); reopen(); }, p => menus.get(p)());
   B.append(strip, h('div', { class: 'btn-row' }, h('button', { class: 'btn-sm', onclick: importLooks }, '프리셋 가져오기'), P.length > 1 ? h('button', { class: 'btn-sm', onclick: () => exportLooks(P) }, `모두 내보내기 · ${P.length}`) : ''),
     h('p', { class: 'hint' }, '프리셋에는 글꼴 · 색 · 배경 · 판 · 템플릿(카드 색 · 그림자 · 귀 · 꼬리 · 띠) · 말풍선 모양이 들어가요. 글 · 주석 · 스티커는 그대로예요. 길게 눌러 하나씩 내보내 친구에게 보낼 수 있어요.'));
 };
