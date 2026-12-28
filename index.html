@@ -645,6 +645,8 @@ body.crop-open{overflow:hidden}
 .stk-cell.lift{transform:scale(1.12);box-shadow:0 6px 16px rgba(0,0,0,.18);z-index:2}
 .stk-strip.fav{min-height:62px}
 .pop-menu{position:fixed;z-index:120;display:flex;flex-direction:column;padding:4px;border-radius:12px;min-width:130px}
+.ly-mini.tight button,#lyMini.tight button{padding-left:7px;padding-right:7px;font-size:11.5px;letter-spacing:-.03em}#lyMini.tight .sep{margin-left:1px;margin-right:1px}
+.pop-menu.op-pop{background:var(--surf);flex-direction:row;align-items:center;gap:12px;box-sizing:border-box;padding:7px 14px;font-size:13px;color:var(--ink)}.op-pop>span{flex:none}
 .pop-menu button{height:38px;padding:0 14px;text-align:left;font-size:13px;color:var(--ink);border-radius:8px}
 .pop-menu button:active{background:var(--sunk)}.pop-menu button.danger{color:#C0392B}
 /* ★ 프리셋 */
@@ -1275,7 +1277,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-184';
+const APP_VER = 'p2d-185';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -2255,8 +2257,10 @@ const midOff = () => { const f = $('#flow'); return f ? rawBox(f) : { x: 0, y: 0
 function stkInner(st, htmlText) { if (!htmlText) return stkSvg(st); const m = stkModel(st), kx = st.w / m.vw, ky = st.h / m.vh;
   return `<svg viewBox="0 0 ${f1(m.vw)} ${f1(m.vh)}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true">${m.body}</svg>` +
     m.texts.map(t => `<span class="stk-tx" style="left:${f1(t.x * kx)}px;top:${f1((t.y - t.s * .86) * ky)}px;font:${t.w || 400} ${f1(t.s * ky)}px/1 ${esc(t.f)};color:${t.c};${t.a === 'middle' ? 'transform:translateX(-50%);' : t.a === 'end' ? 'transform:translateX(-100%);' : ''}${t.sh ? 'text-shadow:1px 2px 0 rgba(0,0,0,.18);' : ''}">${esc(t.t)}</span>`).join(''); }
+/* 스티커 전체 투명도: st.a (없으면 1) */
+const stkA = st => Math.max(.05, Math.min(1, st.a ?? 1));
 function stkHtml(st) { const m = stkModel(st), sh = st.t === 'bubble' ? 0 : (m.sh || 0), mid = inFlow(st), o = mid ? midOff() : { x: 0, y: 0 };
-  return `<div class="stk" data-id="${st.id}" style="left:${f1(st.x - st.w / 2 - o.x)}px;top:${f1(st.y - st.h / 2 - o.y)}px;width:${f1(st.w)}px;height:${f1(st.h)}px;transform:rotate(${f1(st.r || 0)}deg);${sh ? 'filter:' + stkShadowCss(sh) : ''}">${stkInner(st, mid)}</div>`; }
+  return `<div class="stk" data-id="${st.id}" style="left:${f1(st.x - st.w / 2 - o.x)}px;top:${f1(st.y - st.h / 2 - o.y)}px;width:${f1(st.w)}px;height:${f1(st.h)}px;transform:rotate(${f1(st.r || 0)}deg);${stkA(st) < 1 ? `opacity:${stkA(st)};` : ''}${sh ? 'filter:' + stkShadowCss(sh) : ''}">${stkInner(st, mid)}</div>`; }
 function renderStickers() {
   const below = $('#stkBelow'), above = $('#stkAbove'), f = $('#flow'); if (!below) return;
   const list = (S.stickers || []).filter(stkOnPage);
@@ -2275,9 +2279,11 @@ function placeSticker(st) { const el = $(`.stk[data-id="${st.id}"]`); if (!el) r
   if (st.t === 'shape' || st.t === 'tape' || st.t === 'polar' || inFlow(st)) el.innerHTML = stkInner(st, inFlow(st)); }
 
 /* 저장: 캔버스에 직접 그린다 (그림은 SVG → 이미지, 글자는 fillText) */
-async function drawStickers(cx, layer, SC) {
+async function drawStickers(cx0, layer, SC) {
   const list = (S.stickers || []).filter(s => stkOnPage(s) && !inFlow(s) && stkLayerOf(s) === layer);
   for (const st of list) {
+    /* 비치는 스티커는 다른 장에 다 그린 뒤 통째로 옅게 얹는다(그림자 · 글자가 겹쳐 비치지 않게) */
+    let cx = cx0, tmp = null; if (stkA(st) < 1) { tmp = document.createElement('canvas'); tmp.width = cx0.canvas.width; tmp.height = cx0.canvas.height; cx = tmp.getContext('2d'); }
     const m = stkModel(st), w = st.w * SC, hh = st.h * SC;
     for (const t of m.texts) { try { await document.fonts.load(`${t.w || 400} ${t.s * 4}px ${t.f}`, t.t); } catch (_) {} }
     cx.save(); cx.translate(st.x * SC, st.y * SC); cx.rotate((st.r || 0) * Math.PI / 180);
@@ -2297,6 +2303,7 @@ async function drawStickers(cx, layer, SC) {
       if (t.sh) { cx.shadowColor = 'rgba(0,0,0,.18)'; cx.shadowOffsetX = w / m.vw; cx.shadowOffsetY = 2 * hh / m.vh; }
       cx.fillText(t.t, t.x, t.y); cx.shadowColor = 'transparent'; }
     cx.restore();
+    if (tmp) { cx0.save(); cx0.globalAlpha = stkA(st); cx0.drawImage(tmp, 0, 0); cx0.restore(); tmp.width = tmp.height = 0; }
   }
 }
 /* 스티커가 쓰는 이미지 id (정리 · 백업에서 지우지 않도록) */
@@ -5724,10 +5731,12 @@ function drawLySel() {
   else { const st = stkById(s.id); if (!st) return;
     if (['bubble', 'shape', 'tape', 'polar', 'player', 'pager', 'script'].includes(st.t)) B('편집', () => editSticker(st));
     if (st.t === 'img') B('자르기', () => recropSticker(st));
+    if (st.t !== 'shape' && st.t !== 'tape') B('투명도', () => opPop(mini, st));   // 도형 · 테이프는 편집에 따로 있다
     B(layerName(stkLayerOf(st)) + ' ▾', () => { const Ls = layerList(), n = Ls[(Ls.indexOf(stkLayerOf(st)) + 1) % Ls.length]; checkpoint(); setStkLayer(st, n); afterLy(true); toast('놓는 위치: ' + layerName(n)); });
     SEP(); B('맨 앞', () => { checkpoint(); S.stickers = S.stickers.filter(x => x !== st).concat(st); afterLy(true); });
     B('복제', () => { checkpoint(); const c = JSON.parse(JSON.stringify(st)); c.id = 'k' + uid(); c.x += 14; c.y += 14; S.stickers.push(c); LY.sel = { t: 'stk', id: c.id }; afterLy(true); });
     B('삭제', () => { checkpoint(); S.stickers = S.stickers.filter(x => x !== st); LY.sel = null; afterLy(true); }, 'danger'); }
+  mini.classList.remove('tight'); if (mini.scrollWidth > mini.clientWidth + 1) mini.classList.add('tight');   // 버튼이 많아 넘치면 간격을 줄여 '삭제'까지 한 줄에
   lyDrawMulti();
   const r = box.getBoundingClientRect(), mw = mini.offsetWidth || 220, mh = mini.offsetHeight || 42, hb = $('#lyHead').getBoundingClientRect().bottom;
   /* 도구줄은 고른 것과 겹치지 않게: 주석처럼 작은 건 아래, 나머지는 위 (자리가 없으면 반대쪽) */
@@ -5737,6 +5746,13 @@ function drawLySel() {
   const top = s.t === 'note' ? (below + mh <= room ? below : above) : above >= hb + 4 ? above : below + mh <= room ? below : room - mh;
   mini.style.left = Math.max(8, Math.min(innerWidth - mw - 8, r.left + r.width / 2 - mw / 2)) + 'px'; mini.style.top = Math.max(hb + 4, Math.min(room - mh, top)) + 'px';
 }
+/* 투명도 막대: 도구줄 자리에 띄우고, 끄는 동안 판에서 바로 보인다 */
+function opPop(anchor, st) { $$('.pop-menu').forEach(m => m.remove());
+  const m = h('div', { class: 'pop-menu glass op-pop', role: 'group', 'aria-label': '투명도' }, h('span', null, '투명도'),
+    rngS(stkA(st), .1, 1, .05, v => { checkpoint(true); if (v >= 1) delete st.a; else st.a = v; const el = $(`.stk[data-id="${st.id}"]`); if (el) el.style.opacity = v >= 1 ? '' : v; persist(); }, pct));
+  m.querySelector('input').setAttribute('aria-label', '투명도'); document.body.append(m); const r = anchor.getBoundingClientRect();
+  m.style.width = Math.max(r.width, Math.min(300, innerWidth - 16)) + 'px'; m.style.height = r.height + 'px'; m.style.left = Math.max(8, Math.min(innerWidth - m.offsetWidth - 8, r.left + r.width / 2 - m.offsetWidth / 2)) + 'px'; m.style.top = r.top + (r.height - m.offsetHeight) / 2 + 'px';
+  setTimeout(() => document.addEventListener('pointerdown', function off(ev) { if (!m.contains(ev.target)) { m.remove(); document.removeEventListener('pointerdown', off, true); } }, true), 0); }
 function lyDrawMulti() { const w = $('#lyMulti'); if (!w) return; w.innerHTML = ''; w.style.setProperty('--hk', 1 / BOARD_SCALE);
   (LY.multi || []).forEach(m => { const g = selGeoOne(m); if (!g) return; const d = document.createElement('div'); d.className = 'ly-mbox'; Object.assign(d.style, { left: f1(g.cx - g.w / 2) + 'px', top: f1(g.cy - g.h / 2) + 'px', width: f1(g.w) + 'px', height: f1(g.h) + 'px', transform: `rotate(${f1(g.r)}deg)` }); w.append(d); }); }
 function lyStartMulti() { const s = LY.sel; LY.multi = s ? (s.t === 'G' ? gItems(gById(s.id)).map(m => ({ ...m })) : [{ ...s }]) : []; drawLySel(); toast('함께 묶을 것들을 눌러 고르세요'); }
