@@ -1275,7 +1275,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-183';
+const APP_VER = 'p2d-184';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -5433,6 +5433,8 @@ async function captureBoard(h2c) {
     e.style.display = 'block'; e.style.webkitLineClamp = 'none'; e.style.boxSizing = 'border-box'; e.style.height = hh.toFixed(3) + 'px'; e.style.maxHeight = hh.toFixed(3) + 'px'; e.style.overflow = 'hidden'; });
   await raf2();
   const fzHTML = F().innerHTML, fzH = F().getBoundingClientRect().height, fzText = F().textContent.replace(/\s+/g, '');
+  /* 사진 · HTML 그림만 있는 장: 맞출 글자가 없으니 어긋날 것도 없다(안내를 띄우지 않는다) */
+  const none = ![...F().querySelectorAll(UNIT_SEL)].some(p => { const w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT, null); let n; while (n = w.nextNode()) if (/[^\s\u200B-\u200D\u2060\uFEFF]/.test(n.textContent) && !n.parentElement.closest('svg')) return true; return false; });
   const U = unitH(), offH = () => Math.abs(F().getBoundingClientRect().height - fzH) > 1, offT = () => F().textContent.replace(/\s+/g, '') !== fzText; let part = 0, why = '';
   const restore = async () => { F().innerHTML = fzHTML; F().style.letterSpacing = ''; F().style.wordSpacing = ''; await raf2(); U.splice(0, U.length, ...unitH()); };
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -5450,7 +5452,7 @@ async function captureBoard(h2c) {
   if (!frozen) { await restore(); freezeLineBreaks(); await raf2(); }
   try { evenDots(); await raf2(); } catch (e) { console.warn('evenDots', e); DOT_LOG.err = String(e && e.message || e); }
   try { document.fonts && document.fonts.removeEventListener('loadingdone', onDone); } catch (_) {}
-  const diag = { dots: DOT_LOG, frozen, part, why, overflow: +overflow.toFixed(3), lateFont }; console.log('[DARLOG] 정밀맞춤', diag);
+  const diag = { dots: DOT_LOG, none, frozen, part, why, overflow: +overflow.toFixed(3), lateFont }; console.log('[DARLOG] 정밀맞춤', diag);
   /* 프사 사진: 저장 크기에 딱 맞춰 계단식으로 미리 줄인다 */
   for (const im of F().querySelectorAll('.av-img')) { const px = Math.max(16, Math.round(im.offsetWidth * SC));
     try { const cv = await cropImage(im.src, {}, px); im.src = cv.toDataURL('image/png'); await im.decode().catch(() => {}); } catch (_) {} }
@@ -5596,7 +5598,7 @@ SHEETS.saveAsk = (B) => {
   B.append(h('p', { class: 'hint', style: { margin: '0' } }, `이 글은 ${PAGE.count}장이에요.`),
     h('div', { class: 'btn-row' }, h('button', { class: 'btn-primary', onclick: () => exportImage('all') }, `${PAGE.count}장 모두 저장`), h('button', { class: 'btn-ghost', onclick: () => exportImage('one') }, `이 장만 (${PAGE.cur + 1}장)`)));
 };
-const exportBad = g => !!g && (!g.frozen || g.overflow > 0.15 || g.lateFont || !!(g.dots && g.dots.err));
+const exportBad = g => !!g && !g.none && (!g.frozen || g.overflow > 0.15 || g.lateFont || !!(g.dots && g.dots.err));
 SHEETS.save = (B) => {
   const L = LAST_EXPORT || []; if (!L.length) { B.append(h('p', { class: 'hint' }, '아직 저장한 이미지가 없어요.')); return; }
   if (L.length === 1) B.append(h('img', { class: 'result-img', src: L[0].url, alt: '저장한 발췌 이미지' }), h('p', { class: 'hint', style: { textAlign: 'center' } }, `${L[0].w} × ${L[0].h}px · 이미지를 길게 눌러 사진에 저장할 수도 있어요`));
