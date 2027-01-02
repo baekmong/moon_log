@@ -438,7 +438,7 @@ textarea.txt{height:auto;min-height:64px;padding:9px 12px;resize:vertical;line-h
 .pk-row{display:flex;align-items:center;gap:10px}
 .pk-row>span{flex:0 0 56px;font-size:11px;color:var(--sub)}
 .pk-sws{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1}
-.pk-sws .sw{width:26px;height:26px}
+.pk-sws .sw{width:26px;height:26px}.pk-sws{min-height:26px;align-items:center}.picker .sw{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .pk-grid-wrap{display:flex;flex-direction:column;gap:6px}
 .pk-grid-wrap>span{font-size:11px;color:var(--sub)}
 .pk-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
@@ -1116,6 +1116,7 @@ body.sheet-open .sheet.kb{padding-bottom:12px}
     </div>
     <div class="pk-row"><span>최근</span><div id="pkRecent" class="pk-sws"></div></div>
     <div class="pk-row"><span>달 팔레트</span><div id="pkPal" class="pk-sws"></div></div>
+    <div class="pk-row"><span>즐겨찾기</span><div id="pkFav" class="pk-sws"></div></div>
     <div class="pk-grid-wrap"><span>기본 팔레트</span><div id="pkGrid" class="pk-grid"></div></div>
     <div class="pk-foot"><button class="btn-ghost" id="pkCancel">취소</button><button class="btn-primary" id="pkOk">확인</button></div>
   </div>
@@ -1281,7 +1282,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-188';
+const APP_VER = 'p2d-189';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -1315,7 +1316,7 @@ const DEFAULT = {
   stickers: [], groups: [],
   tpl: { id: 'none', bezel: 'black', pc: '#161616', cardC: '#F8F8F6', feedC: '#FFFFFF', op: 1, fit: '', fill: true, av: null, ring: true, capMore: false, cmOn: false, cm: [{ n: '', t: '' }], shd: { on: true, a: .35, ang: 180, dist: 4, sc: '#000000' }, ani: { ear: 'none', tail: 'none', band: 'none' }, g: { m: 50, pad: 35, w: 1, h: 'auto' }, tx: { day: '오늘', time: '오후 8:15', name: '달', uid: '@moon · 2시간', n1: '3', n2: '12', n3: '128', fid: 'moon.log', lk: '128', cmt: '', shr: '', cap: '', song: '', artist: '' } },
   card: { kind: 'none', c: '#FBFBF9', ani: { ear: 'none', tail: 'none', band: 'none' }, sh: true, a: .45, ang: 135, dist: 10, sc: '#000000', g: { m: 28, pad: 24, w: 1, h: 'auto' } },
-  ui: { theme: 'system', anim: true, favFonts: [], recent: [], lastChar: null, presets: [], looks: [], noFmtWarn: false, docId: null, lastBackup: null, intro: false, seenIntro: false, upSeen: null, myStk: [], recentStk: [], favStk: [], stkOpt: {}, fold: {} },
+  ui: { theme: 'system', anim: true, favFonts: [], recent: [], favCol: [], lastChar: null, presets: [], looks: [], noFmtWarn: false, docId: null, lastBackup: null, intro: false, seenIntro: false, upSeen: null, myStk: [], recentStk: [], favStk: [], stkOpt: {}, fold: {} },
 };
 let S = deepMerge(DEFAULT, {});
 let IMG = {};
@@ -3851,7 +3852,7 @@ function txt(path, ph, o = {}) {
 }
 const PAL_V1 = ['#FFFFFF','#F2F2F2','#D9D9D9','#BFBFBF','#999999','#666666','#404040','#1A1A1A','#000000','#B3B3B3','#FBD3D3','#FCE3C9','#FBF3C4','#E4F3C9','#CDEFD6','#C9EEF0','#CFE0FB','#D9D2F7','#F0D4F2','#F7D7E6','#F49B9B','#F5BE84','#F0DC72','#BFE08A','#8FD8A8','#82CFD6','#8FB6F0','#A99CE6','#D89BE0','#E89CBE'];
 const HL_PASTEL = ['#FFF3A8','#FFD6C4','#C8F2D4','#C4E4FB','#E5D2F7','#FBD3E2'], HL_MUTED = ['#D4C77A','#D1A78C','#9CC4A6','#90A8C2','#B09CC2','#C29CAC'];
-const PAL = ['#151515', '#FCFCFA', '#B08A33', '#8FA7C9', '#D3C9B4', '#B3202A', '#2E6B4A', '#F5E2B8'];
+const PAL = ['#151515', '#FCFCFA', '#B08A33', '#8FA7C9', '#D3C9B4', '#B3202A', '#2E6B4A', '#F5E2B8', '#F1EEDD'];
 /* 색 칸: 경로 값(null이면 자동) */
 const PIPETTE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5l4 4M17 3l4 4-2.5 2.5-4-4z"/><path d="M14.5 5.5L5 15v4h4l9.5-9.5"/></svg>';
 function customSw(cur, on) { const b = h('button', { class: 'sw sw-custom' + (on ? ' on' : ''), style: { '--cur': cur || 'transparent', color: cur && lum(cur) > 0.45 ? '#151515' : '#FFFFFF' }, 'aria-label': '색 직접 고르기', html: '<i></i>' + PIPETTE }); b.setCur = c => { b.style.setProperty('--cur', c); b.style.color = lum(c) > 0.45 ? '#151515' : '#FFFFFF'; }; return b; }
@@ -4989,13 +4990,25 @@ function hsv2rgb(h, s, v) { const c = v * s, x = c * (1 - Math.abs((h / 60) % 2 
   [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
   return [(r + m) * 255, (g + m) * 255, (b + m) * 255]; }
 function pkHex() { return rgb2hex(...hsv2rgb(PK.h, PK.s, PK.v)); }
+/* 즐겨찾기 색 (S.ui.favCol): 최근 · 팔레트에서 꾹 누르면 담고, 즐겨찾기에서 꾹 누르면 뺀다 */
+let _pkHold = 0;
+function pkSwatch(c, fav) { return longPress(h('button', { class: 'sw', style: { background: c }, 'aria-label': c, onclick: () => pkSet(c) }), () => {
+  const t = Date.now(); if (t - _pkHold < 900) return; _pkHold = t;   // 안드로이드는 꾹 누르면 메뉴 신호가 한 번 더 온다
+  const L = S.ui.favCol || (S.ui.favCol = []), C = c.toUpperCase(), i = L.indexOf(C);
+  if (fav) { if (i >= 0) L.splice(i, 1); toast(`${C} 즐겨찾기에서 뺐어요`); }
+  else if (i >= 0) { toast('이미 즐겨찾기에 있어요'); return; }
+  else { L.unshift(C); if (L.length > 40) L.length = 40; toast(`${C} 즐겨찾기에 담았어요`); }
+  persist(); pkFavs(); if (!fav) $('#pkFav').scrollLeft = 0; }); }
+function pkFavs() { const b = $('#pkFav'), L = S.ui.favCol || []; b.innerHTML = ''; L.forEach(c => b.append(pkSwatch(c, true)));
+  if (!L.length) b.append(h('span', { class: 'hint', style: { margin: 0 } }, '최근이나 팔레트의 색을 꾹 누르면 담겨요')); }
 function openPicker(init, live, done) {
   PK.init = init || '#000000'; PK.live = live; PK.done = done;
   [PK.h, PK.s, PK.v] = rgb2hsv(...hex2rgb(PK.init));
   $('#picker').hidden = false; pkDrawSV(); pkUpdate(false);
   const rec = $('#pkRecent'); rec.innerHTML = '';
-  (S.ui.recent || []).forEach(c => rec.append(h('button', { class: 'sw', style: { background: c }, 'aria-label': c, onclick: () => pkSet(c) })));
+  (S.ui.recent || []).forEach(c => rec.append(pkSwatch(c)));
   if (!S.ui.recent.length) rec.append(h('span', { class: 'hint', style: { margin: 0 } }, '아직 없어요'));
+  pkFavs();
 }
 function pkSet(hex) { [PK.h, PK.s, PK.v] = rgb2hsv(...hex2rgb(hex)); pkDrawSV(); pkUpdate(true); }
 function pkDrawSV() {
@@ -5027,8 +5040,8 @@ function bindPicker() {
   drag($('#pkHue'), e => { const r = $('#pkHue').getBoundingClientRect(); PK.h = Math.max(0, Math.min(359.9, (e.clientX - r.left) / r.width * 360)); pkDrawSV(); pkUpdate(true); });
   $('#pkHex').addEventListener('input', e => { const v = e.target.value.trim(); if (/^#?[0-9a-f]{6}$/i.test(v)) pkSet(v[0] === '#' ? v : '#' + v); });
   ['#pkR', '#pkG', '#pkB'].forEach(id => $(id).addEventListener('input', () => { const v = ['#pkR', '#pkG', '#pkB'].map(i => Math.max(0, Math.min(255, +$(i).value || 0))); [PK.h, PK.s, PK.v] = rgb2hsv(...v); pkDrawSV(); pkUpdate(true); }));
-  const grid = $('#pkGrid'); PAL_V1.forEach(c => grid.append(h('button', { class: 'sw', style: { background: c }, 'aria-label': c, onclick: () => pkSet(c) })));
-  const pal = $('#pkPal'); PAL.concat(['#FFFFFF', '#000000']).forEach(c => pal.append(h('button', { class: 'sw', style: { background: c }, 'aria-label': c, onclick: () => pkSet(c) })));
+  const grid = $('#pkGrid'); PAL_V1.forEach(c => grid.append(pkSwatch(c)));
+  const pal = $('#pkPal'); PAL.concat(['#FFFFFF', '#000000']).forEach(c => pal.append(pkSwatch(c)));
   $('#pkOk').onclick = () => pkClose(true); $('#pkCancel').onclick = () => pkClose(false); $('#pkClose').onclick = () => pkClose(false);
   $('#picker').addEventListener('click', e => { if (e.target.id === 'picker') pkClose(true); });
 }
@@ -6120,7 +6133,7 @@ async function exportBackup(ids) {   // ids: 고른 글만 (없으면 전체 + �
   const myStk = part ? [] : S.ui.myStk || [], favStk = part ? [] : S.ui.favStk || [];
   const refs = new Set([...docs.flatMap(d => d.refs || []), ...(part ? [] : docRefs(S)), ...(part ? [] : S.ui.presets || []).flatMap(p => [p.av.img, p.av.src]), ...myStk.flatMap(m => [m.id, m.src]), ...favStk.flatMap(r => stkRefs({ stickers: [r] })), ...(part ? [] : S.ui.looks || []).flatMap(p => lookRefs(p.look))].filter(Boolean));
   const images = {}; refs.forEach(k => { if (IMG[k]) images[k] = IMG[k]; });
-  const data = { app: 'darlog', v: 2, exported: Date.now(), docs, images, presets: part ? [] : S.ui.presets || [], pfold: part ? [] : S.ui.pfold || [], myStk, favStk, looks: part ? [] : S.ui.looks || [] };
+  const data = { app: 'darlog', v: 2, exported: Date.now(), docs, images, presets: part ? [] : S.ui.presets || [], pfold: part ? [] : S.ui.pfold || [], myStk, favStk, favCol: part ? [] : S.ui.favCol || [], looks: part ? [] : S.ui.looks || [] };
   const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
   const d = new Date(), p2 = n => String(n).padStart(2, '0'), ymd = `${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}`, safe = t => String(t || '글').replace(/[^\p{L}\p{N} _.-]/gu, '').trim().slice(0, 20) || '글';
   const name = !part ? `darlog_backup_${ymd}.json` : docs.length === 1 ? `darlog_${safe(docs[0].title)}_${ymd}.json` : `darlog_backup_${docs.length}개_${ymd}.json`;
@@ -6146,6 +6159,7 @@ async function importBackup() {
   const P = S.ui.presets || (S.ui.presets = []); for (const p of (data.presets || [])) if (!P.some(x => x.id === p.id)) P.push(p);
   const M = S.ui.myStk || (S.ui.myStk = []); let ms = 0; for (const m of (data.myStk || [])) if (m && m.id && !M.some(x => x.id === m.id)) { M.push(m); ms++; }
   const LKS = S.ui.looks || (S.ui.looks = []); for (const p of (data.looks || [])) if (p && !LKS.some(x => x.id === p.id)) LKS.push(p);
+  const FC = S.ui.favCol || (S.ui.favCol = []); for (const c of (data.favCol || [])) if (/^#[0-9A-F]{6}$/i.test(c) && !FC.includes(c.toUpperCase())) FC.push(c.toUpperCase());
   const FV = S.ui.favStk || (S.ui.favStk = []); for (const r of (data.favStk || [])) if (r && !FV.some(x => JSON.stringify([x.t, x.o]) === JSON.stringify([r.t, r.o]))) FV.push(r);
   persist(); toast(`새 글 ${added}개 · 바뀐 글 ${updated}개${ms ? ` · 내 스티커 ${ms}개` : ''}를 불러왔어요`); reopen();
 }
