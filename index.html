@@ -273,7 +273,9 @@ body.multi .pp.narr,body.multi .ttl-block,body.multi .note-block{opacity:.35}
 .pp.picked .pick{background:var(--gold);border-color:var(--gold)}
 .pp.picked .pick::after{content:"";width:8px;height:4px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
 .pp.tapsel{outline:1.5px solid var(--gold);outline-offset:3px;border-radius:4px}
-body.exporting .pp.tapsel{outline:0}
+/* 판 너비 그림: 글 칸이 아니라 그림 안쪽에 두른다 (판 밖은 잘려서 안 보인다) */
+.pp.tapsel:has(.tok-img.bleed){outline:0}.pp.tapsel .tok-img.bleed{outline:2px solid var(--gold);outline-offset:-3px}
+body.exporting .pp.tapsel,body.exporting .pp.tapsel .tok-img.bleed{outline:0}
 
 /* 독 · 도구줄 */
 .dock{position:fixed;z-index:20;left:12px;right:12px;bottom:calc(12px + var(--safe-b));border-radius:18px;display:none;overflow-x:auto;scrollbar-width:none;padding:6px 4px}
@@ -1279,7 +1281,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-187';
+const APP_VER = 'p2d-188';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
