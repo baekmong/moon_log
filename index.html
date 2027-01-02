@@ -907,9 +907,10 @@ body.xm-on .dock{display:none!important}
 .hx-btn{position:absolute;left:14px;bottom:14px;z-index:2;height:36px;padding:0 14px;border-radius:12px;background:var(--sunk);color:var(--ink);font-size:12.5px;font-weight:600}.hx-btn span{font-family:ui-monospace,Menlo,monospace;margin-right:7px;color:var(--sub)}
 #src{padding-bottom:64px}
 .hx-code{font:400 11.5px/1.6 ui-monospace,Menlo,monospace!important;resize:none!important;flex:none;padding:12px 14px!important;height:auto!important;min-height:112px}
-.hx-pv{border-radius:14px;padding:16px;box-shadow:inset 0 0 0 1px var(--line);min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;flex:none;transition:opacity .15s}.hx-pv.busy{opacity:.5}.hx-pv img{display:block;height:auto}.hx-pv .hint{color:#66665F;text-align:center;margin:0}
+.hx-pv{border-radius:14px;padding:16px;box-shadow:inset 0 0 0 1px var(--line);min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;flex:none;transition:opacity .15s}.hx-pv.busy{opacity:.5}.hx-pv img{display:block;height:auto}.hx-pv{overflow:hidden}.hx-pv img.wide{width:calc(100% + 32px);max-width:none;margin:0 -16px}.hx-pv .hint{color:#66665F;text-align:center;margin:0}
 #sheet[data-cur="html"] #sheetClose{display:none}
 .tok-img.tok-html{border-radius:0}
+.tok-img.bleed{max-width:none!important;border-radius:0}#flow .bubp.tok-photo:has(.bleed) :is(.bub-face,.bub-name,.bub-meta){display:none}   /* 판 너비 */
 .pp.al-center .tok-img,.pp.al-center .tok-ph{margin-left:auto;margin-right:auto}.pp.al-right .tok-img,.pp.al-right .tok-ph{margin-left:auto;margin-right:0}.pp.al-left .tok-img,.pp.al-left .tok-ph{margin-left:0;margin-right:auto}
 .hx-x{width:36px;height:36px;border-radius:50%;color:var(--sub);display:grid;place-items:center;padding:0;flex:none}.hx-x svg{width:18px;height:18px}
 #sheet[data-cur="html"] .sheet-head-r{align-items:center}
@@ -1278,7 +1279,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-186';
+const APP_VER = 'p2d-187';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -2586,7 +2587,7 @@ function frameLayout() {
     if (F.dev) { const [, , cw, chh] = F.crop, [sx, sy, sw, sh] = devSlot(sp.kind, sp.o), [cx0, cy0] = F.crop; let k = aw * g.w / cw; if (chh * k > ah) k = ah / chh;
       const X = R.x + (R.w - cw * k) / 2, Y = R.y + (R.h - chh * k) / 2, pin = Math.min(pad, sw * k / 4);
       plan.push({ sp, X, Y, Wf: cw * k, Hf: chh * k, k, fixed: true });
-      R = { x: X + (sx - cx0) * k + pin, y: Y + (sy - cy0) * k + pin, w: sw * k - 2 * pin, h: sh * k - 2 * pin, fixed: true }; continue; }
+      R = { x: X + (sx - cx0) * k + pin, y: Y + (sy - cy0) * k + pin, w: sw * k - 2 * pin, h: sh * k - 2 * pin, fixed: true, pin }; continue; }
     const Wf = aw * g.w, u = Wf / 143, hd = F.hdr(u, sp.o), ft = F.ftr(u, sp.o), pl = F.padL ? Math.max(pad * .6, F.padL(u)) : pad, X = R.x + (R.w - Wf) / 2;
     if (g.h === 'auto') { plan.push({ sp, X, Wf, u, auto: true, hd, ft, pad, m });
       R = { x: X + pl, y: R.y + m + hd + pad, w: Wf - pl - pad, h: ah - hd - ft - 2 * pad, fixed: R.fixed }; }
@@ -3060,12 +3061,18 @@ const TOK_PHONE = tokSvg(TOK_PH_P), TOK_VIDEO = tokSvg(TOK_VI_P);
 const TOK_DIAL = tokSvg(TOK_PH_P + TOK_ARR('M15 3h6v6M21 3l-6.5 6.5'));            // 거는 중 ↗
 const TOK_VDIAL = tokSvg(TOK_VI_P + TOK_ARR('M17 1.5h5.5V7M22.5 1.5l-5 5'));
 const TOK_MISS = tokSvg(TOK_PH_P + TOK_ARR('M14.5 3.5l3.2 3.2 3.8-3.8M14.5 3.5v3.4M14.5 3.5h3.4'));   // 부재중 ↙
+/* 판 너비(bleed): 본문 여백을 넘어 판 양 끝까지. 카드 · 피드 같은 틀이 있으면 틀 양 끝, 휴대폰 화면 틀이면 화면 안쪽까지 */
+function bleedBox() { const W = S.board.width, P = FL && FL.plan.length ? FL.plan[FL.plan.length - 1] : null; if (!P) return { x: -1, w: W + 2 };
+  if (P.sp.kind === 'phone') return { x: P.X + (SCR.x - FRAMES.phone.crop[0]) * P.k, w: SCR.w * P.k };
+  return FRAMES[P.sp.kind].dev ? { x: FL.R.x - (FL.R.pin || 0), w: FL.R.w + 2 * (FL.R.pin || 0) } : { x: P.X, w: P.Wf }; }
+function bleedFit() { const L = $$('#flow .tok-img.bleed'); if (!L.length) return; const B = bleedBox();
+  L.forEach(im => { im.style.width = f1(B.w) + 'px'; im.style.marginLeft = '0px'; im.style.marginRight = f1(-B.w) + 'px'; im.style.marginLeft = f1(B.x - rawBox(im).x) + 'px'; }); }
 function tokenHtml(p, m) {
   const t = p.tok.t, v = esc(p.tok.v || '');
-  if (t === 'html') { const X = S.htmls[p.tok.v], src = X && X.img && IMG[X.img]; return src ? `<img class="tok-img tok-html" src="${src}" alt="" draggable="false" style="width:${X.pct || 100}%">` : '<span class="tok-ph">눌러서 HTML 넣기</span>'; }
+  if (t === 'html') { const X = S.htmls[p.tok.v], src = X && X.img && IMG[X.img]; return src ? `<img class="tok-img tok-html${X.bleed ? ' bleed' : ''}" src="${src}" alt="" draggable="false" style="width:${X.pct || 100}%">` : '<span class="tok-ph">눌러서 HTML 넣기</span>'; }
   if (t === 'photo') { const ph = m && m.ph, src = ph && ph.img && IMG[ph.img];
     /* 크기: pct(본문 너비 대비 %, 말풍선 최대 너비를 넘어 본문 끝까지) · 예전 글은 w(em) */
-    return src ? (ph.pct ? `<img class="tok-img ph-pct" src="${src}" alt="" draggable="false" style="width:${ph.pct}%">` : `<img class="tok-img" src="${src}" alt="" draggable="false" style="width:${(ph.w || 10).toFixed(2)}em">`) : '<span class="tok-ph">눌러서 사진 넣기</span>'; }
+    return src ? (ph.bleed ? `<img class="tok-img ph-pct bleed" src="${src}" alt="" draggable="false" style="width:100%">` : ph.pct ? `<img class="tok-img ph-pct" src="${src}" alt="" draggable="false" style="width:${ph.pct}%">` : `<img class="tok-img" src="${src}" alt="" draggable="false" style="width:${(ph.w || 10).toFixed(2)}em">`) : '<span class="tok-ph">눌러서 사진 넣기</span>'; }
   if (t === 'typing') return '<span class="tok-dots"><i></i><i></i><i></i></span>';
   /* 아이콘만 (뒤에 쓴 글이 있으면 아래에): 연결 중 ↗ · 부재중 ↙(빨강 / 부재중2는 글자색) · 통화 시간 */
   const ic = { dial: TOK_DIAL, vdial: TOK_VDIAL, missed: TOK_MISS, missed2: TOK_MISS, video: TOK_VIDEO }[t] || TOK_PHONE;
@@ -3139,7 +3146,8 @@ function pageHtml(list, pi, pc, measure) {
     if (!bub) { prevChar = null; prevTh = null; const ps = paraStyle(p, m);
       /* 인물을 안 정한 사진 · 서식 말풍선: 프사가 보이는 스타일이면 말풍선 줄(프사 옆)에 맞춰 들여쓴다 */
       const st0 = APP_COL[B.style] ? B.style : null, avOn = B.theme === 'msg' && (st0 ? (st0 === 'kakao' || st0 === 'line') : B.showAv !== false);
-      const ind = p.tok && p.tok.t !== 'html' && ps.align !== 'center' && ps.align !== 'right' && avOn ? ` style="padding-left:calc(${B.avSize || 24}px + .8em)"` : '';
+      const fullPh = p.tok && p.tok.t === 'photo' && m && m.ph && m.ph.img && m.ph.pct === 100;   // 본문 너비 사진은 들여쓰지 않는다
+      const ind = p.tok && p.tok.t !== 'html' && !fullPh && ps.align !== 'center' && ps.align !== 'right' && avOn ? ` style="padding-left:calc(${B.avSize || 24}px + .8em)"` : '';
       html += `<div class="pp ${p.kind}${p.mix && S.fmt.mixDia !== false ? ' mix' : ''}${ps.quote ? ' mdq' : ''}${alCls(ps)}" data-k="${esc(p.key)}"${ind}><span class="pick" contenteditable="false"></span>${paraBodyHtml(p, m)}</div>`; return; }
     const th = bub.theme || B.theme;   // 말풍선마다 모양을 따로 고를 수 있다
     const ST = th === 'msg' && APP_COL[B.style] ? B.style : null;   // 앱 스타일이면 묶음 · 색 · 프사를 앱처럼
@@ -3262,7 +3270,7 @@ function renderBoard() {
   setTimeout(askNames, 300);
   updatePager();
   fitBoard();
-  renderTpl(); applySlotInk(); fitTpl(); imsShapes(); renderCard(); fitBoard(); applyLayoutXf(); hlFit(); renderStickers(); if (LY.on) drawLySel();
+  bleedFit(); renderTpl(); applySlotInk(); fitTpl(); bleedFit(); imsShapes(); renderCard(); fitBoard(); applyLayoutXf(); hlFit(); renderStickers(); if (LY.on) drawLySel();
 }
 
 function applyVars() {
@@ -3640,14 +3648,14 @@ function showTalk(k, sub) {
     if (p && p.tok && p.tok.t === 'html') {   // +HTML 1+: 코드 고치기 · 크기 · 가운데
       const n = p.tok.v, X = S.htmls[n], sz = d => { hxSize(n, d); showTalk(k); };
       bar.append(h('button', { class: 'pri', onclick: () => hxOpen(n) }, X ? '코드 고치기' : 'HTML 넣기'));
-      if (X) bar.append(h('button', { onclick: () => sz(-1) }, '작게'), h('button', { onclick: () => sz(1) }, '크게'), h('button', { class: X.pct === 100 ? 'on-sm' : '', onclick: () => sz('full') }, '본문 너비'), alBtn());
+      if (X) bar.append(h('button', { onclick: () => sz(-1) }, '작게'), h('button', { onclick: () => sz(1) }, '크게'), h('button', { class: X.pct === 100 && !X.bleed ? 'on-sm' : '', onclick: () => sz('full') }, '본문 너비'), h('button', { class: X.bleed ? 'on-sm' : '', onclick: () => sz('board') }, '판 너비'), ...(X.bleed ? [] : [alBtn()]));
       if (p.ln != null) bar.append(h('span', { class: 'sep' }), h('button', { class: 'danger-t', onclick: () => delPara(k) }, '삭제'));
       bar.hidden = false; $('#fmtBar').hidden = true; return;
     }
     if (p && p.tok && p.tok.t === 'photo') {   // +사진+: 사진 넣기 · 크기
       const ph = (S.meta[k] || {}).ph;
       bar.append(h('button', { class: 'pri', onclick: () => pickTokPhoto(k) }, ph && ph.img ? '사진 바꾸기' : '사진 넣기'));
-      if (ph && ph.img) bar.append(h('button', { onclick: () => tokPhotoSize(k, -1) }, '작게'), h('button', { onclick: () => tokPhotoSize(k, 1) }, '크게'), h('button', { class: ph.pct === 100 ? 'pri' : '', onclick: () => tokPhotoSize(k, 'full') }, '본문 너비'));
+      if (ph && ph.img) bar.append(h('button', { onclick: () => tokPhotoSize(k, -1) }, '작게'), h('button', { onclick: () => tokPhotoSize(k, 1) }, '크게'), h('button', { class: ph.pct === 100 && !ph.bleed ? 'pri' : '', onclick: () => tokPhotoSize(k, 'full') }, '본문 너비'), h('button', { class: ph.bleed ? 'pri' : '', onclick: () => tokPhotoSize(k, 'board') }, '판 너비'));
       bar.append(h('span', { class: 'sep' }));
     }
     if (p && p.ln != null && !(p.tok && p.tok.t === 'photo')) bar.append(h('button', { onclick: () => openPara(k) }, '고치기'));
@@ -3670,6 +3678,7 @@ async function pickTokPhoto(k) {
 }
 /* 사진 크기: 본문 너비 대비 % (20~100). 예전 em 크기는 처음 누를 때 지금 보이는 비율로 바꾼다 */
 function tokPhotoSize(k, d) { const m = S.meta[k]; if (!m || !m.ph) return;
+  if (d === 'board' || m.ph.bleed) { checkpoint(); if (d === 'board') m.ph.bleed = true; else { delete m.ph.bleed; m.ph.pct = 100; } persist(); renderAll(); showTalk(k); return; }   // 판 너비에서 작게 · 크게를 누르면 본문 너비부터
   if (!m.ph.pct) { const pp = [...F().querySelectorAll('[data-k]')].find(e => e.dataset.k === k), im = pp && pp.querySelector('.tok-img'); m.ph.pct = im && pp.clientWidth ? Math.round(im.getBoundingClientRect().width / pp.getBoundingClientRect().width * 10) * 10 : 50; }
   checkpoint(); m.ph.pct = d === 'full' ? 100 : Math.max(20, Math.min(100, m.ph.pct + d * 10)); persist(); renderAll(); showTalk(k); }
 /* 문단 삭제: 입력 글에서 그 줄(과 딸린 번역 줄)을 지운다. 되돌리기로 살릴 수 있다 */
@@ -6968,9 +6977,9 @@ class XGif {
 function xmPopPlay() { if (!xm().items.some(i => i.k === 'note' && i.pop)) return toast('말풍선에 등장 순서를 먼저 정해 주세요'); XM.play0 = XM.tick; const s = $('#xmSel'); if (s) s.hidden = true; }
 
 /* ═══════════ HTML 넣기: 붙여넣은 HTML을 이미지로 바꿔 본문(+HTML 1+)에 넣거나 따로 저장 ═══════════
-   S.htmls[번호] = { code, w(60·80·100), bgm('html'|'color'), bg, font('html'|'doc'), open, img, pct }
+   S.htmls[번호] = { code, w(60·80·100), bleed(판 너비), fs(글자 크기 %), bgm('html'|'color'), bg, font('html'|'doc'), open, img, pct }
    코드는 앱과 분리된 iframe 안에서 그린다. 스크립트 · 외부 프레임은 지우고, CSP로 한 번 더 막는다 */
-const HX = { n: null, code: '', w: 100, bgm: 'html', bg: '#1E222C', font: 'html', open: true, shot: null, run: 0, t: 0, pos: null, busy: false };
+const HX = { n: null, code: '', w: 100, fs: 100, bgm: 'html', bg: '#1E222C', font: 'html', open: true, shot: null, run: 0, t: 0, pos: null, busy: false };
 const HX_BASE = 360;
 const hxStrip = c => String(c || '').trim().replace(/^```[a-z]*\s*\n?/i, '').replace(/\n?```\s*$/, '').trim();
 function hxClean(code, o) {
@@ -6992,10 +7001,22 @@ function hxFontHead(id) {
   else if (f.user && IMG[f.img]) out.push(`<style>@font-face{font-family:'${f.fam}';src:url(${IMG[f.img]})}</style>`);
   return out.join('');
 }
+/* 글자만 키우고 줄이기: 화면에 계산된 크기를 재서 비율대로 다시 준다 (px · em 어느 쪽으로 적힌 코드든 같은 비율). 그림 속(svg) 글자는 그대로 */
+function hxScaleText(D, V, k) {
+  const L = [D.body, ...D.body.querySelectorAll('*')].filter(e => e.style && !e.closest('svg')), px = (v, n) => /px$/.test(v) ? (parseFloat(v) * n).toFixed(2) + 'px' : null;
+  const rd = cs => ({ f: px(cs.fontSize, k), l: px(cs.lineHeight, k), s: px(cs.letterSpacing, k) });
+  const M = L.map(e => ({ e, r: rd(V.getComputedStyle(e)), ps: ['::before', '::after'].map(p => { const cs = V.getComputedStyle(e, p); return cs.content && cs.content !== 'none' && cs.content !== 'normal' ? [p, rd(cs)] : null; }).filter(Boolean) }));
+  let css = ''; M.forEach(({ e, r, ps }, i) => { const put = (n, v) => v && e.style.setProperty(n, v, 'important'); put('font-size', r.f); put('line-height', r.l); put('letter-spacing', r.s);
+    ps.forEach(([p, q]) => { e.setAttribute('data-hz' + i, ''); css += `[data-hz${i}]${p}{font-size:${q.f}!important;${q.l ? `line-height:${q.l}!important;` : ''}${q.s ? `letter-spacing:${q.s}!important;` : ''}}`; }); });
+  if (css) D.head.append(Object.assign(D.createElement('style'), { textContent: css }));
+}
+const hxW = o => o.w === 'board' ? 100 : o.w || 100;
+/* 판 너비는 그만큼 넓은 종이에 그린다 → 글자 크기는 본문 너비일 때와 같고 옆으로만 넓어진다 */
+function hxBase(o) { if (o.w !== 'board') return HX_BASE * hxW(o) / 100; const f = $('#flow'), cs = f && getComputedStyle(f), tw = cs ? S.board.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) : 0; return HX_BASE * (tw > 40 ? Math.max(1, Math.min(2, bleedBox().w / tw)) : 1); }
 async function hxShot(o) {
   const { doc, folds } = hxClean(o.code, o);
   if (!doc.body.textContent.trim() && !doc.body.querySelector('*')) return null;
-  const h2c = await loadH2C(), w0 = Math.round(HX_BASE * (o.w || 100) / 100);
+  const h2c = await loadH2C(), w0 = Math.round(hxBase(o));
   const base = `<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="script-src 'none'; object-src 'none'; form-action 'none'">${hxFontHead(S.style.font)}<style>html{font:400 14px/1.6 'Noto Sans KR',sans-serif;color:#151515;-webkit-text-size-adjust:100%}body{margin:0;display:flow-root}img{max-width:100%}</style>`;
   const last = `<style>*,*::before,*::after{animation-delay:0s!important;animation-duration:.001s!important;animation-iteration-count:1!important;transition:none!important}${o.font === 'doc' ? `body,body *{font-family:${famCss(S.style.font)}!important}` : ''}</style>`;
   const at = el => [...el.attributes].map(a => ` ${a.name}="${esc(a.value)}"`).join('');
@@ -7008,6 +7029,7 @@ async function hxShot(o) {
     await Promise.race([Promise.all([...D.images].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; }))), sleep(6000)]);
     [...D.images].forEach(im => { if (im.getAttribute('src') && !im.naturalWidth) { miss++; im.style.visibility = 'hidden'; } });
     try { await Promise.race([D.fonts.ready, sleep(4000)]); } catch (_) {}
+    if ((o.fs || 100) !== 100) hxScaleText(D, fr.contentWindow, o.fs / 100);
     /* 접힌 칸 제목의 세모(목록 기호)는 저장 도구가 '1.'로 그린다 → 글자로 바꿔 넣는다 */
     D.querySelectorAll('summary').forEach(e => { const c = fr.contentWindow.getComputedStyle(e); if (c.display !== 'list-item') return; e.style.setProperty('display', 'block', 'important'); if (c.listStyleType !== 'none') e.prepend((e.parentNode.open ? '\u25BE' : '\u25B8') + ' '); });
     await sleep(30);
@@ -7019,7 +7041,7 @@ async function hxShot(o) {
     const cv = D.createElement('canvas'); cv.width = Math.floor(W * sc); cv.height = Math.floor(H * sc);
     hxShadowFix(cv, V, sc);
     await h2c(D.body, { canvas: cv, scale: sc, width: W, height: H, windowWidth: W, windowHeight: H, x: 0, y: 0, scrollX: 0, scrollY: 0, backgroundColor: o.bgm === 'color' ? o.bg : bgs, useCORS: true, imageTimeout: 6000, logging: false });
-    return { ...hxTrim(cv, sc, W, o.w || 100), miss, folds };
+    return { ...hxTrim(cv, sc, W, hxW(o)), miss, folds };
   } finally { fr.remove(); }
 }
 /* html2canvas의 상자 그림자 버그 두 가지를 이 캔버스에서만 바로잡는다
@@ -7060,8 +7082,8 @@ function hxTrim(cv, sc, W, wp) {
 }
 function hxOpen(n) {
   const X = n != null && S.htmls[n];
-  if (X) Object.assign(HX, { n, code: X.code, w: X.w || 100, bgm: X.bgm || 'html', bg: X.bg || '#1E222C', font: X.font || 'html', open: X.open !== false, shot: null });
-  else if (HX.n != null || n != null) Object.assign(HX, { n: n != null ? n : null, code: '', w: 100, bgm: 'html', font: 'html', open: true, shot: null });
+  if (X) Object.assign(HX, { n, code: X.code, w: X.bleed ? 'board' : X.w || 100, fs: X.fs || 100, bgm: X.bgm || 'html', bg: X.bg || '#1E222C', font: X.font || 'html', open: X.open !== false, shot: null });
+  else if (HX.n != null || n != null) Object.assign(HX, { n: n != null ? n : null, code: '', w: 100, fs: 100, bgm: 'html', font: 'html', open: true, shot: null });
   openSheet('html');
 }
 function hxDraw(wait) {
@@ -7073,7 +7095,7 @@ function hxDraw(wait) {
     if (run !== HX.run) return; HX.busy = false; HX.shot = r; const B = $('#hxPv'); if (!B) return; B.classList.remove('busy');
     if (!r) { B.replaceChildren(h('p', { class: 'hint' }, err && /보이는 내용/.test(err.message) ? '보이는 내용이 없어요. 코드를 확인해 주세요.' : err ? '이 코드는 이미지로 바꾸지 못했어요.' + (/color/i.test(err.message || '') ? ' (지원하지 않는 색 표기가 있어요)' : '') : '보이는 내용이 없어요. 코드를 확인해 주세요.')); return; }
     r.url = r.cv.toDataURL('image/png');
-    B.replaceChildren(h('img', { src: r.url, alt: 'HTML 미리보기', style: { width: r.pct + '%' } }), r.miss ? h('p', { class: 'hint' }, `그림 ${r.miss}개는 원래 사이트에서 막아 둬서 불러오지 못했어요.`) : '');
+    B.replaceChildren(h('img', { src: r.url, alt: 'HTML 미리보기', class: HX.w === 'board' ? 'wide' : '', style: HX.w === 'board' ? {} : { width: r.pct + '%' } }), r.miss ? h('p', { class: 'hint' }, `그림 ${r.miss}개는 원래 사이트에서 막아 둬서 불러오지 못했어요.`) : '');
     const f = $('#hxFold'); if (f) f.hidden = !r.folds;
   }, wait);
 }
@@ -7081,7 +7103,7 @@ async function hxReady() { if (!hxStrip(HX.code)) { toast('HTML 코드를 먼저
 async function hxInsert() {
   const r = await hxReady(); if (!r) return; checkpoint();
   const add = HX.n == null || !S.htmls[HX.n]; let n = HX.n; if (n == null) { n = 1; while (S.htmls[n] || new RegExp(`\\+HTML\\s*${n}\\+`, 'i').test(S.src)) n++; }
-  S.htmls[n] = { code: HX.code, w: HX.w, bgm: HX.bgm, bg: HX.bg, font: HX.font, open: HX.open, img: putImage(r.url), pct: r.pct };
+  S.htmls[n] = { code: HX.code, w: hxW(HX), ...(HX.w === 'board' ? { bleed: true } : {}), ...(HX.fs !== 100 ? { fs: HX.fs } : {}), bgm: HX.bgm, bg: HX.bg, font: HX.font, open: HX.open, img: putImage(r.url), pct: r.pct };
   const tag = `+HTML ${n}+`;
   if (!new RegExp(`\\+HTML\\s*${n}\\+`, 'i').test(S.src)) { const s = S.src, p = HX.pos == null ? s.length : Math.min(HX.pos, s.length), e = s.indexOf('\n', p) < 0 ? s.length : s.indexOf('\n', p);
     const a = s.slice(0, e).replace(/\s+$/, ''), b = s.slice(e).replace(/^\s+/, ''), sep = /\n[ \t]*\n/.test(s) || !s ? '\n\n' : '\n';
@@ -7093,7 +7115,7 @@ async function hxSaveImg() {
   (LAST_EXPORT || []).forEach(e => { try { URL.revokeObjectURL(e.url); } catch (_) {} });
   LAST_EXPORT = [{ blob, url: URL.createObjectURL(blob), w: r.w, h: r.h, page: 0, name: 'darlog-html.png' }]; openSheet('save');
 }
-function hxSize(n, d) { const X = S.htmls[n]; if (!X) return; checkpoint(); X.pct = d === 'full' ? 100 : Math.max(20, Math.min(100, (X.pct || 100) + d * 10)); persist(); renderAll(); }
+function hxSize(n, d) { const X = S.htmls[n]; if (!X) return; checkpoint(); if (d === 'board') X.bleed = true; else if (X.bleed) { delete X.bleed; X.pct = 100; } else X.pct = d === 'full' ? 100 : Math.max(20, Math.min(100, (X.pct || 100) + d * 10)); persist(); renderAll(); }
 SHEETS.html = (B, R) => {
   R.append(h('button', { class: 'btn-sm', onclick: hxSaveImg }, '이미지만 저장'), h('button', { class: 'btn-primary', onclick: hxInsert }, HX.n != null ? '바꾸기' : '본문에 넣기'),
     h('button', { class: 'hx-x', 'aria-label': '닫기', onclick: closeSheet, html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>' }));
@@ -7102,7 +7124,8 @@ SHEETS.html = (B, R) => {
   const pick = (key, list, after) => h('div', { class: 'mseg' }, list.map(([v, l]) => h('button', { class: HX[key] === v ? 'on' : '', onclick: e => { HX[key] = v; [...e.currentTarget.parentNode.children].forEach(b => b.classList.toggle('on', b === e.currentTarget)); after && after(); hxDraw(0); } }, l)));
   const sw = customSw(HX.bg, true); sw.hidden = HX.bgm !== 'color'; sw.onclick = () => openPicker(HX.bg, c => { HX.bg = c; sw.setCur(c); }, ok => { if (ok) hxDraw(0); });
   B.append(ta, h('div', { id: 'hxPv', class: 'hx-pv', style: { background: S.board.color || '#FCFCFA' } }),
-    row('너비', pick('w', [[60, '좁게'], [80, '보통'], [100, '본문 너비']])),
+    row('너비', pick('w', [[60, '좁게'], [80, '보통'], [100, '본문 너비'], ['board', '판 너비']])),
+    row('글자 크기', rngS(HX.fs, 60, 180, 5, v => { HX.fs = v; hxDraw(250); }, v => v + '%')),
     row('바탕', pick('bgm', [['html', 'HTML 그대로'], ['color', '색 넣기']], () => { sw.hidden = HX.bgm !== 'color'; }), sw),
     row('글꼴', pick('font', [['html', 'HTML 그대로'], ['doc', '발췌 글꼴']])));
   const f = row('접힌 부분', pick('open', [[true, '펼치기'], [false, '접은 채로']])); f.id = 'hxFold'; f.hidden = true; B.append(f);
