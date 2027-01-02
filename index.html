@@ -1282,7 +1282,7 @@ function delMyFont(id) { S.ui.myFonts = (S.ui.myFonts || []).filter(m => m.id !=
 function famCss(id) { const f = fontById(id); return `'${f.fam}', 'Noto Sans KR', sans-serif`; }
 
 /* ═══════════ 상태 ═══════════ */
-const APP_VER = 'p2d-189';
+const APP_VER = 'p2d-190';
 /* 예상 못 한 오류는 화면에 짧게 알려 준다(원인 찾기용) */
 addEventListener('error', e => { try { toast('오류: ' + (e.message || e.error), 'err'); } catch (_) {} });
 addEventListener('unhandledrejection', e => { try { toast('오류: ' + ((e.reason && e.reason.message) || e.reason), 'err'); } catch (_) {} });
@@ -3774,7 +3774,7 @@ function openSheet(name, keep) {
   if (keep) body.scrollTop = sc;
   $('#fmtBar').hidden = true;
 }
-function closeSheet() { if (SHEET.cur === 'para') { SHEET.cur = null; peCommit(); } if (typeof clearNoteSel === 'function') clearNoteSel(); const wasSet = SHEET.cur === 'settings'; SHEET.cur = null; if (wasSet && typeof moonFace === 'function') setTimeout(moonFace, 0); $('#sheet').hidden = true; document.body.classList.remove('sheet-open'); $$('#dock button').forEach(b => b.classList.remove('on')); }
+function closeSheet() { if (SHEET.cur === 'para') { SHEET.cur = null; try { peCommit(); } catch (e) { console.error(e); } hideTalk(); }   /* 내용 고치기를 마치면 메뉴줄 · 고른 표시까지 내린다 */ if (typeof clearNoteSel === 'function') clearNoteSel(); const wasSet = SHEET.cur === 'settings'; SHEET.cur = null; if (wasSet && typeof moonFace === 'function') setTimeout(moonFace, 0); $('#sheet').hidden = true; document.body.classList.remove('sheet-open'); $$('#dock button').forEach(b => b.classList.remove('on')); }
 const reopen = () => SHEET.cur && openSheet(SHEET.cur, true);
 /* 꾸미기 전체 초기화: 글 · 제목 글자 · 주석 · 스티커 · 템플릿 글자(프사 · 댓글 · 문구)는 남긴다 */
 function resetAllDeco() {
@@ -7467,6 +7467,11 @@ async function init() {
   $('#introNew').onclick = () => hideIntro(() => newDoc(false));
   $('#introLib').onclick = () => hideIntro(() => { setView('input'); openSheet('library'); });
   $('#sheetClose').onclick = closeSheet;
+  /* 내용 고치기의 완료: 자판이 내려가며 화면이 움직이면 클릭이 빗나갈 수 있다 → 손을 뗀 뒤 클릭이 안 오면 대신 닫는다
+     (떼자마자 닫으면 같은 터치가 밑의 판에 닿아 자판이 다시 올라온다) */
+  let pd = null; const sc = $('#sheetClose');
+  sc.addEventListener('pointerdown', e => { pd = SHEET.cur === 'para' ? [e.clientX, e.clientY] : null; });
+  sc.addEventListener('pointerup', e => { const ok = pd && Math.hypot(e.clientX - pd[0], e.clientY - pd[1]) < 14, pe = PE; pd = null; if (ok) setTimeout(() => { if (SHEET.cur === 'para' && PE === pe) closeSheet(); }, 150); });
   $$('#dock button').forEach(b => b.onclick = () => SHEET.cur === b.dataset.sheet ? closeSheet() : (hideTalk(), openSheet(b.dataset.sheet)));
   $('#pgPrev').onclick = () => goPage(-1); $('#pgNext').onclick = () => goPage(1);
   $('#libBtn').onclick = () => openSheet('library');
